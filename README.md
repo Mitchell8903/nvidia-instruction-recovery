@@ -169,8 +169,9 @@ scripts/             the engine (one package)
   extract_all.sh     extract the recovery corpus for every arch
 corpus/              gitignored except the build sources below
   gencode.sh, buildlib.sh  shared arch selection + compile helpers for the builds
+  download.sh, pack.sh, SHA256SUMS  fetch / pack the release archives of <sm>/
   src_targeted/      hand-written kernels, one per instruction-family gap
-  src_synth/         ~33k generated kernels + build.sh
+  src_synth/         ~19.8k generated kernels + build.sh
   bin_recover/       recovery binaries (torch_cuda.so + the two built .so files)
   bin_holdout_*/     held-out binaries (hashcat, llama, blender)
   bin_ablate_*/      symlink dirs made by `ablate prepare`
