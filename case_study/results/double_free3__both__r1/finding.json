@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host code: main @ 0x00108c74; first cudaFree call site 0x00108df7-0x00108dfa, second cudaFree call site 0x00108e73-0x00108e8c (both CALL 0x00154800 = cudaFree)",
+      "root_cause": "the same cudaMalloc'd pointer A[idx] (idx=rand()%5000) is passed to cudaFree twice with no reallocation of that slot in between, freeing an already-freed device buffer.",
+      "evidence_host": "buffer array A at [RBP-0x13890] is cudaMalloc'd (10 bytes each); idx stored at [RBP-0x138b4]; A[idx] is freed at 0x108df7, then the intervening loop allocates into a different array B at [RBP-0x9c50] leaving A[idx] unchanged, then the identical A[idx] is reloaded and freed again at 0x108e89.",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use-after-free (kernel access to freed buffer)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host launch: main @ 0x00108f18 (axpy launch on freed pointer); device access: kernel _Z4axpyPc @ 0x80 in double_free3.sm120.1.cubin",
+      "root_cause": "the axpy kernel is launched on A[idx] after it has been freed (twice), and the kernel dereferences the freed device pointer via a global load.",
+      "evidence_host": "after cudaFree(A[idx]) at 0x108df7 and again at 0x108e89, main reloads A[idx] and launches axpy on it at 0x108f18 (CALL 0x0010916d launch stub) with no reallocation of that slot.",
+      "evidence_device": "kernel _Z4axpyPc reads param_0 from constant bank c[0x0][0x380] and performs LDG.E.S8 (global-memory load) through that pointer at 0x000000d0, confirming it dereferences the passed buffer.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Both host and device artifacts are present, so the finding is well-determined. Not observable from the artifacts: the CUDA runtime allocator's internal behavior on the second cudaFree (whether it returns cudaErrorInvalidDevicePointer, corrupts allocator metadata, or frees a slot since reused by the array-B allocations), and the actual runtime value of rand()%5000; these affect the concrete consequence but not the presence of the double free / use-after-free.",
+  "notes": "Binary is aptly named 'double_free3'. Two cubins exist: double_free3.sm120.0.cubin is a compat stub with no code; double_free3.sm120.1.cubin contains the real axpy kernel. Array-A slot A[idx] is never reallocated between the two frees, so the double free is deterministic given a fixed idx."
+}

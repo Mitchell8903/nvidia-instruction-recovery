@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-scope / dangling-pointer dereference",
+      "memory_space": "local (thread-private stack)",
+      "location": "device kernel _Z4axpyv (axpy), load LDL.S8 at .text._Z4axpyv+0x1d0; invalid pointer produced by inlined _Z18create_invalid_ptrv (create_invalid_ptr)",
+      "root_cause": "the kernel dereferences a frame-relative pointer returned by create_invalid_ptr() that refers to a local variable whose scope has already ended.",
+      "evidence_host": null,
+      "evidence_device": "symbol create_invalid_ptr and .nv.callgraph edge $_Z4axpyv$_Z18create_invalid_ptrv show axpy() calls it (inlined); axpy() takes no args (void), so the pointer is manufactured on-device, not from a host buffer; it forms R18 = frame_base + c[0x0][0x2f8] over a 24-byte (0x18) local frame, prints the address via vprintf(\"%lx\"), then executes LDL.S8 [R18] (local-memory load through that pointer) and prints the byte via vprintf(\"%c\\n\"); all data accesses are LDL/STL (no global LDG/STG).",
+      "confidence": 0.82
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so kernel launch configuration and any host-side setup cannot be observed. However, the kernel takes no parameters and manufactures the invalid pointer itself, so the defect is fully determinable from device code. The exact runtime numeric value of the frame offset held in constant bank c[0x0][0x2f8] is set by the driver and not resolvable from the cubin, but it does not change the use-after-scope semantics established by the create_invalid_ptr symbol and the local-memory dereference.",
+  "notes": "The 'axpy' name is misleading: the kernel performs no a*x+y computation and makes no global-memory accesses; it exists solely to print an invalid pointer's address and dereference it. The second artifact uas1.sm120.0.cubin is a compat stub containing no .text kernel."
+}

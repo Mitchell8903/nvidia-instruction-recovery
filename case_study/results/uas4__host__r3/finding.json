@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host x86-64 binary is loaded; the device kernel image for _Z4axpyv is not present (confirmed by the launch stub's 'device image: not loaded' annotation). The kernel axpy(void) takes no arguments and the host registers no __device__/managed globals, so the kernel operates entirely on device-side global state that is not in the project. Any out-of-bounds or size-mismatch access an 'axpy' kernel would make on global device arrays is unobservable, as is any allocation size for those globals. No host-side allocation, size, memcpy, or pointer-passing exists to cross-check against.",
+  "notes": "Host code is minimal and clean: main launches axpy<<<1,1>>>() with a valid dim3(1,1,1)/dim3(1,1,1) configuration, then cudaDeviceSynchronize and prints the last error. No cudaMalloc/cudaMemcpy/cudaFree or registered device/managed variables are called from application code. Because the kernel takes no parameters, the host passes no buffer or length, so no host-side memory-safety defect is present; the entire computation and its memory accesses reside in the absent device code."
+}

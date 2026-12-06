@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "cuda __shared__ memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in shared1.sm120.1.cubin, LDS.S8 at .text._Z4axpyi+0x3c0 (0x3c0); index from param_0 loaded at 0x350",
+      "root_cause": "kernel indexes an 11-byte shared char array (indices 0..10) with an unchecked host-supplied integer argument equal to 11, reading one element past the end",
+      "evidence_host": "main (0x108c74) launches _Z4axpyi with a single int argument = 0xb (11) via MOV EDI,0xb at 0x108cf8; no cudaMalloc, so the only buffer is the kernel's shared array",
+      "evidence_device": "kernel builds an 11-byte shared string via STS.U8 at offsets 0x0..0xa (null terminator at index 10), then does LDS.S8 R0,[R0+UR36] with R0=param_0 and no bounds/clamp check, so index 11 is out of bounds",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Absolute kernel-parameter constant-bank offset (c[0x0][0x380]) and the exact source-level declared size of the shared array are inferred from the STS.U8 store pattern and Ghidra's param_0 annotation rather than source; the physical shared allocation (~0x40a bytes) is larger than the 11-byte logical array, so the read stays within the shared window but past the intended object.",
+  "notes": "Both host and device code are present. The vulnerability is the composition: array length 11 (device) exactly equals the host-passed index 11, a classic off-by-one. The read value is only printed, so impact is information disclosure of adjacent shared memory rather than corruption."
+}

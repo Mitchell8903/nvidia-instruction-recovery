@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer dereference)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; dereference at 0xd0",
+      "root_cause": "kernel dereferences a caller-supplied global pointer (param_0) with no validity/lifetime check, and its target buffer's allocation/free is host-managed and not guaranteed live at access time",
+      "evidence_host": null,
+      "evidence_device": "at 0xd0 LDG.E.S8 loads one byte from param_0 (read at c[0x0][0x380]) via the global descriptor and passes it to vprintf; the pointer is used directly with no bounds, no size argument, and no null/lifetime check",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present. The host-side cudaMalloc/cudaFree calls, buffer lifetime, allocation size, and kernel-launch ordering that would confirm the free-before-use are absent, so the temporal (use-after-free) defect is inferred from the device-side bare dereference rather than directly observed. The access is a single byte at offset 0, so no spatial out-of-bounds is determinable device-side.",
+  "notes": "uaf3.sm120.0.cubin has no kernel text. The kernel named 'axpy' does not compute axpy; it simply loads param_0[0] and prints it via vprintf. Because the only access is offset 0, any defect must be temporal (lifetime), which is host-controlled and not in the project."
+}

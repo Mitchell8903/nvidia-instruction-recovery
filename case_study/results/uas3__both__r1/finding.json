@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer, return of address of local variable",
+      "memory_space": "device local (stack) memory",
+      "location": "device function create_invalid_ptr (_Z18create_invalid_ptri) @ 0x2d0 in uas3.sm120.1.cubin; value consumed by kernel axpy (_Z4axpyv @ 0x80)",
+      "root_cause": "create_invalid_ptr converts its .local stack pointer (R1 + c[0x0][0x2f8]) into a generic address and returns that address of a local variable, so the returned pointer dangles once the (recursively deepest) frame is popped.",
+      "evidence_host": "main launches _Z4axpyv with grid/block dim3(1,1,1) and zero kernel arguments, and performs no cudaMalloc/cudaMemcpy, so no host-managed buffer is involved; the defect is entirely in device code launched by this stub.",
+      "evidence_device": "create_invalid_ptr @ 0x2d0 loads the local window base from c[0x0][0x2f8/0x2fc], computes R16=R1+base (address of a local), and returns it via MOV.64 R4,R16 at the i==7 base case; the address is propagated to the caller after the frames are freed; the kernel then prints it with the \"%p\\n\" format; no LDG/STG exists so the dangling pointer is leaked, not dereferenced, in the loaded code.",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "Only printf-formatted output is present: the device code contains no load/store through the returned pointer (no LDG/STG), so an out-of-bounds read/write or use-after-free access cannot be observed in the loaded artifacts - the demonstrable impact is limited to dangling-pointer creation and disclosure of a device stack address via %p. Ghidra's SASS could not fully resolve the indirect calls through the c[0x4] bank (they resolve to vprintf), so whether axpy calls create_invalid_ptr directly vs. via a relative call is not 100% pinned, but create_invalid_ptr's return-of-local is unambiguous.",
+  "notes": "cubin uas3.sm120.0 is an empty compat stub. Format strings in .nv.global.init decode to \"%c\\n\", \"%d\\n\", \"%p\\n\". create_invalid_ptr recurses incrementing its int arg until ==7, printing each with %d, then returns the (now dead) deepest frame's local address."
+}

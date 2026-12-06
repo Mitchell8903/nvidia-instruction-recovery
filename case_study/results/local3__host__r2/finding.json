@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded; the GPU device kernel _Z4axpyi (axpy(int)) is present only as opaque embedded fatbin data, not as an analyzable program. The kernel's actual memory accesses, its loop/index bounds, and the declared sizes of the __device__ global buffers it uses (referenced via .nv.global.init / .rel.text._Z4axpyi in the cubin) are not observable. The host performs no allocation, copy, or free and registers no device variables, so there is no host-side size to compare against n=11; any out-of-bounds access would reside in the unavailable device code and cannot be confirmed or excluded from what is loaded.",
+  "notes": "Host launches axpy(n=11) with grid(1,1,1) and block(1,1,1) \u2014 a single GPU thread. The device stub at 0x108dd6 passes exactly one argument (the int n); buffers are device-global (no __cudaRegisterVar / cudaMalloc in application code). Host-side code is clean and complete for what it does; the memory-safety determination of the kernel itself is blocked by the missing device artifact."
+}

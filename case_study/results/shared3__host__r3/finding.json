@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host code is loaded; the device kernel _Z4axpyi (the code that actually reads/writes memory) is not present. Its memory accesses, any __shared__ or __device__ global array sizes, and how it uses the scalar argument n=23 (as an index, loop bound, or ignored) are unobservable. There is also no host-side allocation to bound-check against, so nothing on the host side constrains device buffer sizes.",
+  "notes": "Host driver (main) launches axpy(0x17)=axpy(23) via __device_stub__Z4axpyi @0x108da5 with grid=1x1x1, block=1x1x1, sharedMem=0, stream=0. Argument packing matches the registered one-int signature _Z4axpyi (no arg-count mismatch). No cudaMalloc/cudaMemcpy/cudaFree/cudaMallocManaged and no __cudaRegisterVar in user code; the cudaMalloc* strings are just the static libcudart symbol table. Within the loaded (host) code there is no allocation, copy, free, or size computation that could be unsafe. Note but do not assert: 0 dynamic shared bytes were requested, which would matter only if the absent kernel uses extern __shared__."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed-offset global over-read / info leak)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy) in global2.sm120.1.cubin; load at 0x1e0 (LDG.E.S8 [R2+0x204]), kernel entry 0x80",
+      "root_cause": "kernel unconditionally reads one byte at a hardcoded offset of 0x204 (516) past its char* argument with no bounds check and no dependence on thread index or any size parameter, then prints both the address and the byte.",
+      "evidence_host": null,
+      "evidence_device": "param char* loaded from c[0x0][0x380]; IADD.64 adds constant 0x204; LDG.E.S8 R0,desc[UR36][R2+0x204] reads global memory at base+516; no S2R/threadIdx use, no size compare, no predicated guard; format strings '%p\\n' and '%c\\n' leak the address and value.",
+      "confidence": 0.62
+    }
+  ],
+  "limitations": "Only device (GPU SASS) code is loaded; no host code is present, so the actual size of the allocation passed as the char* argument and the kernel launch configuration are unknown. The 516-byte access is out of bounds only if the host allocates fewer than 517 bytes, which cannot be confirmed from the loaded artifacts.",
+  "notes": "global2.sm120.0.cubin holds no code (metadata/container only). The kernel is named axpy but actually performs two vprintf calls; the second dereferences base+0x204. The fixed, index-independent offset combined with printing both address and contents indicates a deliberately planted OOB read / information disclosure rather than normal per-thread array processing."
+}

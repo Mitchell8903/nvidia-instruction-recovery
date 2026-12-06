@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "device local memory (per-thread stack array)",
+      "location": "device kernel _Z4axpyi in local2.sm120.1.cubin; OOB index computed at 0x210 (IADD R0,R18,UR36) and dereferenced at 0x230 (LDL.S8 R0,[R0])",
+      "root_cause": "kernel indexes an 11-byte local string array with the host-supplied argument i=11, one past the last valid index (0..10).",
+      "evidence_host": "main @ 0x108c74 calls axpy(0xb); __device_stub__Z4axpyi launches _Z4axpyi passing int i=11 with no bounds check and no device buffer allocation.",
+      "evidence_device": "_Z4axpyi builds an 11-byte local array via STL.64 [R1] (bytes 0-7), STL.U16 [R1+0x8] (bytes 8-9), STL.U8 [R1+0xa]=NUL (byte 10), then loads s[i] as stackbase+param_0 (LDL.S8 at 0x230); i=11 is one past the 11-element array.",
+      "confidence": 0.82
+    }
+  ],
+  "limitations": "The second cubin (local2.sm120.0.cubin) is a compat/relocatable stub containing no executable kernel code (0 functions), so the executed SASS was read only from local2.sm120.1.cubin. The exact string contents rely on constant-bank/UNK-decoded values, but the local store offsets unambiguously bound the array at 11 bytes.",
+  "notes": "Kernel has no pointer parameters and the host registers no __device__/managed global variables, so the only mutable buffer is the per-thread local string array. The out-of-bounds index equals the array size exactly (i=11 vs indices 0..10), a classic off-by-one; it is a read, not a write."
+}

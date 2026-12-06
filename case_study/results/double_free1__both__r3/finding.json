@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main @ 0x00108c64, second cudaFree at 0x00108d46",
+      "root_cause": "cudaFree is invoked twice on the same device pointer (local_30): first at 0x00108d29, then again at 0x00108d46, with no reassignment of local_30 in between (the intervening cudaMalloc at 0x00108d3a writes a different local, local_28).",
+      "evidence_host": "main: cudaMalloc(&local_30,10) at 0x00108c92 (wrapper 0x001090ec -> cudaMalloc 0x00153db0); cudaFree(local_30) at 0x00108d29 (0x001546a0); cudaMalloc(&local_28,10) at 0x00108d3a writes a different variable; cudaFree(local_30) at 0x00108d46 frees the same, unchanged pointer a second time.",
+      "evidence_device": null,
+      "confidence": 0.96
+    },
+    {
+      "type": "use-after-free (kernel launch on freed pointer)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main @ 0x00108c64, axpy launch at 0x00108dad (stub 0x00109009)",
+      "root_cause": "the axpy kernel is launched with local_30 as its argument after that device buffer was already freed at 0x00108d29 (and 0x00108d46), so the GPU kernel dereferences a dangling device pointer.",
+      "evidence_host": "at 0x00108dad main reloads local_30 (freed device pointer) and calls the axpy device stub 0x00109009; the buffer was freed by cudaFree at 0x00108d29/0x00108d46 and local_28 (the fresh allocation) is never passed to the kernel.",
+      "evidence_device": "kernel is the registered device function _Z4axpyPc (axpy(char*)) which receives and accesses the passed device pointer; its exact accesses reside in the loaded cubins but are not needed to establish the dangling-pointer launch.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device cubins (axpy) were not needed to reach the verdict; the defects are entirely host-determined. The precise offsets/extent of the kernel's accesses to the freed buffer were not disassembled since the host-side double free and dangling-pointer launch are conclusive on their own.",
+  "notes": "CUDA runtime is statically linked; cudaMalloc/cudaMemcpy/cudaFree resolved at 0x00153db0/0x00174340/0x001546a0. Allocation is 10 bytes; only 4 bytes are copied in (H2D). local_28 is allocated (0x00108d3a) but never freed (leak) and never used by a kernel. The primary, clear-cut memory-safety bug is the double free of local_30, with the second axpy launch compounding it as a use-after-free."
+}

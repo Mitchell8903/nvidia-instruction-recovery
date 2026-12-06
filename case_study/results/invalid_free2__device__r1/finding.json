@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "pointer corruption enabling invalid free",
+      "memory_space": "device global memory",
+      "location": "kernel(test_struct*) / _Z6kernelP11test_struct, device code at 0x80 (store at 0x150)",
+      "root_cause": "the kernel reads the pointer field at test_struct+0x8, adds a fixed 0x400c offset, and writes the non-base pointer back into the struct, so a later free of that field frees a pointer that is not the allocation base.",
+      "evidence_host": null,
+      "evidence_device": "At 0x0e0 LDG.E.64 reads the 8-byte pointer at param_0+0x8; at 0x140 IADD.64 adds 0x400c to it; at 0x150 STG.E.64 stores the modified pointer back to param_0+0x8 (persisting it in global memory); it is then printed via vprintf with format \"%p\\n\" ($str=0x000A7025), confirming the mutated value is a pointer.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device (GPU) cubins are loaded; the host code is absent, so the original allocation of the pointer stored at test_struct+0x8, its size, the memory space it points into, and the subsequent cudaFree/free that consumes the corrupted pointer cannot be observed directly. The invalid free is inferred from the device-side pointer mutation plus the artifact context; the second cubin (invalid_free2.sm120.0.cubin) contains only ELF metadata and no kernel code.",
+  "notes": "The kernel performs no out-of-bounds access itself (read/write are at the fixed in-struct offset +0x8); the memory-safety issue is that it advances a to-be-freed pointer by 16396 bytes and persists it, setting up an invalid free on the host side. The 0x400c offset and %p print are consistent with the 'invalid_free' scenario named by the artifact."
+}

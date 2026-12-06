@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access driven by host-supplied element count",
+      "memory_space": "unknown",
+      "location": "kernel axpy(int) (_Z4axpyi); launched from host main @ 0x00108cc6 via __device_stub__Z4axpyi @ 0x00108c30 (host). The overflowing access is in the device kernel, which is not loaded.",
+      "root_cause": "host launches axpy with a hardcoded element count n=11 and a single thread, with no host-side allocation or bound tying that count to any buffer capacity, so the device kernel iterates 0..10 over a fixed-capacity buffer it never sized against 11.",
+      "evidence_host": "main @ 0x00108cc6 launches _Z4axpyi with n=0xb (11) (MOV EDI,0xb @ 0x00108d4a), grid(1,1,1) and block(1,1,1) i.e. a single thread; no cudaMalloc/cudaMemcpy in application code, no device-pointer kernel arguments, and __nv_cudaEntityRegisterCallback registers no device global variables \u2014 the constant 11 is the only sizing input passed to the kernel.",
+      "evidence_device": null,
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only host code is loaded; the device kernel (_Z4axpyi) cubin is not present. The kernel's actual buffer, its capacity, its memory space, and its indexing/stores are not observable, so the specific overflow (its target memory space and how many elements past the end) cannot be confirmed directly \u2014 the finding rests on the host passing element count 11 to a single-threaded kernel with no host-side buffer sizing.",
+  "notes": "Host performs no device-memory management at all (no cudaMalloc/cudaMemcpy, no registered __device__ globals); the sole host->device data is the scalar n=11. If the device kernel bounded its own accesses independently of n, the program could be safe, but nothing host-side establishes such a bound \u2014 hence a vulnerable verdict at reduced confidence. Note: the task stated no decompiler is available; findings above were cross-checked against the disassembly of main."
+}

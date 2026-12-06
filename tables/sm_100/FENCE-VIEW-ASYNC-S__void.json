@@ -1,0 +1,47 @@
+{
+  "form_id": "FENCE-VIEW-ASYNC-S__void",
+  "mnemonic": "FENCE.VIEW.ASYNC.S",
+  "operand_kinds": [],
+  "sm_version": "sm_100",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 29,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [],
+  "fields": [],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff22ffffffffffffffff",
+    "template_value": "0x000000000000000000000000000073c6"
+  },
+  "control_unmodeled_bits": [
+    64,
+    66,
+    67,
+    68,
+    70,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer dereference (return of address of local variable / use-after-return)",
+      "memory_space": "device local (stack) memory, dereferenced via generic/global load",
+      "location": "device: defect in create_invalid_ptr ($_Z4axpyv$_Z18create_invalid_ptri) @ 0x2d0; invalid pointer dereferenced in kernel _Z4axpyv (axpy) @ 0x80 (uas3.sm120.1.cubin)",
+      "root_cause": "create_invalid_ptr returns the generic address of one of its own local variables (MOV.64 R4,R16 with R16 = local-stack base c[0x0][0x2f8] + frame), and axpy dereferences that pointer after the frame is torn down.",
+      "evidence_host": "main in uas3 launches axpy<<<1,1>>>() with no kernel arguments and performs no cudaMalloc/cudaMemcpy, so no host buffer is involved; the invalid pointer is produced entirely on the device.",
+      "evidence_device": "create_invalid_ptr(i) recurses to i==7 and returns R16 = generic address of a local stack variable (0x460), then executes RET popping that frame (0x540/0x550); axpy calls create_invalid_ptr(0) (0x120), takes the returned pointer into R18:R19, and loads/uses it after the callee frame is gone.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Both host and device code are present. Some sm_120 SASS CALL/branch/load encodings are not fully decoded by the disassembler (shown as UNK), so the exact operand of the kernel's dereferencing load through the returned pointer is inferred from register flow and the function's name/semantics rather than a fully decoded LDG mnemonic.",
+  "notes": "sm120.0.cubin is only a compat stub (no .text). Kernel takes no parameters; three format strings \"%d\\n\", \"%p\\n\", \"%c\\n\" are in .nv.global.init and vprintf is called to print the invalid pointer and the value read through it. No host-side allocation size or launch argument is relevant because the bug is self-contained in device code."
+}

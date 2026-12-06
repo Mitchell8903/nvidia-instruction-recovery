@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer)",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x108c74 (second axpy launch after cudaFree); device kernel _Z4axpyPc @ 0x80 in uaf1.sm120.1.cubin dereferences the pointer",
+      "root_cause": "host frees the device buffer with cudaFree(local_30) and then relaunches the kernel axpy(local_30) with the same freed pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&local_30,10); first axpy(local_30); cudaFree(local_30); local_30 not reassigned; second axpy(local_30) passes the freed pointer to the kernel launch.",
+      "evidence_device": "kernel _Z4axpyPc loads param_0 from c[0x0][0x380] and executes LDG.E.S8 through it (global-memory load at offset 0), so the freed buffer is actually read on the second launch.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The companion cubin uaf1.sm120.0.cubin contains no .text for the kernel (only metadata), but the executable kernel body is present in uaf1.sm120.1.cubin, so no host or device fact needed for the verdict was missing.",
+  "notes": "Access is at offset 0, within the original 10-byte allocation, so this is a temporal (use-after-free) bug, not a spatial/out-of-bounds one. The first launch is well-defined; only the post-cudaFree launch is unsafe."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of corrupted device pointer",
+      "memory_space": "device global memory",
+      "location": "invalid free triggered in host main @ 0x00108e2b-0x00108e32 (cudaFree); pointer corrupted in device kernel _Z6kernelP11test_struct @ 0x80-0x160 (cubin invalid_free2.sm120.1)",
+      "root_cause": "the device kernel adds 0x400c to the cudaMalloc'd buffer pointer stored at struct offset 8 and writes it back, and the host then reads that offset pointer and passes it to cudaFree, which was never returned by cudaMalloc.",
+      "evidence_host": "cudaMalloc(&buf,4000) then cudaMemcpy(struct+8,&buf,8,HostToDevice); after kernel launch cudaMemcpy(&buf,struct+8,8,DeviceToHost) reads back the kernel-modified pointer; cudaFree(buf) at 0x108e2b-0x108e32 frees that value; struct itself is freed separately.",
+      "evidence_device": "kernel loads the pointer at struct+8 (LDG.E.64 R2,[R10+0x8]), computes R2=R2+0x400c (IADD.64), and stores it back (STG.E.64 [R10+0x8],R2), corrupting the stored allocation base.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host (invalid_free2) and device (invalid_free2.sm120.1.cubin) code are present, so the full data flow is observable. invalid_free2.sm120.0.cubin is a metadata-only stub with no kernel body. The freed pointer (base+0x400c) lies far outside the 4000-byte (0xfa0) allocation; regardless of the exact offset it is not an allocation base, so cudaFree receives an invalid pointer."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device local memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local7.sm120.1.cubin, access at 0x320-0x340 (IADD R0,R18,UR36; LDL.S8 R0,[R0])",
+      "root_cause": "kernel indexes a ~11-12 byte local char array (base R18=frame offset 0) with the host-supplied int parameter value 23, reading past the array's end.",
+      "evidence_host": "main @ 0x108c74 launches axpy with the hardcoded int argument 0x17 (23), single thread (grid/block 1,1,1); the stub passes only this scalar, no allocation or pointer.",
+      "evidence_device": "kernel _Z4axpyi allocates a 64-byte local frame and builds a NUL-terminated string at frame base whose terminator is at offset 0x0a (<=12 bytes, since the next local array begins at offset 0x0c); it then computes base+param_0 (c[0x0][0x380]=23) and does LDL.S8 to read that byte, which lies well past the base array.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "The exact source-level declared size of the indexed local array is not directly recorded; it was inferred from the on-stack layout (NUL terminator at frame offset 0x0a and the adjacent local array starting at offset 0x0c). The precise format-string contents in .nv.global.init could not be rendered, but the memory access itself is fully determined.",
+  "notes": "The second cubin (local7.sm120.0.cubin) contains no kernel code (empty stub); all device logic is in the .1 cubin. Both host-controlled index (23) and the small device local buffer are present in the project, so the OOB is confirmable end-to-end."
+}

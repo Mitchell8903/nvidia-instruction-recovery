@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host x86-64 binary is loaded; the device kernel _Z4axpyPc (axpy(char*)) image is not present ('device image: not loaded in this project'). The kernel's actual memory accesses/indexing into the 1025-byte buffer are therefore unobservable, so a device-side out-of-bounds access (if any) cannot be confirmed or ruled out from the loaded code.",
+  "notes": "Host main @0x00108c74: cudaMalloc 0x401 (1025) bytes of device global memory; cudaMemcpy of 0xb (11) bytes '0123456789\\0' is in-bounds; kernel launched with grid(1,1,1)/block(1,1,1) and the device pointer; no cudaFree before launch. All host-side sizes and lifetimes are self-consistent and safe. The odd allocation size (1025) is passed to an unseen kernel, which is the only place an OOB could arise, but that code is absent."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host x86-64 binary is loaded; the device kernel _Z4axpyi (axpy(int)) is embedded as NVIDIA SASS in .nv_fatbin (0019a1a0-001b6db7) and is not disassemblable/loaded, so its actual memory accesses cannot be inspected. The kernel takes no pointer argument and operates on a compiled-in __device__ global array (evidenced by the cubin's .nv.global.init section) whose size is not observable. Consequently, whether the launch argument n=11 indexes or iterates beyond that device global array (a potential device-side global-memory out-of-bounds) cannot be determined from the loaded code. The verdict reflects only that the observable host code contains no memory-safety defect; a device-side OOB keyed by n=11 cannot be excluded.",
+  "notes": "Host: main launches axpy with hardcoded argument 0xb (11), config gridDim=(1,1,1)/blockDim=(1,1,1) (device stub __device_stub__Z4axpyi @ 00108dd6; user call site 00108d2e). No cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol/FromSymbol are called from user code, so no host-side allocation or copy to size-check. Single registered kernel: _Z4axpyi. The minimal host with a hardcoded count feeding a fixed-size device global is suggestive of a device-side OOB scenario, but that cannot be confirmed without the device image."
+}

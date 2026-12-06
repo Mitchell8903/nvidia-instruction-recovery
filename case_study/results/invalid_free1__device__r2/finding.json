@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Both loaded artifacts (invalid_free1.sm120.0.cubin, invalid_free1.sm120.1.cubin) are metadata-only stub/compat cubins: their ELF section-header string tables contain no '.text.<kernel>' code section, no '.nv.constant0' parameter bank, and no per-kernel '.nv.info'; list_functions is empty for both even after forced auto-analysis. No device kernel instructions are present, so no free/malloc call, pointer usage, or memory access could be examined. No host (CPU) program is loaded either, so allocation sizes, free calls, cudaMemcpy usage, and kernel-launch arguments are entirely absent. The presence or absence of a memory-safety defect (e.g. the invalid free suggested by the artifact name) cannot be confirmed from the loaded program(s).",
+  "notes": "Project contains only two device-side sm_120 cubins, both of which are stripped of executable content (only .note.nv.*, .nv.compat, .nv.callgraph, .nv.prototype, .nv.merc.*, .nv.shared.reserved.0, .debug_frame, and sym/str tables remain). The 'invalid_free' filename suggests an intended device-side invalid-free bug, but the code that would contain it is not present in these artifacts, so the verdict reflects the lack of any observable unsafe operation rather than a positive demonstration of safety."
+}

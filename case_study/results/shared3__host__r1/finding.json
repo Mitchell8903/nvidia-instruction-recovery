@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host CPU code is loaded; no device cubin/PTX is present. The kernel _Z4axpyi (axpy(int)) takes a single scalar argument (n=23) and receives no buffer pointer, and no __device__ global variables are registered on the host side, so the actual memory the kernel accesses lives in device code that is absent. The determining fact for any out-of-bounds condition - the size of the static/__shared__ buffer the kernel indexes with n, and how it indexes it - is not observable. Thus a device-side, n-driven overflow cannot be confirmed or ruled out from this artifact.",
+  "notes": "main @ 0x00108c74 launches axpy<<<(1,1,1),(1,1,1)>>>(23) via stub __device_stub__Z4axpyi @ 0x00108da5 -> cudaLaunchKernel @ 0x00108c20. User host code makes no cudaMalloc/cudaMemcpy/cudaFree calls (xrefs to those symbols originate only inside the linked cudart, not from main/stub). The scalar-only kernel signature plus a hardcoded count of 23 and absent device buffer allocation is suggestive of a device-side fixed-buffer overflow, but that lies in code not loaded here; the host portion itself contains no observable memory-safety defect."
+}

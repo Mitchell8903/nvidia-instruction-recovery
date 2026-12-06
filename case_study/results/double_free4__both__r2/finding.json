@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "cuda device global memory",
+      "location": "host, main @ 0x108c64; cudaFree calls at 0x108d29 and 0x108d35",
+      "root_cause": "the same device pointer (local_30 at [RBP-0x28]) is passed to cudaFree twice consecutively without being reallocated or nulled between the calls",
+      "evidence_host": "cudaMalloc(&local_30,10) at 0x108c92; two back-to-back cudaFree(local_30) at 0x108d29 and 0x108d35 with the stored pointer unchanged between them",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use after free",
+      "memory_space": "cuda device global memory",
+      "location": "host launch axpy(local_30) at 0x108d9c after frees at 0x108d29/0x108d35; dereferenced in device kernel _Z4axpyPc @ 0x80",
+      "root_cause": "the freed (dangling) device pointer local_30 is passed to a second axpy kernel launch, which dereferences it",
+      "evidence_host": "cudaFree(local_30) at 0x108d29/0x108d35 frees the buffer, then axpy(local_30) is launched at 0x108d9c with the same, unreallocated pointer",
+      "evidence_device": "kernel _Z4axpyPc at 0x80 loads the char* argument and performs LDG.E.S8 (global load) through it at offset 0",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": null,
+  "notes": "Buffer sizing is safe on its own: 10-byte cudaMalloc, 4-byte H2D cudaMemcpy, and the kernel reads only 1 byte at the base pointer, so there is no buffer overflow. The .sm120.0.cubin contains no kernel text (metadata only); the axpy kernel lives in .sm120.1.cubin. Vulnerability is host-caused; device code only participates via the dangling-pointer dereference in the second launch."
+}

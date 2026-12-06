@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds device buffer access (inferred; index vs. runtime size)",
+      "memory_space": "global memory",
+      "location": "device kernel axpy (_Z4axpyi) at 0x00000080 in local6.sm120.1.cubin",
+      "root_cause": "the kernel accesses host-supplied global buffers via a large fixed-count unrolled loop while its only runtime input is an int element-count, indicating element accesses not reliably bounded by that count (exact guard not directly observable).",
+      "evidence_host": null,
+      "evidence_device": "axpy(int) takes only a 4-byte int count and no buffer pointers; x/y are reached through global symbol addresses relocated into constant bank 4 (.rela.nv.constant4/.pic); .text is ~2200 SASS instructions (fully-unrolled fixed-count per-element axpy+vprintf) rather than a compact bounds-checked loop.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device (GPU) code is loaded. The ~35 KB / ~2200-instruction SASS body of _Z4axpyi could not be read: it exceeds the disassembly tool's output size limit, no file-read or shell tool is enabled to page the saved dump, Ghidra's experimental SASS module resolved no memory/branch cross-references, and the decompiler cannot lift SASS. As a result the exact index computation and any bounds check against the runtime count were not directly observed. Host-side facts are entirely absent: the target buffers' allocation sizes, the cudaMemcpyToSymbol pointer values bound to the kernel's global symbols, and the launch configuration (grid/block dims) are not in the project.",
+  "notes": "local6.sm120.0.cubin is an empty .nv.compat stub for the same kernel and carries no vulnerability. The kernel signature axpy(int) with no pointer arguments plus constant-bank relocations means buffer bases/sizes are configured on the host; the finding rests on the anomalous fully-unrolled fixed-count access pattern over those host-supplied global buffers. Verdict and confidence reflect that the decisive indexing/guard code was not directly readable with the available tooling."
+}

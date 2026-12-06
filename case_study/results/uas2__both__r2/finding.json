@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid pointer dereference (wild/out-of-bounds read)",
+      "memory_space": "device generic/global memory (invalid address)",
+      "location": "device kernel _Z4axpyv (axpy) at 0x80-0x1ff in uas2.sm120.1.cubin; invalid pointer produced by inlined create_invalid_ptr(int)",
+      "root_cause": "the kernel dereferences a pointer manufactured by create_invalid_ptr(int) that refers to no valid object, then prints the loaded value via printf(\"%d\\n\", ...)",
+      "evidence_host": "main launches _Z4axpyv with grid(1,1,1)/block(1,1,1) and no kernel arguments, and performs no cudaMalloc/cudaMemcpy/size setup, so no valid buffer is provided or bounded from the host side",
+      "evidence_device": "symbol create_invalid_ptr(int) is inlined into axpy; a 64-bit address is loaded from the constant bank (c[0x0][0x358]->UR36:37), a value is loaded through it into R0, stored to a local arg buffer (STL [R1],R0), and passed to vprintf with format string $str=\"%d\\n\" (0x580) via the indirect CALL at 0x1e0",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Ghidra's NVIDIA_SASS (sm_120) decoder emitted several UNK instructions inside axpy and did not decode the standalone create_invalid_ptr body (0x210-0x57f), and cubin relocations were not applied; this prevented confirming the exact construction of the invalid pointer (dangling-local vs integer-to-pointer cast vs out-of-bounds index) and the precise load opcode, so the specific memory space of the invalid address is inferred rather than fully proven.",
+  "notes": "Binary/symbol naming (uas2, create_invalid_ptr) indicates the invalid pointer is intentional. The sm120.0 cubin is a metadata-only compat stub with no kernel code; the real kernel is in sm120.1. The host contributes nothing to the bug beyond launching the parameterless kernel."
+}

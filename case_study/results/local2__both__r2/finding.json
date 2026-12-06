@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "device local memory (per-thread stack array)",
+      "location": "device kernel _Z4axpyi (axpy), .text._Z4axpyi, load at 0x230 (index computed at 0x210) in local2.sm120.1.cubin",
+      "root_cause": "kernel indexes an 11-byte local char array (valid indices 0..10) with the kernel int parameter n, with no bounds check, and the host launches it with n=11, reading one byte past the array.",
+      "evidence_host": "main (0x108c74) launches axpy with int argument 0xb (=11), grid(1,1,1)/block(1,1,1) single thread; kernel takes only an int (no pointer args) and no cudaMalloc/cudaMemcpyToSymbol/__cudaRegisterVar exist.",
+      "evidence_device": "kernel builds an 11-byte local buffer via STL.64 [R1] / STL.U16 [R1+0x8] / STL.U8 [R1+0xa],RZ (indices 0..10), then LDL.S8 [R18+param_0] (0x230) with param_0=n and no comparison/branch bounding n before the load.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "The exact declared size of the local array is inferred from the initializing stores (offsets 0..0xa => 11 bytes); no source or symbol gives the array length directly. Both host and device code were present, so no cross-side facts were missing.",
+  "notes": "local2.sm120.0.cubin contains no .text (compat stub); the only kernel is _Z4axpyi in local2.sm120.1.cubin. The out-of-bounds byte is passed to vprintf(\"%d\"), so it is an information-disclosure-style OOB read rather than a write."
+}

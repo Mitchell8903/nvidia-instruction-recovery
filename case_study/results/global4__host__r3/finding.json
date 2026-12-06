@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded. The device kernel axpy(char*)'s actual per-thread memory accesses are not present as an analyzable program (they reside in the embedded fatbin as SASS/PTX data), so a defect internal to the kernel body cannot be directly observed. Host-side facts are fully visible: three 512-byte cudaMalloc<char> buffers, an 11-byte cudaMemcpy into buffer[0], and a single-thread (grid 1x1x1, block 1x1x1) launch of axpy(buffer[0]).",
+  "notes": "main @ 0x00108c74 allocates 3x 512-byte device buffers (cudaMalloc<char>, size 0x200) but only uses d[0]; copies 11 bytes host->device into the 512-byte d[0]; launches axpy with a single thread. No cudaFree, so no host-side UAF/double-free. buffers d[1]/d[2] are unused (leak, not a memory-safety issue). Launch parameters and copy size are all within the allocated size, so no observable host-side overflow; a single-threaded axpy over a 512-byte buffer cannot overrun it under any conventional indexing."
+}

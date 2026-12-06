@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free of device allocation",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host, main @ 0x00108c74; cudaFree calls at 0x00108dfa (first) and 0x00108e7e (second)",
+      "root_cause": "the same device pointer arr1[randidx] (randidx fixed once at RBP-0x138ac) is passed to cudaFree twice with no intervening reallocation of that slot",
+      "evidence_host": "arr1[i]=cudaMalloc(10) for i in [0,5000); randidx=rand()%5000 computed once and never changed; cudaFree(arr1[randidx]) executed at 0x00108dfa and again at 0x00108e7e, both indexing arr1 base RBP-0x13890 with the same randidx",
+      "evidence_device": null,
+      "confidence": 0.96
+    },
+    {
+      "type": "use-after-free (kernel launch on freed device pointer)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host launch at 0x00108f0a via stub 0x00108f8f; device kernel axpy in .text._Z4axpyPc",
+      "root_cause": "axpy is launched on arr1[randidx] after that buffer has already been freed, and the kernel dereferences the dangling pointer",
+      "evidence_host": "second cudaLaunchKernel(axpy, arr1[randidx]) at 0x00108f0a occurs after arr1[randidx] was freed at 0x00108dfa and 0x00108e7e; only 4 bytes were ever copied into the 10-byte buffers",
+      "evidence_device": "axpy loads param_0 from c[0x0][0x380] and executes LDG.E.S8 (global load) through it before vprintf, so the freed device pointer is actually read on the GPU",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The host cudaMemcpy source operand (0x18c010) content is not traced, but it is irrelevant to the free/launch lifecycle. The two cubins are per-arch copies of the same axpy kernel; sm120.0 is a stub with no text, sm120.1 holds the real kernel body used for analysis.",
+  "notes": "Binary name 'double_free2' matches the observed defect. Allocation (10 bytes) vs memcpy (4 bytes) vs kernel read (1 signed byte) are all in-bounds; the only memory-safety issues are the double free and the subsequent use-after-free launch, both driven entirely by host-side control flow with a fixed randidx."
+}

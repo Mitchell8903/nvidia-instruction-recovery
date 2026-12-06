@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is analyzable. The device kernel axpy(int) (_Z4axpyi) is present only as embedded fatbin data (__fatDeviceText) and is not loaded as a disassemblable device program, so its actual memory accesses are not observable. If the kernel uses the scalar argument as an index or loop bound over a fixed-size __device__ global array, an out-of-bounds access could exist purely on the device side, but this cannot be confirmed or refuted from the loaded artifact.",
+  "notes": "Host main @0x108c74 launches axpy with grid(1,1,1)/block(1,1,1) and a single by-value int argument = 0x17 (23). Only one application kernel is registered (in __nv_cudaEntityRegisterCallback @0x108fea). Application code performs no cudaMalloc/cudaMemcpy/cudaFree/cudaMemcpyToSymbol; the kernel takes no pointer parameters, so the host neither allocates nor sizes any device buffer. No host-side memory-safety defect is present."
+}

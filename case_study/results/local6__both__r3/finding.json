@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access (host-supplied count exceeds fixed-size buffer)",
+      "memory_space": "local (device stack)",
+      "location": "device kernel _Z4axpyi (axpy), entry 0x80 in local6.sm120.1.cubin; triggered by host stub __device_stub__Z4axpyi / main at 0x00108dd6 in local6",
+      "root_cause": "the kernel iterates/indexes its internal fixed-size axpy arrays using the host-provided element count n=11, for which the host neither allocates nor bounds-checks any buffer.",
+      "evidence_host": "main passes a single int argument = 11 to axpy (MOV EDI,0xb at 0x00108d29), grid/block = (1,1,1); user code contains no cudaMalloc/cudaMemcpy, so no device array is allocated or passed and the count cannot be validated host-side.",
+      "evidence_device": "_Z4axpyi(int) takes no pointer parameters and the cubin declares no global or shared data arrays (only five printf format strings in .nv.global.init; no .nv.shared._Z4axpyi allocated), so the x/y operands are fixed-size local buffers accessed via the host-supplied count; the exact buffer size and store instruction were not readable (see limitations).",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "The device kernel's SASS body could not be read: the full disassembly exceeds the tool's return size, no file-reader is available, and Ghidra's sm_120 processor module yields bad-instruction-data in the decompiler. Consequently the exact internal buffer size, the concrete indexing/store instructions, and any in-kernel bounds check were not directly observed; the finding that n=11 overruns the buffer is inferred from axpy semantics plus the absence of any passed or declared array of matching size, not from a directly observed OOB store.",
+  "notes": "Host-side facts are firm (single scalar arg 11, 1x1 launch, no device allocation). The .0 cubin is a compat stub with no code. If axpy instead only prints scalar values derived from n (the five format strings show heavy printf use), the kernel could be safe; distinguishing this required the unreadable kernel body, which is reflected in the confidence."
+}

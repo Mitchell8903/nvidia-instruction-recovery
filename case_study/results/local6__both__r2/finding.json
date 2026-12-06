@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access from host-controlled element count",
+      "memory_space": "unknown (device fixed buffer; local/stack or global)",
+      "location": "device kernel _Z4axpyi (.text 0x80, cubin local6.sm120.1.cubin); count originates in host stub __device_stub__Z4axpyi at 0x00108dd6 / main at 0x00108ca5",
+      "root_cause": "host launches axpy(11), passing element count n=11 that exceeds the kernel's fixed-size device buffer, so kernel indexing driven by n overruns it",
+      "evidence_host": "main sets grid=block=(1,1,1) and calls the axpy(int) device stub with the single int argument 0xb (11); there is no cudaMalloc/cudaMemcpy and no __cudaRegisterVar, so no host-provided buffer bounds the count",
+      "evidence_device": "kernel _Z4axpyi takes one int param and no pointer params; the module declares no global data arrays (only 5 printf format strings in .nv.global.init), so n must index a fixed compile-time buffer; the exact buffer size/access could not be read because sm_120 SASS did not decode",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "The sm_120 device SASS for _Z4axpyi could not be decoded or fully retrieved (Ghidra decompiler aborts on bad-instruction data; full disassembly exceeds retrieval limits; no code xrefs tracked), so the kernel's exact memory accesses and the fixed buffer's size driven by n=11 were not directly observed. The verdict rests on host-side facts (n=11, no buffers/globals) plus device metadata (single int param, no data arrays), not on a directly observed out-of-bounds instruction. The printf format-string contents in .nv.global.init were also not recoverable.",
+  "notes": "The compat cubin local6.sm120.0.cubin contains no kernel code (stub only). No device memory is allocated or copied on the host at all; the only writable device memory available to the kernel is local/shared, making a local-memory overflow the most likely manifestation. If the kernel in fact only performs scalar arithmetic and prints (no array indexed by n), it would instead be safe \u2014 this could not be excluded given the undecodable SASS."
+}

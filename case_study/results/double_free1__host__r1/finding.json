@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "cuda device global memory",
+      "location": "host code: main @ 0x00108d46 (second cudaFree); first free at 0x00108d29",
+      "root_cause": "the device pointer in stack slot [RBP-0x30] returned by cudaMalloc is passed to cudaFree twice, and the intervening cudaMalloc stores its result into a different slot [RBP-0x28] so [RBP-0x30] is never reassigned.",
+      "evidence_host": "cudaMalloc(&d_ptr=[RBP-0x30],10) at 0x00108c92; cudaFree([RBP-0x30]) at 0x00108d29 and again at 0x00108d46; the cudaMalloc between them (0x00108d3a) writes into [RBP-0x28], not [RBP-0x30], so the pointer freed the second time is identical to the first.",
+      "evidence_device": null,
+      "confidence": 0.92
+    },
+    {
+      "type": "use after free (dangling device pointer reused in kernel launch)",
+      "memory_space": "cuda device global memory",
+      "location": "host code: main @ 0x00108db4 (second axpy launch)",
+      "root_cause": "after being freed, the device pointer in [RBP-0x30] is passed to a second axpy kernel launch.",
+      "evidence_host": "[RBP-0x30] is freed at 0x00108d29/0x00108d46 then loaded and passed to axpy() launch stub at 0x00108dad-0x00108db4 without reallocation.",
+      "evidence_device": null,
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only host code is loaded; the axpy device kernel body is not present (only its host launch stub at 0x00109009), so the memory accesses the second launch would perform through the freed pointer cannot be inspected. This does not affect the double-free verdict, which is fully determined by host-side cudaMalloc/cudaFree usage.",
+  "notes": "Source is double_free.cu. Also observed: the replacement allocation into [RBP-0x28] (0x00108d3a) is never used or freed (a minor leak). The identifiers cudaMalloc<char>, cudaMemcpy, cudaFree, __cudaPushCallConfiguration, dim3, and axpy are all recovered from the symbol table, making the free/alloc sequence unambiguous."
+}

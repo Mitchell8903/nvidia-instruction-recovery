@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked parameter-controlled index",
+      "memory_space": "device local memory (thread-local/stack frame)",
+      "location": "device kernel axpy (_Z4axpyi) at 0x80; faulting load LDL.S8 at 0x230, index computed at 0x210",
+      "root_cause": "the kernel adds its unchecked signed int parameter (c[0x0][0x380]) to the 24-byte local-frame base and loads a byte with no bounds check, then leaks it via vprintf",
+      "evidence_host": null,
+      "evidence_device": "straight-line kernel (no ISETP/branch/predicate) allocates a 24-byte local frame (R1 -= 0x18), loads param_0 into UR36 from c[0x0][0x380], computes R0 = R18(frame base) + param_0 at 0x210, executes LDL.S8 [R0] at 0x230 with no range check, and passes the loaded byte to vprintf at 0x2b0",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "No host code is loaded, so the actual value/range of the int kernel argument (param_0), any host-side validation of it, and the launch configuration are unknown; the conclusion rests on the device kernel indexing a fixed-size local frame by an unchecked parameter with no in-kernel bounds check.",
+  "notes": "Two cubins loaded; local1.sm120.0.cubin is a code-less compatibility stub. Despite the name 'axpy', the kernel just builds a printf buffer and prints a byte read from local[param_0]. The load is signed 8-bit local access; negative or >=24 offsets read outside the frame and the value is exfiltrated through vprintf."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via malformed pointer arithmetic",
+      "memory_space": "local (thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local3.sm120.1.cubin; load at 0x3e0 (LDL.S8), address formed at 0x280/0x360/0x370",
+      "root_cause": "the local-load address is computed by summing two frame-base pointer values (R26 + (R26+0x18)) instead of a small bounded index, so LDL.S8 reads local memory far outside the 48-byte stack frame with no bounds check",
+      "evidence_host": null,
+      "evidence_device": "kernel allocates a 0x30-byte local frame (R1 = c[0x0][0x37c]; R1 -= 0x30) and forms a generic frame pointer R26 = R1 + local-window-base (c[0x0][0x2f8]); at 0x280 R16 = R26 + R22 with R22 = R26+0x18 (= 2*R26+0x18), at 0x370 R16 = R1 + R16, then 0x3e0 LDL.S8 R16,[R16] reads local memory at R1 + 2*R26 + 0x18 (outside the frame) and passes the byte to vprintf; no ISETP/branch bounds check exists and the int parameter is unused for bounding",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device cubins are loaded; host code is absent, so kernel-launch configuration, the int argument value, and any host-side allocation/copy sizes cannot be observed. Additionally several SASS opcodes are undecoded (UNK 0xff..7431) and no decompiler is available, limiting certainty of exact register-level semantics.",
+  "notes": "local3.sm120.0.cubin holds only ELF metadata (no kernel). The kernel is named axpy but its body is a sequence of five vprintf calls building argument buffers on a 48-byte local frame; all local stores stay in-frame and there are no global/shared accesses, so the sole memory-safety issue is the computed-address local load at 0x3e0."
+}

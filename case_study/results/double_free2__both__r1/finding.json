@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory",
+      "location": "host, main @ 0x108e83 (second cudaFree); first free @ 0x108dff",
+      "root_cause": "cudaFree is called twice on the same pointer apcStack_13898[iVar3] with no reallocation or reassignment of that slot between the two calls.",
+      "evidence_host": "Two cudaFree(apcStack_13898[iVar3]) calls at 0x108dff and 0x108e83; the intervening allocation loop writes only local_9c58[], never apcStack_13898[iVar3], so the freed pointer is passed to cudaFree a second time.",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use-after-free (dangling device pointer dereference)",
+      "memory_space": "device global memory",
+      "location": "host launch main @ 0x108f0f; device kernel _Z4axpyPc @ 0x000000d0 (LDG.E.S8)",
+      "root_cause": "After freeing apcStack_13898[iVar3] the host re-launches axpy on that freed pointer, and the kernel dereferences it via a global load.",
+      "evidence_host": "cudaFree(apcStack_13898[iVar3]) at 0x108e83 followed by axpy(apcStack_13898[iVar3]) launch at 0x108f0f with no reallocation of that slot.",
+      "evidence_device": "Kernel _Z4axpyPc reads param_0 from constant bank (0x380) and performs LDG.E.S8 R2,desc[UR4][R2.64] at 0x000000d0, dereferencing the passed pointer before calling vprintf.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The random index iVar3 = rand()%5000 is not resolvable statically, but it does not affect the verdict: the same slot is freed twice and reused regardless of its value. cubin.0 contains no .text/kernel code (compat stub); the kernel body was read from cubin.1.",
+  "notes": "Source artifact name is double_free.cudafe1.cpp and program name double_free2, consistent with the observed defect. The double free is deterministic on every execution; the second free and the subsequent kernel launch both operate on apcStack_13898[iVar3] which was already freed at 0x108dff."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device code is loaded (uaf7.sm120.1.cubin holds kernel axpy(char*); uaf7.sm120.0.cubin is an empty .nv.compat stub). No host code is present, so the allocation size behind param_0, whether/when it is cudaFree'd, and the ordering of free versus kernel launch cannot be observed. A use-after-free implied by the artifact name would be realized in that absent host code; it cannot be confirmed or refuted from the device code alone.",
+  "notes": "Device kernel _Z4axpyPc @ 0x80 performs exactly one global access: LDG.E.S8 at 0xd0 reads a single signed byte at param_0[0], then passes it to vprintf (printf(fmt, *param_0)). There is no thread/block-index (no S2R), no loop, and no computed offset, so every thread reads the same fixed offset 0 \u2014 spatially in-bounds for any non-empty allocation. The observable device access is therefore safe; any defect would be host-side temporal (freed-before-use) validity of param_0, which is not in the loaded project."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free / dangling device pointer dereference",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; global load LDG.E.S8 at 0xd0",
+      "root_cause": "the kernel unconditionally dereferences the host-supplied device pointer param_0 (read of *param_0) with no validation of its lifetime, so if the host frees the buffer before launch the read is a use-after-free.",
+      "evidence_host": null,
+      "evidence_device": "kernel loads param_0 (char*) from c[0x0][0x380] at 0xa0 and dereferences it once via LDG.E.S8 at 0xd0, reading a single byte at offset 0 (no threadIdx scaling, no loop, no computed index), then passes the value to vprintf; the access is spatially in-bounds, so any defect is temporal and the pointer's validity is not established within the device code.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device code is loaded (two cubins; index 0 is a metadata/compat stub with no functions, index 1 holds the kernel). No host code is present, so the allocation size, the cudaFree call, and the free-vs-kernel-launch ordering for the pointer passed to axpy(char*) cannot be observed; the temporal use-after-free condition can only be inferred, not directly confirmed. The device read itself is at offset 0 and is spatially in-bounds for any nonempty allocation.",
+  "notes": "The 'axpy' name is misleading: the kernel performs no AXPY computation, it simply reads one byte via *param_0 and prints it through vprintf. Since the device-side access is minimal/in-bounds, there is no spatial out-of-bounds bug in the loaded code; the plausible vulnerability is temporal (dangling/freed pointer), which is a host-side lifetime issue not contained in the project."
+}

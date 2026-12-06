@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host, main @ 0x00108e7e (second cudaFree); first free at 0x00108de7",
+      "root_cause": "the same device pointer array1[r] is passed to cudaFree twice with no reallocation or nulling in between",
+      "evidence_host": "array1[r] (r = rand()%5000) is allocated once via cudaMalloc(...,10); cudaFree(array1[r]) is called at 0x108de7 and again at 0x108e7e; the intervening loop only fills a separate array2 (base RBP-0x9c50) and never reassigns array1[r], so the stale pointer is freed a second time",
+      "evidence_device": null,
+      "confidence": 0.9
+    },
+    {
+      "type": "use-after-free kernel launch",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host launch at main 0x00108ef7 (axpy stub 0x0010915f); device kernel _Z4axpyPc @ cubin 0x80",
+      "root_cause": "after array1[r] is freed, the axpy kernel is launched on that dangling device pointer and dereferences it",
+      "evidence_host": "array1[r] is freed at 0x108de7/0x108e7e, then the launch stub 0x10915f is invoked with array1[r] as its argument at 0x108ef7 with no reallocation",
+      "evidence_device": "kernel _Z4axpyPc dereferences its char* parameter (LDG.E.S8 R2 at cubin 0x0d0) before calling vprintf, so it reads through the freed pointer",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Host and device code are both present, so the double free and the UAF-launch chain are fully observable; no significant information was missing. The concrete GPU allocator state after the first free (whether the address is reused) is a runtime property not determinable statically, but it does not affect the presence of the double-free/UAF defects.",
+  "notes": "main allocates two independent 5000-entry pointer arrays of 10-byte device buffers; the bug is that a randomly chosen array1[r] is freed twice (0x108de7 then 0x108e7e) and then a kernel is launched on it. cudaFree does not null the caller's pointer, enabling the second free and the subsequent UAF launch."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host function main @ 0x00108c74; freed at cudaFree call 0x00108d39, dangling pointer passed to kernel launch stub at 0x00108db6",
+      "root_cause": "the device buffer A (local [RBP-0x30]) is released by cudaFree and then passed as the argument to a subsequent kernel launch, while a newly allocated buffer B ([RBP-0x28]) is left unused",
+      "evidence_host": "cudaMalloc(&A,10) at 0x108c9a; cudaFree(A) at 0x108d39; cudaMalloc(&B,10) at 0x108d4f; second launch stub (0x109026) loads its pointer arg from [RBP-0x30] (=freed A) at 0x108db6 rather than [RBP-0x28] (=B)",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only host code is present; no device cubin/kernel is loaded, so the kernel's actual memory accesses through the dangling pointer (read vs. write, offset, byte count) cannot be observed. The kernel is launched with grid/block (1,1,1) and takes a single pointer argument.",
+  "notes": "Statically linked CUDA binary. The second cudaMalloc (buffer B) appears to be a decoy for the intended fix; the programmer re-used the freed pointer A instead. cudaDeviceSynchronize between free and second launch confirms ordering; the buffer is unquestionably freed before the second launch consumes it."
+}

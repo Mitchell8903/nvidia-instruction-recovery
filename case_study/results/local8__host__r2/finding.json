@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded. The device kernel axpy(int) exists only as embedded fatbin/SASS bytes (.nv.text._Z4axpyi, .nv.constant0._Z4axpyi, .nv.shared._Z4axpyi) and is not disassembled as a program, so the kernel's actual memory accesses \u2014 e.g. whether the scalar n=11 is used to index a fixed-size shared/local/global buffer \u2014 cannot be observed. Any buffer sizing or indexing performed entirely inside the kernel is therefore outside what the loaded artifact can confirm.",
+  "notes": "Host main (0x00108cc6) launches exactly one kernel, axpy(int) (registered from stub 0x00108fc6, name _Z4axpyi at 0x18c013), with a single scalar argument 0xb (11) marshalled as a 4-byte int by __device_stub__Z4axpyi (0x00108df7). No cudaMalloc/cudaMemcpy, no pointer argument, and no __cudaRegisterVar (no device global buffers). The int parameter and the int value match in type and size. Functions inner(char*)/inner_inner(char*) are dead code (unreachable from main, call exit(1), never dereference the pointer). On the host-only evidence there is no allocated buffer to overflow and no size/type mismatch, so no memory-safety defect is demonstrable; the determinative device-side behavior is absent from the project."
+}

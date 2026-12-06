@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host CPU binary is loaded; no device cubin is present. The axpy(char*) kernel body and its actual memory accesses (indexing bounds, loop trip counts) are not in the project. The kernel signature carries no length parameter, so its access extent is undeterminable from the loaded code. If the absent kernel indexed beyond 512 bytes it would overflow, but nothing in the loaded host code establishes that.",
+  "notes": "Host main (0x108c74): three cudaMalloc(0x200)=512-byte device buffers; cudaMemcpy of 11 bytes host->device into d0 (11 <= 512, in-bounds); launch axpy<<<(1,1,1),(1,1,1)>>>(d0) \u2014 single thread. All host-side CUDA API usage is bounds-correct; d1/d2 are allocated but unused (leak, not a memory-safety OOB). No cudaFree before launch, so no use-after-free. No host-side defect observed."
+}

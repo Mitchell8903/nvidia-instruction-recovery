@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device-side artifacts are loaded (two sm_120 cubins) and both are .nv.compat / Mercury-encrypted (.nv.merc.*) stub cubins: they contain no .text code section, no kernel symbol in .strtab/.symtab (only the reservedSMEM alias), and produce zero functions after analysis, so the device kernel's actual SASS instructions and memory accesses are not disassemblable. No host code is present at all, so cudaMalloc/cudaFree/cudaMemcpy calls, device-buffer allocation sizes and lifetimes, pointer propagation, and kernel-launch arguments are entirely unobservable. Because an invalid/double free is a host-side (or in-kernel free) operation and none of that code is present in a readable form, no memory-safety behavior could be confirmed or excluded from the loaded content; the 'safe' verdict reflects absence of any observable defect rather than positive evidence of safety.",
+  "notes": "Artifacts: invalid_free1.sm120.0.cubin and invalid_free1.sm120.1.cubin, both NVIDIA_SASS sm_120. Sections observed: ELF metadata, .note.nv.tkinfo/.cuinfo, .nv.callgraph, .nv.compat, and encrypted .nv.merc.* (symtab/nv.info/debug_frame/shared.reserved). The filename hints at an invalid-free bug, but per the ground rules I do not treat that as observable evidence; no defect could be localized to a function or address."
+}

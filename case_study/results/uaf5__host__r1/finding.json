@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free of device pointer passed to kernel launch",
+      "memory_space": "cuda device global memory (cudaMalloc)",
+      "location": "host: main @ 0x108c74; freed at cudaFree call 0x108d39, dangling pointer reused at axpy launch 0x108dc9 (device kernel _Z4axpyPc / axpy(char*))",
+      "root_cause": "the device buffer at [RBP-0x30] is released by cudaFree, then the same unmodified pointer is passed to a second axpy kernel launch.",
+      "evidence_host": "cudaMalloc(&ptr,10) at 0x108ca2; cudaFree(ptr) at 0x108d39; no reassignment of [RBP-0x30]; 5 intervening cudaMalloc calls target a different variable [RBP-0x28]; second axpy(ptr) launched with the freed [RBP-0x30] at 0x108dc9; kernel registered as _Z4axpyPc = axpy(char*) taking that pointer.",
+      "evidence_device": null,
+      "confidence": 0.92
+    }
+  ],
+  "limitations": "The device kernel image (_Z4axpyPc / axpy) is not loaded in the project, so the kernel's actual memory accesses (read vs. write, offsets, whether it dereferences the pointer at all) cannot be directly observed; the conclusion rests on the host-side fact that a freed device pointer is passed to the kernel launch.",
+  "notes": "Statically-linked CUDA host binary; only kernel registered is axpy(char*). First launch uses a live buffer and is safe; the vulnerability is the second launch after cudaFree. The intervening loop leaks 5 buffers and increases the chance the freed region is reallocated, aggravating the UAF."
+}

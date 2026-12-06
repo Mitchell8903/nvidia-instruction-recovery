@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded; the device kernel (_Z4axpyi / axpy) resides in the embedded fatbin and is not available as a disassemblable program. The kernel's actual memory accesses and the sizes of any device-side global arrays it indexes are therefore not observable. Because the host passes only a scalar count n=11 (no device pointer) and does no allocation/copy, a possible out-of-bounds access inside the kernel driven by n=11 can neither be confirmed nor excluded from the loaded code.",
+  "notes": "Host main (0x108c74) launches axpy(11) with grid(1,1,1)/block(1,1,1) (single thread), sharedMem=0, stream=0, via device stub at 0x108da5. Kernel signature _Z4axpyi takes exactly one int; no pointer argument. User code contains no cudaMalloc/cudaMemcpy/cudaMallocManaged/__cudaRegisterVar (only internal runtime references), so the host performs no unsafe memory operation. No host-observable allocation-vs-launch mismatch, use-after-free, or double free exists."
+}

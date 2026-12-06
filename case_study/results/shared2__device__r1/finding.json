@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked argument index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)); index load at 0x4f0, OOB access LDS.S8 at 0x560",
+      "root_cause": "the signed int kernel argument param_0 is used directly as a byte offset into the shared-memory buffer with no bounds or sign check.",
+      "evidence_host": null,
+      "evidence_device": "At 0x4f0 the kernel loads param_0 from c[0x0][0x380]; with no comparison/mask/predicate it executes LDS.S8 R0,[R0+UR36] at 0x560, indexing shared memory (base UR36) by param_0. Only offsets 0..0xa and 0x4000..0x4009 of the .nv.shared._Z4axpyi region are initialized, and the read byte is then leaked through vprintf.",
+      "confidence": 0.83
+    }
+  ],
+  "limitations": "Only the device cubin(s) are loaded; the host code is absent, so the actual value/range of the launch argument param_0, any host-side clamping of it, the grid/block/shared-memory launch configuration, and the intended valid index range are not observable. The conclusion rests solely on the device kernel performing no bounds check on the argument used as a shared-memory index.",
+  "notes": "Two cubins present: shared2.sm120.0.cubin is an empty compat/metadata ELF (no code); shared2.sm120.1.cubin contains the real kernel. Despite the symbol name 'axpy', the kernel body just formats strings in shared memory and calls vprintf twice, using param_0 to select a shared-memory byte to print."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) @ 0x80; load at 0x7c0 (LDS.S8), index computed at 0x7b0 from param read at 0x740",
+      "root_cause": "the signed int kernel argument is added to a fixed-size shared-memory base and used as a load address with no bounds check, then the loaded byte is leaked via vprintf",
+      "evidence_host": null,
+      "evidence_device": "static shared buffer .nv.shared._Z4axpyi is 0x420 bytes with a ~32-byte string written at base 0x400; at 0x740 the 32-bit param i is loaded from c[0x0][0x380]; at 0x7b0 IADD adds i to the shared base; at 0x7c0 LDS.S8 loads shared[base+i] with no comparison/branch guarding it (no xrefs target 0x7c0); result is stored and passed to the second vprintf at 0x7f0",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only the device cubins are loaded; no host code is present, so the actual kernel-launch value of the argument i, the launch grid/block configuration, and any host-side validation or clamping of i before launch cannot be observed. The conclusion rests on the device code trusting the parameter unconditionally.",
+  "notes": "shared3.sm120.0.cubin is a metadata/compat stub with no kernel text. The kernel builds a format string in shared memory and calls vprintf twice; the second call prints shared[base+i], turning the OOB read into an information leak. The access is a read (LDS.S8), not a write."
+}

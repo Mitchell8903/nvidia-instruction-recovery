@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) @ cubin .text offset 0xd0 (LDG.E.S8 R0, [R8+0x400]); driven by host main @ 0x108c74 / device_stub @ 0x108e1a",
+      "root_cause": "kernel dereferences its char* parameter at fixed offset 0x400 (1024), which lies beyond the 0x200 (512)-byte buffer the host allocated and passed to it",
+      "evidence_host": "cudaMalloc allocates 0x200 (512) bytes for buf0 (0x1090cd wrapper), cudaMemcpy initializes 11 bytes, and axpy is launched with buf0 as its sole argument, grid(1,1,1)/block(1,1,1)",
+      "evidence_device": "kernel loads param_0 from c[0x0][0x380] into R8 then executes LDG.E.S8 R0, desc[UR4][R8+0x400], reading a global byte at base+1024, 512 bytes past the end of the 512-byte allocation",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts are present, allowing the allocation size (512 bytes) and the kernel access offset (1024) to be directly compared. The second cubin (sm120.0) contains no kernel text. buf1/buf2 are allocated but unused; only buf0 is passed to the kernel."
+}

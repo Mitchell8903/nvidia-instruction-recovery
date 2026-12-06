@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+
+# Build artifacts
+*.cubin
+*.cu.o
+*.ptx
+*.o
+
+# Binaries are never committed
+*.dll
+*.so
+*.fatbin
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# corpus/: corpora are downloaded per arch from the release and binaries are never
+# committed. Only the build scripts and the kernel sources are tracked.
+corpus/*
+!corpus/gencode.sh
+!corpus/buildlib.sh
+!corpus/download.sh
+!corpus/pack.sh
+!corpus/SHA256SUMS
+!corpus/src_targeted/
+!corpus/src_synth/
+corpus/src_synth/.objs/
+corpus/src_targeted/.objs/
+
+# Ghidra build outputs: compiled SLEIGH and the packaged extension zip
+NVGhidra/data/languages/*.sla
+NVGhidra/dist/
+
+.env
+
+# Case study run logs and transcripts
+case_study/results/*/import.log
+case_study/results/*/ghidra.log
+case_study/results/*/transcript.jsonl
+case_study/results/*/meta.json
+
+# Case study testcases: only the .cu sources are tracked, case_study/build.sh rebuilds the rest
+case_study/testcases/*/*
+!case_study/testcases/*/*.cu

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74 (cudaFree @ 0x00108d39, second launch of stub 0x00109039 @ 0x00108dd0); device: axpy(char*) _Z4axpyPc @ 0x00000080 in uaf5.sm120.1.cubin (LDG @ 0x000000d0)",
+      "root_cause": "host frees the device buffer with cudaFree, then relaunches the kernel with the same (never-reassigned) pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&devPtr,10) allocates the buffer into [RBP-0x30]; cudaFree(devPtr) at 0x00108d39 releases it; the following five cudaMalloc(10) calls write to a different local [RBP-0x28], leaving [RBP-0x30] holding the freed pointer; the second kernel-launch stub call at 0x00108dd0 passes that same freed pointer.",
+      "evidence_device": "axpy(char*) executes LDG.E.S8 R2,desc[UR4][R2.64] at 0x000000d0, loading a byte from param_0 (the passed device pointer), so the kernel actually dereferences the freed buffer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The second cubin (uaf5.sm120.0.cubin) contains no analyzable functions; the kernel used is in uaf5.sm120.1.cubin. Exact heap-reuse outcome of the five grooming cudaMalloc(10) calls cannot be determined statically, but it does not affect the use-after-free conclusion.",
+  "notes": "Classic UAF pattern: allocate -> memcpy -> launch -> cudaFree -> reallocate (grooming) -> relaunch with stale pointer. cudaDeviceSynchronize between launches ensures the first launch completed before the free; the freed pointer is reused only on the second launch. Access is at offset 0 within the original 10-byte allocation, so it is use-after-free, not out-of-bounds."
+}

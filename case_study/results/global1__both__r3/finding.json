@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) @ 0x80 in global1.sm120.1.cubin; OOB access at 0xd0 (LDG.E.S8 R0, [param_0+0xb])",
+      "root_cause": "kernel reads byte at fixed offset 11 of the passed pointer while the host allocated only a 10-byte buffer, reading past the end of the allocation.",
+      "evidence_host": "main @ 0x108c74 calls cudaMalloc<char>(&ptr, 10) allocating 10 bytes and passes that pointer to the axpy kernel; only 4 bytes are initialized via cudaMemcpy.",
+      "evidence_device": "kernel _Z4axpyPc loads param_0 into R8 (c[0x0][0x380]) and executes LDG.E.S8 R0, desc[UR4][R8+0xb] at 0xd0, dereferencing index 11; launch config and code show no bounds check or thread-index guard limiting the access.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device code are present, allowing full cross-tracing. Buffer size (10) is host-side; the offending index (0xb=11) is device-side. The .sm120.0.cubin is a compat/stub image with no .text; the executed SASS is in .sm120.1.cubin. Kernel is single-threaded (grid/block 1,1,1), so the OOB is unconditional. Bytes 4..9 are also uninitialized, but the defect is the read at index 11 beyond the 10-byte allocation."
+}

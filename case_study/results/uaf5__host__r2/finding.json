@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host code: main @ 0x00108c74; free at cudaFree call 0x00108d39; stale reuse at second kernel launch (push-config 0x00108dc0, stub call 0x00108dd0 -> device stub 0x00108e69)",
+      "root_cause": "the device buffer d ([RBP-0x30]) is released by cudaFree and then, without being reallocated, its stale pointer is passed as the argument to a second kernel launch.",
+      "evidence_host": "cudaMalloc(&d,10) at 0x00108ca2 stores d in [RBP-0x30]; cudaFree(d) at 0x00108d39 frees it; a loop then does 5x cudaMalloc into a different slot [RBP-0x28] (never reassigning [RBP-0x30]); the second launch at 0x00108dd0 loads [RBP-0x30] and passes &d as kernel arg (arg array built at 0x00108e97), so a freed device pointer reaches the kernel.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only the host x86 binary is loaded; no device/GPU kernel code (cubin/PTX) is present. The kernel's actual memory accesses through the dangling pointer (read vs write, offset/size relative to the 10-byte allocation) cannot be observed, so the concrete in-kernel dereference is inferred rather than seen. The host evidence that a freed device pointer is handed to a kernel launch is nonetheless conclusive.",
+  "notes": "CUDA runtime wrappers carry tracing __func__ strings that let Ghidra label cudaMalloc (0x00153de0), cudaFree (0x001546d0) and cudaMemcpy (0x00174370). d is a 10-byte device buffer with only 4 bytes initialized. The 5 same-size reallocations between free and reuse strongly suggest an intentionally exploitable UAF (reclaiming the freed region)."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device code is loaded (two sm_120 cubins); no host/CPU binary is present. The host-side allocation of param_0, its size, its free timing, and the kernel-launch arguments are all absent. A use-after-free (as hinted by the 'uaf3' name) is a host-side lifetime defect \u2014 freeing the device buffer before launching this kernel \u2014 and cannot be confirmed or ruled out from device code alone.",
+  "notes": "Kernel _Z4axpyPc (axpy(char*)) in uaf3.sm120.1.cubin performs a single in-bounds global read of one byte at param_0[0] (LDG.E.S8 at 0x000000d0) and prints it via vprintf with format \"%c\\n\" ($str=0x000A6325). No thread-index/S2R computation, no loop, and no computed offset are present, so there is no out-of-bounds indexing in the device code. uaf3.sm120.0.cubin is a metadata-only stub with no .text/kernels. On the evidence available (device code only), the kernel's memory access is bounded and safe; any use-after-free would be determined by unobservable host-side free/launch ordering."
+}

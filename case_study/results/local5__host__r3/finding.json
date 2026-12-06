@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host binary is loaded; the device kernel axpy/_Z4axpyi image is not present. The kernel receives only the scalar count 16384 and no device pointers, and the host allocates/registers no device buffer, so any out-of-bounds access would have to occur inside the kernel against a file-static __device__ array whose size and indexing are unavailable. Those device-side memory accesses cannot be evaluated from the loaded code.",
+  "notes": "Host main @0x00108c74 launches axpy<<<(1,1,1),(1,1,1)>>>(0x4000=16384) via __device_stub__Z4axpyi -> __cudaLaunchKernel_helper. Confirmed no cudaMalloc/cudaMemcpy/cudaFree/__cudaRegisterVar call sites in user code (only runtime-internal references). Single-thread launch; kernel takes one int and no pointer arguments. Host code is self-consistent and manages no buffer; the potential for a size/index overflow using 16384 lies solely in the unloaded device kernel."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The artifact name implies a host-side double-free of a device allocation, but the allocation, cudaFree/free calls, kernel-launch arguments, and the actual size/lifetime of the buffer passed as param_0 are all host-side facts absent from the project. Therefore it cannot be observed whether the pointer given to axpy is already freed (which would turn the kernel's single-byte read into a use-after-free of freed device memory).",
+  "notes": "cubin .1 kernel _Z4axpyPc (axpy(char*)) @0x80 makes exactly one global load, LDG.E.S8 at offset 0 of param_0, then vprintf-prints the byte; no indexing, loop, write, or device free. cubin .0 contains no executable kernel. In isolation the device read is in-bounds for any buffer of >=1 byte, so no memory-safety defect is present in the loaded code; the named double-free would reside in the unloaded host code."
+}

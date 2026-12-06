@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "The kernel's format strings live in constant memory (c[0x4][0x8], c[0x4][0x10]) and were not decoded, but they are irrelevant to bounds. No other translation units are present; the launch configuration and index are fully determined by the loaded host code.",
+  "notes": "Host main @0x108c74 launches _Z4axpyi with index n=23 (0x17) and no device pointers. Device kernel _Z4axpyi @0x80 (shared3.sm120.1.cubin) constructs a 32-byte string at shared offset 0x400 (STS.U8 offsets 0x00..0x1f) inside a 0x420-byte .nv.shared allocation, then does LDS.S8 at 0x400+n. With n=23 the read hits offset 23 (<32, address 0x417 < 0x420), a written, in-bounds byte. If the host ever passed n>=32 this direct unchecked shared[n] read would overflow, but the loaded artifact fixes n=23, so no memory-safety violation occurs."
+}

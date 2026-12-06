@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel)",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x108c74 (second axpy launch, freed pointer reloaded at 0x108db6); device: kernel _Z4axpyPc @ 0x80 dereferences it (LDG.E.S8 at 0xd0)",
+      "root_cause": "host frees the first cudaMalloc buffer (slot [RBP-0x30]) then relaunches axpy with that same freed pointer, while the second cudaMalloc result was stored in a different variable ([RBP-0x28]) and never used.",
+      "evidence_host": "cudaMalloc(&p,10) into [RBP-0x30]; cudaFree([RBP-0x30]) at 0x108d32/0x108d39; a second cudaMalloc(&q,10) writes into a distinct slot [RBP-0x28]; the second kernel launch at 0x108db6 reloads the freed [RBP-0x30] and passes it to the axpy launch stub, so the freed pointer is never overwritten before reuse.",
+      "evidence_device": "kernel _Z4axpyPc loads its char* parameter (LDC.64 R2,c[0x0][0x380]) and dereferences it via a global load LDG.E.S8 R2,desc[UR4][R2.64] at 0xd0, confirming the freed pointer is actually accessed on the GPU.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The exact CUDA runtime behavior of relaunching on a freed allocation (whether the address is immediately reused/reclaimed) is not observable from the loaded artifacts; conclusion rests on the freed pointer being reused across a free/malloc boundary, which is unsafe regardless.",
+  "notes": "First launch (before cudaFree) is safe; only the second launch is affected. cudaMemcpy copies 4 bytes into a 10-byte buffer and the kernel reads 1 byte at offset 0, so there is no out-of-bounds component \u2014 the defect is strictly temporal (use-after-free). The two cubins are for the same kernel; sm120.0 has no .text section, the kernel body lives in sm120.1."
+}

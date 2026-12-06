@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of device-controlled pointer",
+      "memory_space": "device global memory",
+      "location": "host, main at 0x00108e2b-0x00108e37 (cudaFree of value read back from bufA+8)",
+      "root_cause": "host frees a pointer whose value it reads back (D2H) from a GPU-writable struct field (test_struct.ptr at bufA+8) after the kernel runs, instead of freeing its own retained bufB allocation base.",
+      "evidence_host": "main: bufA=cudaMalloc(16) and bufB=cudaMalloc(4000); cudaMemcpy(bufA+8,&bufB,8,H2D) stores bufB into the struct; kernel(test_struct*=bufA) is launched at 0x00108e08; cudaMemcpy(&bufB_local,bufA+8,8,D2H) at 0x00108e26 overwrites the local with the GPU-supplied value; cudaFree(bufB_local) at 0x00108e32 then frees that value, and cudaFree(bufA) follows at 0x00108e3e.",
+      "evidence_device": null,
+      "confidence": 0.66
+    }
+  ],
+  "limitations": "The device kernel _Z6kernelP11test_struct is not present in the project (host-only binary), so its actual writes to test_struct.ptr (bufA+8) cannot be inspected; the verdict rests on the host-side pattern of reloading the freed pointer from GPU-writable device memory. If the kernel leaves offset 8 unchanged the free would be valid, but the code deliberately overwrites its trusted bufB copy with the device value before freeing, indicating the kernel is intended to corrupt it (yielding an invalid free, or a double free if it writes bufA's own address).",
+  "notes": "cudaMalloc@0x153e10, cudaMemcpy@0x1743a0, cudaFree@0x154700 confirmed via symbol names. bufA is a 16-byte test_struct whose sole apparent payload is a device pointer at offset 8. The H2D copy at step 3 writes exactly 8 bytes within the 16-byte allocation (no overflow there); the defect is solely the free of the reloaded, GPU-writable pointer field."
+}

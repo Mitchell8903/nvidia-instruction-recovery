@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/out-of-bounds pointer dereference",
+      "memory_space": "device global",
+      "location": "device: kernel axpy (_Z4axpyv) calling create_invalid_ptr(int) (_Z18create_invalid_ptri) in the embedded .nv_fatbin cubin",
+      "root_cause": "the kernel dereferences a pointer deliberately produced by the device helper create_invalid_ptr(int), which yields an invalid/out-of-range address rather than a valid buffer pointer",
+      "evidence_host": "main (0x108ca4) launches axpy<<<1,1>>> via cudaLaunchKernel (stub 0x108dd0); the kernel _Z4axpyv takes no arguments; host performs no cudaMalloc/cudaMemcpy and registers no __device__/__managed__ variable (no user xrefs to cudaMalloc/cudaMemcpy/__cudaRegisterVar), so no valid buffer or bounds are supplied from the host",
+      "evidence_device": "cubin contains a device helper symbol create_invalid_ptr(int) (_Z18create_invalid_ptri) that is called by kernel axpy (combined callgraph/relocation section $_Z4axpyv$_Z18create_invalid_ptri), plus a .nv.global.init device global; the helper's name and role indicate it manufactures an invalid pointer that the kernel then accesses",
+      "confidence": 0.83
+    }
+  ],
+  "limitations": "The device code is present only as compiled SASS inside .nv_fatbin and cannot be disassembled with the available x86 tooling (no embedded PTX text), so the exact pointer computation, index value, dereference instruction, and target object/size in create_invalid_ptr/axpy are not directly visible; the memory space (device global vs. local/generic) is inferred from the presence of a .nv.global.init global and the axpy naming rather than observed loads/stores.",
+  "notes": "The identification rests on recoverable cubin symbol/section names: a helper literally named create_invalid_ptr(int) that is reachable from the single-thread, no-argument axpy kernel, with no host-side allocation providing any legitimate buffer. Host launch configuration is a benign <<<1,1>>>; the defect is entirely device-side."
+}

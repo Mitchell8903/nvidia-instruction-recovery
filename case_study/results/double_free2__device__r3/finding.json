@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host CPU code is present. The double-free implied by the artifact name is a host-side defect (e.g., two cudaFree calls on the buffer passed to axpy, or a free preceding the launch), which cannot be observed here. The host-side allocation size for param_0, its free/lifetime, and the kernel-launch arguments are all absent, so I cannot confirm whether the kernel's read of param_0[0] targets a live or already-freed buffer.",
+  "notes": "Kernel _Z4axpyPc (axpy(char*)) at 0x80 in double_free2.sm120.1.cubin loads param_0 at 0xa0 and performs a single global signed-byte read LDG.E.S8 from param_0[0] at 0xd0, then calls vprintf to print it. No thread-indexed addressing, no writes, no device-side malloc/free, and no second dereference. The other cubin (.0) contains no kernel text. The device code's only pointer access is a fixed, bounded offset-0 read, which is not itself a memory-safety violation."
+}

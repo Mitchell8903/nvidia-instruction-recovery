@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "main, host code; second cudaFree at 0x00108e7e (first at 0x00108dfa), both call cudaFree@0x001547f0",
+      "root_cause": "the device pointer apcStack_13898[rand()%5000] is passed to cudaFree twice with no reallocation of that slot in between (the intervening malloc loop fills a different array local_9c50).",
+      "evidence_host": "main allocates 5000 device buffers of 10 bytes into apcStack_13898[] (loop at 0x00108cc4), selects idx=rand()%5000 stored at [RBP-0x138ac], frees apcStack_13898[idx] at 0x00108dfa, then frees the identical slot [RBP+idx*8-0x13890] again at 0x00108e7e; the loop between them writes only to local_9c50 (base [RBP-0x9c50]), never re-writing apcStack_13898[idx].",
+      "evidence_device": null,
+      "confidence": 0.96
+    },
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "main, host code; axpy kernel launch stub call at 0x00108f0a (loads freed pointer at 0x00108eff)",
+      "root_cause": "after the buffer is freed (0x00108e7e), main launches the axpy kernel on the same freed device pointer apcStack_13898[idx].",
+      "evidence_host": "at 0x00108eff the same slot [RBP+idx*8-0x13890] is reloaded into RDI and passed to the axpy launch stub (0x0010915f) via __cudaPushCallConfiguration at 0x00108eee, after both cudaFree calls have released that pointer.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only the host CPU binary is loaded; no device cubin/kernel is present. The axpy body's actual memory accesses on the device cannot be inspected, so the on-GPU consequences of the use-after-free launch are inferred from the host-side launch on a freed pointer rather than observed in device code. The double free itself is fully determined from host code.",
+  "notes": "cudaMalloc size is 10 bytes and cudaMemcpy copies only 4 bytes of \"1234567\", so no allocation-size overflow. The defect is purely lifetime management: apcStack_13898[idx] is freed twice and then reused. The double free is unconditional on every run; the exact freed buffer depends on rand()%5000 but the double-free pattern is index-independent."
+}

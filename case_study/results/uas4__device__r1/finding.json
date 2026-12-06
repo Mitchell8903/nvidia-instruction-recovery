@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference (pointer fabricated from an integer)",
+      "memory_space": "device global memory",
+      "location": "device function create_invalid_ptr(int) (_Z18create_invalid_ptri) at 0xe0 in uas4.sm120.1.cubin; pointer fabricated at 0x2e0 (IADD Rx = i+1) and dereferenced in the 0x350-0x3f0 path (load at ~0x360); invoked by kernel axpy() (_Z4axpyv) at 0x80",
+      "root_cause": "a pointer value is synthesized directly from an integer argument (i+1) rather than from any allocation, then dereferenced, producing a read from an arbitrary/unallocated device address.",
+      "evidence_host": null,
+      "evidence_device": "kernel _Z4axpyv (void) calls _Z18create_invalid_ptri; that function computes IADD R4,R2,0x1 (i+1) and returns it as a 64-bit pointer (R22:R23) with no allocation backing it; a conditional branch loads through that value into R0 and prints it via vprintf(\"%c\\n\", ...); symbol name is literally create_invalid_ptr; no legitimate buffer pointer exists (kernel takes no parameters).",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device (GPU) cubins are loaded; no host code, so kernel launch arguments, grid/block configuration, and any host-side allocation are not observable, and it cannot be confirmed whether a real caller dereferences create_invalid_ptr's returned pointer (the present caller axpy() discards it). Ghidra's NVIDIA_SASS sm_120 decoder leaves several instructions (the CALLs and the load at ~0x360) as UNK, so the exact dereferencing opcode could not be byte-verified. The companion file uas4.sm120.0.cubin is an empty compatibility stub with no kernel code.",
+  "notes": "The defect is self-contained in device code: a pointer is manufactured from an integer (i+1) rather than obtained from device memory allocation, matching the deliberate symbol name create_invalid_ptr; format strings \"%d\\n\" and \"%c\\n\" and vprintf indicate the fabricated address's target byte is read and printed as a character."
+}

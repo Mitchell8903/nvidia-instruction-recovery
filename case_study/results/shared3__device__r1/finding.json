@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80; indexing at 0x740/0x7b0/0x7c0 in shared3.sm120.1.cubin",
+      "root_cause": "the kernel's int argument (c[0x0][0x380]) is added directly to the base of a fixed 32-byte shared-memory string buffer and used as the address of an LDS.S8 load with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "LDC R3,c[0x0][0x380] loads param_0; IADD R2,PT,R2,R3 offsets the shared string base (offset 0x400, 32 bytes written via STS.U8 [R2+0x00..0x1f]) by param_0; LDS.S8 R2,[R2] then reads shared memory at that address; no ISETP/predicated compare guards param_0 anywhere in the function (only EXIT and a self-BRA), and the whole .nv.shared._Z4axpyi region is only 0x420 bytes.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Only device (cubin) code is loaded; no host code is present, so the actual value passed for the int kernel argument, the launch configuration, and any host-side validation of that argument are not observable. The second artifact (shared3.sm120.0.cubin) contains only ELF/NV metadata sections and no .text code.",
+  "notes": "The kernel builds a ~32-byte ASCII string in shared memory and calls vprintf twice; the second call prints shared[param_0] as a signed byte. Because param_0 is a full 32-bit signed host-controlled value used as an unchecked index into that fixed buffer, values outside [0,31] (including negatives and values beyond the 0x420-byte shared region) cause out-of-bounds shared-memory reads."
+}

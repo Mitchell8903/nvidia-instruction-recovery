@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed offset over-read)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80, load at 0xd0",
+      "root_cause": "kernel unconditionally reads a byte at param_0 + 0x404 (offset 1028) with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "LDG.E.S8 R0, desc[UR4][R8.64+0x404] where R8 = param_0 loaded from c[0x0][0x380]; no threadIdx/blockIdx used, no comparison/guard, and the loaded byte is passed to vprintf. The 0x404 offset is a compile-time constant.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device (SASS) code is loaded; the host-side cudaMalloc/allocation size for the char* argument and the kernel-launch arguments are not present, so the exact buffer size that would make offset 0x404 (1028) out of bounds cannot be confirmed from the project. The out-of-bounds conclusion assumes the buffer is smaller than 1029 bytes, which the fixed single-element access at that large offset strongly implies but does not prove without the host allocation.",
+  "notes": "The .0 cubin is a compat stub with no kernel code; the real SASS is in the .1 cubin. The access pattern (single hardcoded far offset into a char buffer, value exfiltrated via printf, no indexing or guard) is the canonical shape of an intentional OOB-read leak rather than normal AXPY strided computation despite the symbol name."
+}

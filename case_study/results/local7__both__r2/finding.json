@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "device local (thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local7.sm120.1.cubin, instrs 0x320 (IADD R0,R18,UR36) and 0x340 (LDL.S8 R0,[R0])",
+      "root_cause": "the kernel uses its int argument directly as a byte index into a fixed-size local string buffer with no bounds check, so an out-of-range index reads past the array.",
+      "evidence_host": "main (0x108cf8) launches axpy with the argument hardcoded to 23 (MOV EDI,0x17; CALL axpy); __device_stub__Z4axpyi (0x108da5) passes it as the single 4-byte int kernel param with grid/block=(1,1,1).",
+      "evidence_device": "kernel loads param_0 into UR36 (LDCU c[0x0][0x380]) and computes local_base(R18)+param_0 then LDL.S8 with no compare/clamp/mask; the indexed local buffer holds only small (~11-12 byte) NUL-terminated strings within a 64-byte frame, so index 23 exceeds the intended array.",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "The exact declared size of the indexed local array cannot be recovered from SASS/ELF alone (no DWARF variable/type info; only frame size 0x40 and the observed ~11-12 byte string layout are visible). The conclusion that index 23 exceeds the intended array relies on that observed layout rather than a recovered array declaration; index 23 stays within the 64-byte hardware frame, so no fault is guaranteed, but it reads beyond the source-level array into adjacent stack data.",
+  "notes": "Both host and device artifacts are present. A second cubin (local7.sm120.0.cubin) is an empty compat stub with no kernel text. The kernel is named axpy but actually performs vprintf of stack-built strings followed by printing arr[param_0]; the index is a compile-time constant (23) on the host, not runtime-attacker-controlled, but device code performs the access with no bounds validation."
+}

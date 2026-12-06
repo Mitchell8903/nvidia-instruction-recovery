@@ -1,0 +1,151 @@
+{
+  "form_id": "STL-U16__mem_r_reg",
+  "mnemonic": "STL.U16",
+  "operand_kinds": [
+    "mem_r",
+    "reg"
+  ],
+  "sm_version": "sm_86",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 101,
+  "guard": {
+    "const_fields": {
+      "negate": 0
+    },
+    "var_fields": [
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "mem_r",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [
+        "mem_off",
+        "mem_reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "mem_reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "mem_off",
+      "offset": 40,
+      "width": 7,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 32,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff70ffff800000ff8fff",
+    "template_value": "0x00000000001004000000000000000387"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "form_id": "ISETP-GE-OR-EX__pred_pred_reg_reg_pred_pred",
+  "mnemonic": "ISETP.GE.OR.EX",
+  "operand_kinds": [
+    "pred",
+    "pred",
+    "reg",
+    "reg",
+    "pred",
+    "pred"
+  ],
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 374,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0
+      },
+      "var_fields": [
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 3,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0
+      },
+      "var_fields": [
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 4,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [
+        "not",
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 5,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "pred",
+      "offset": 81,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "pred",
+      "offset": 84,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reuse",
+      "offset": 122,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "reg",
+      "offset": 32,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "reuse",
+      "offset": 123,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "pred",
+      "offset": 87,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "not",
+      "offset": 90,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 5,
+      "name": "pred",
+      "offset": 68,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe00001fff801ff00ffffff0000ffffff",
+    "template_value": "0x0000000000006700000000000000720c"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    124
+  ]
+}

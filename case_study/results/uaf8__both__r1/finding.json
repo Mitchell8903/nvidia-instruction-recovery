@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer read)",
+      "memory_space": "device global memory",
+      "location": "host: main @0x00108c74 (cudaFree @0x00108d41, second kernel launch @0x00108dd4 via stub 0x00109044); device: kernel _Z4axpyPc (axpy(char*)) @0x00000080 (LDG.E.S8 @0x000000d0)",
+      "root_cause": "host frees the device buffer with cudaFree and then, after intervening reallocations, launches the axpy kernel again passing the same (now dangling) device pointer, which the kernel dereferences.",
+      "evidence_host": "In main, a 10-byte buffer from cudaMalloc(&d,0xa) is copied to d, launched once, saved to [RBP-0x28], then freed by cudaFree(d) at 0x00108d41; after ~10000 cudaMalloc calls (grooming) the same saved pointer is passed to a second axpy launch at 0x00108dd4 (stub 0x00109044). No re-allocation of d occurs before this second use.",
+      "evidence_device": "Kernel _Z4axpyPc(axpy(char*)) takes a single char* param and performs a global load LDG.E.S8 through param_0 (0x000000d0), so the second launch reads one byte through the dangling device pointer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Runtime allocator behavior (whether the freed region is actually reused by the 10000 cudaMalloc calls) cannot be observed statically; conclusion rests on the freed pointer being reused without re-allocation, which is visible in the host code.",
+  "notes": "The stub cubin uaf8.sm120.0.cubin contains no code; the real kernel is in uaf8.sm120.1.cubin. The loop of ~10000 cudaMalloc(0xa) calls between free and second launch is consistent with deliberate heap grooming to make the UAF read return attacker-influenced/reused data."
+}

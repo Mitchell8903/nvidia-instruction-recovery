@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free of device buffer",
+      "memory_space": "device global memory (cudaMalloc heap)",
+      "location": "host: main @ 0x00108c74 (second axpy(local_38) launch after cudaFree(local_38)); device deref in _Z4axpyPc @ cubin uaf6.sm120.1.cubin, LDG.E.S8 at 0x000000d0",
+      "root_cause": "host passes a device pointer that was already released by cudaFree to a second kernel launch, and the kernel dereferences it.",
+      "evidence_host": "cudaMalloc(&local_38,10) then cudaFree(local_38); local_38 is not reassigned before the second __cudaPushCallConfiguration/axpy(local_38) call; an intervening 100-iteration cudaMalloc loop writes only local_30, so local_38 remains dangling when relaunched.",
+      "evidence_device": "_Z4axpyPc loads its char* parameter from c[0x0][0x380] and performs LDG.E.S8 (global load) through it, confirming the freed pointer is actually dereferenced on the device.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The cudaMalloc allocation size (10 bytes) is only a small buffer; the kernel's single-byte in-bounds LDG is within the original allocation, so the defect is temporal (use-after-free), not a spatial overflow. Whether the freed region is actually reallocated to another object depends on the CUDA allocator, which is not part of the loaded project.",
+  "notes": "First axpy(local_38) launch (before cudaFree) is safe; only the second launch is affected. The .0 cubin is a compat stub with no .text; actual SASS is in the .1 cubin. cudaMemcpy writes only 4 of the 10 allocated bytes, but that is unrelated to the UAF."
+}

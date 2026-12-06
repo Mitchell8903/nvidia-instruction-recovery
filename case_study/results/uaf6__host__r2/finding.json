@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host code, main (second kernel launch at 0x00108dd0; cudaFree at the preceding call; buffer from cudaMalloc into local_38)",
+      "root_cause": "the device pointer local_38 is passed to a second axpy kernel launch after it was already released by cudaFree(local_38).",
+      "evidence_host": "cudaMalloc<char>(&local_38,10) allocates a 10-byte device buffer; cudaFree(local_38) frees it; 100 subsequent cudaMalloc calls recycle the freed region; then axpy(local_38) is launched again with the dangling pointer, whose stub forwards it to __cudaLaunchKernel_helper as the kernel argument.",
+      "evidence_device": null,
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only host code is present; the axpy(char*) device kernel body exists solely as a fatbin blob, so the exact GPU-side memory accesses (read/write, offsets) through the freed pointer cannot be inspected. The use-after-free is nonetheless fully determined by the host allocation/free/launch sequence.",
+  "notes": "Kernel axpy is registered via __cudaRegisterFunction as _Z4axpyPc (takes char*). First axpy(local_38) launch is valid; the defect is the reuse of local_38 after cudaFree, compounded by 100 reallocations of the same size that make reallocation of the freed block likely."
+}

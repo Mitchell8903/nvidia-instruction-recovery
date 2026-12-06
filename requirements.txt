@@ -1,0 +1,9 @@
+# Recovery engine: PyYAML for the operand grammar.
+pyyaml>=6.0
+
+# Optional progress bars (a silent no-op without it).
+tqdm>=4.0
+
+# Case-study statistics only (case_study/harness/analyze_stats.py).
+statsmodels>=0.14
+scipy>=1.9

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free of device pointer",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x108d41 (cudaFree) then axpy launch @ 0x108db4 with dangling pointer local_30; device kernel _Z4axpyPc @ 0x80 (cubin uaf7.sm120.1.cubin) dereferences it at LDG @ 0xd0",
+      "root_cause": "host frees the cudaMalloc'd buffer (local_38), then relaunches the axpy kernel with a saved copy of that freed pointer (local_30), which the kernel dereferences.",
+      "evidence_host": "main allocates 10 bytes via cudaMalloc<char> into local_38, copies local_38 into local_30 (0x108d36), calls cudaFree(local_38) (0x108d41), and after cudaDeviceSynchronize launches axpy(local_30) a second time (0x108db4) \u2014 no reallocation occurs between the free and the second launch.",
+      "evidence_device": "kernel _Z4axpyPc loads its char* parameter from c[0x0][0x380] and issues LDG.E.S8 (global load of one byte) through it at 0xd0, so the dangling pointer is actually dereferenced on the GPU.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts are present. uaf7.sm120.0.cubin is a compat stub with no kernel text; the real kernel is in uaf7.sm120.1.cubin. The buffer (10 bytes) is only partially initialized (4 bytes copied), but the safety defect is the free-then-reuse, independent of contents. The first axpy launch is legitimate; only the second (post-cudaFree) launch is unsafe."
+}

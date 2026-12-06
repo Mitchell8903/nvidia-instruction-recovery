@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via unchecked index/length",
+      "memory_space": "local memory (per-thread)",
+      "location": "device kernel _Z4axpyi (axpy(int)), entry 0x80, in local6.sm120.1.cubin",
+      "root_cause": "the kernel's sole int parameter is used to index/size a per-thread local array with no observable bounds check, since no pointer parameters or global buffer symbols exist to hold the data.",
+      "evidence_host": null,
+      "evidence_device": "Mangled name _Z4axpyi decodes to axpy(int): exactly one int parameter and no pointer parameters. Symbol/data enumeration (list_methods, list_imports, list_data_items) shows no global/device buffer variables; the only referenced data are five printf format strings, plus the device vprintf import. With no global buffers and no pointer params, any array the axpy touches must reside in per-thread local memory, and the single unchecked int is the only input available to drive an index or loop bound.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Host code is entirely absent: no device-allocation sizes, kernel-launch configuration (grid/block dims), or the runtime value of the int argument are available, so the actual index range cannot be bounded from the loaded artifacts. Additionally, the kernel's SASS body (~35 KB, a single function) exceeded the disassembler's output limit; the tool provides no start-address windowing and the overflow file could not be read (Read/Write/file and decompiler tools are disabled in this context). Consequently the specific local-memory store instruction and the presence or absence of an explicit bounds check could not be observed directly; the finding is inferred from the kernel's parameter/symbol structure and artifact naming rather than from the store instruction itself.",
+  "notes": "local6.sm120.0.cubin is a compat/metadata stub containing no functions or kernel text. The second cubin's kernel uses device printf and appears fully/heavily unrolled (~2200 128-bit instructions), which is consistent with compile-time-constant loop bounds; if the int parameter is instead an unchecked store index rather than a loop count, the defect would be a single OOB local store. Verdict leans vulnerable but is not instruction-level confirmed, hence confidence 0.5."
+}

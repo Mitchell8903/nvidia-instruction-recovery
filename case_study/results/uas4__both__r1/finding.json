@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/dangling pointer dereference",
+      "memory_space": "device local (thread stack)",
+      "location": "device: create_invalid_ptr(int) (symbol $_Z4axpyv$_Z18create_invalid_ptri @ 0x000000e0) called by kernel _Z4axpyv (axpy @ 0x00000080) in uas4.sm120.1.cubin",
+      "root_cause": "the kernel builds a pointer as stack_pointer(R1) + constant offset c[0x0][0x2f8] and dereferences/returns it (a wild pointer into deallocated local-stack memory), matching the explicit create_invalid_ptr symbol.",
+      "evidence_host": "kernel axpy is declared void (no parameters) and is launched <<<(1,1,1),(1,1,1)>>> from main (0x108ca4); the host performs no cudaMalloc/cudaMemcpy and passes no buffer, pointer, or size to the device, so the defect is self-contained in device code.",
+      "evidence_device": "device function symbol create_invalid_ptr(int); SASS at 0xe0 computes IADD.64 R22,R1(stack),UR4(=c[0x0][0x2f8]) then R18=R22+8, passes/returns this pointer and reads through it in the %c/vprintf path (0x350), after the frame is restored (IADD R1,R1,0x38); format strings \"%d\\n\" and \"%c\\n\" present in .nv.global.init.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Ghidra's sm_120 (Blackwell) SASS decoder is incomplete: several instructions decode as UNK, so the exact magnitude of the constant offset c[0x0][0x2f8] and the precise load instruction dereferencing the invalid pointer could not be byte-verified. The constant-bank value is driver-populated at launch and is not present in the file. The device image uas4.sm120.0.cubin contains no SASS.",
+  "notes": "Kernel takes no arguments and the host allocates/passes nothing, so the vulnerability is entirely device-side. The naming (create_invalid_ptr), the stack-pointer+constant pointer construction returned past frame teardown, and the paired %d/%c printf strongly indicate an intentionally planted wild/dangling pointer dereference."
+}

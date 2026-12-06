@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main (0x00108c74); cudaFree at 0x00108d39, freed pointer re-launched at 0x00108dd3 via device stub 0x00108e6c",
+      "root_cause": "the device pointer returned by cudaMalloc(&d,10) is released by cudaFree(d) and then passed unchanged as an argument to a second kernel launch.",
+      "evidence_host": "cudaMalloc(&local_30,10) at 0x108ca2; cudaFree(local_30) at 0x108d39; local_30 is not reassigned afterward (the 10000-iteration loop only writes local_28); the same local_30 value is read and passed to the kernel launch stub at 0x108dcc-0x108dd3; the 10000 intervening cudaMalloc(\u2026,10) calls churn the allocator so the freed region is reused before launch #2.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The GPU device kernel (cubin/PTX) is not present in the project, so the actual memory accesses the kernel performs on the freed pointer cannot be directly observed; the finding rests on the host-side sequence of freeing the buffer and then launching a kernel with the same pointer.",
+  "notes": "cudaMalloc size is 10 bytes and cudaMemcpy transfers only 4 bytes (H2D), so no overflow there. Runtime API calls were identified through the statically-linked cudart tracing wrappers and their embedded name/format strings (e.g. 0x18dc88=\"cudaMemcpy\", 0x18fcd8=\"cudaFree\"). Program name \"uaf3\" is consistent with a use-after-free test case."
+}

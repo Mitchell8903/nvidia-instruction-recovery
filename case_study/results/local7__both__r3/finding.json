@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device kernel axpy (_Z4axpyi), cubin local7.sm120.1.cubin, .text._Z4axpyi at 0x320-0x340",
+      "root_cause": "the kernel uses the host-supplied int parameter i directly as a byte index into a ~11-byte local char array (LDL.S8 [frame_base + i]) with no bounds check.",
+      "evidence_host": "main (0x108c74) launches axpy(int) with grid(1,1,1)/block(1,1,1) passing the scalar argument 0x17=23 (MOV EDI,0x17 at 0x108cf8) as the kernel's only input; no device buffer is allocated or passed.",
+      "evidence_device": "axpy reads param i from c[0x0][0x380], computes R0=frame_base+i (0x320) and does LDL.S8 [R0] (0x340) into a local array whose valid extent is an 11-byte null-terminated string at the frame base; index 23 reads past its end (offset 0x17) into adjacent stack data.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "The exact character contents of the local string literals and the two printf format strings ($str/$str$1) could not be read as raw bytes (only the code-embedded immediates and layout were recovered), and the runtime value of param i is inferred from the host stub's constant 23 rather than observed at execution; both cubins are sm_120 and the .0 cubin contains no code.",
+  "notes": "The index 23 stays within the 64-byte local frame, so it over-reads adjacent stack strings/padding rather than faulting, but it is still an out-of-bounds read of the indexed array. The vulnerability requires correlating host code (index value 23, no bounds context) with device code (unchecked LDL indexing of a small local array); neither alone is conclusive."
+}

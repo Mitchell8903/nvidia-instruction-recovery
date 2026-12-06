@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at .text._Z4axpyPc 0x000000d0 (LDG.E.S8 R0, desc[UR4][R8+0x400]); buffer allocated in host main at 0x00108c74",
+      "root_cause": "kernel loads a byte from param_0 + 0x400 (offset 1024), 512 bytes beyond the 512-byte buffer the host allocated and passed in.",
+      "evidence_host": "main (0x00108c74) calls cudaMalloc<char> with size 0x200 (512 bytes) for buffer0, copies only 11 bytes into it, and launches axpy(char*) with grid(1,1,1)/block(1,1,1) passing that 512-byte buffer as the single kernel argument.",
+      "evidence_device": "kernel _Z4axpyPc reads param_0 (char*) from c[0x0][0x380] and executes LDG.E.S8 R0,desc[UR4][R8.64+0x400] \u2014 a single-byte global load at a fixed offset 0x400 (1024) from the buffer base, whose result is passed to vprintf.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only the sm_120 device cubin (.1) contains kernel SASS; the .0 cubin is a compat stub. The base pointer value and allocation lifetime are inferred from host code, which is fully present, so no key facts were missing.",
+  "notes": "The offset 0x400 is a compile-time constant immediate (no threadIdx.x scaling), and the launch uses a single thread, so the OOB access is deterministic. The out-of-bounds byte is leaked via printf/vprintf. The two other 512-byte buffers allocated in main are never passed to the kernel."
+}

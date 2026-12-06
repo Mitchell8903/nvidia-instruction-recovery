@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "cuda device global memory",
+      "location": "host: main @ 0x00108ddb (second axpy launch) after cudaFree @ 0x00108d41; kernel launch stub __device_stub__Z4axpyPc @ 0x00108e74",
+      "root_cause": "host frees the cudaMalloc'd device buffer and then re-launches the axpy(char*) kernel with the retained stale pointer.",
+      "evidence_host": "cudaMalloc<char>(&ptr,10) @0x108ca2; ptr copied to [RBP-0x28] @0x108d36; cudaFree(ptr) @0x108d41; 10000 intervening cudaMalloc(10) calls (0x108d54-0x108d70) that recycle the freed address; axpy([RBP-0x28]) relaunched @0x108ddb passing the freed pointer to cudaLaunchKernel @0x108c20.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device kernel axpy(char*) binary is not loaded, so its actual GPU-side dereferences of the pointer cannot be inspected; the use-after-free is established from host code alone (free followed by kernel relaunch with the stale device pointer).",
+  "notes": "Buffer is 10 bytes (only 4 initialized via cudaMemcpy). The 10000-iteration cudaMalloc loop between the free and the second launch is allocator grooming that makes the freed device address get reused, so the second axpy operates on memory now owned by a different allocation."
+}

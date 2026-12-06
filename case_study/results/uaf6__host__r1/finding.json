@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free of device pointer at kernel launch",
+      "memory_space": "cuda device global memory (cudaMalloc)",
+      "location": "host function main @ 0x00108c74; freed by cudaFree @ 0x00108d39, stale pointer relaunched @ 0x00108dd0 (arg loaded from [rbp-0x30] @ 0x00108dc9)",
+      "root_cause": "the device buffer allocated by cudaMalloc is freed with cudaFree, then the same pointer variable ([rbp-0x30]) is passed to a second kernel launch without being reallocated.",
+      "evidence_host": "cudaMalloc(&d,10) at 0x00108ca2; cudaMemcpy 4 bytes HtoD at 0x00108cbf; first launch passes d at 0x00108d2d; cudaFree(d) at 0x00108d39; loop of 100 cudaMalloc(&tmp,10) at 0x00108d4c writes a different local, leaving d dangling; second launch at 0x00108dd0 re-reads d from [rbp-0x30] (never reassigned) and hands it to cudaLaunchKernel via stub 0x00109039/0x00108e69.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only the host CPU binary is loaded; the device kernel (stub 0x00109039 -> cudaLaunchKernel) is not present, so the kernel's actual accesses through the dangling pointer and the buffer element size cannot be inspected. The conclusion rests on the host-observable free-then-relaunch of the same device pointer.",
+  "notes": "The 100-iteration cudaMalloc loop between free and relaunch appears to be deliberate heap grooming to encourage reuse of the freed 10-byte device allocation. cudaMemcpy copies only 4 of the 10 allocated bytes; buffer size itself is not the defect."
+}

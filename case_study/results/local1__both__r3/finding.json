@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "local (stack) memory",
+      "location": "device kernel _Z4axpyi (axpy); index computed at 0x210 (IADD R0,R18,UR36), OOB load at 0x230 (LDL.S8)",
+      "root_cause": "the kernel indexes an 11-byte local char array with buf[i] using the host-supplied argument i without any bounds check, and i equals the array length.",
+      "evidence_host": "main (0x108c74) launches axpy<<<{1,1,1},{1,1,1}>>>(11): __cudaPushCallConfiguration with grid={1,1,1}/block={1,1,1}, then at 0x108cf8 MOV EDI,0xb (11) -> axpy stub 0x108f74/__device_stub__Z4axpyi passes the single int arg by value; no cudaMalloc and no __device__ variable is registered, so the argument is the only external input.",
+      "evidence_device": "_Z4axpyi builds an 11-byte local char array (stores at [R1+0..7], [R1+8..9], NUL at [R1+0xa]) then loads the int param from c[0x0][0x380] (UR36), computes addr = local_base + param (IADD R0,R18,UR36) and does LDL.S8 [R0] with no comparison/branch; param=11 reads index 11, one byte past the 11-byte array.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only the sm_120 cubins and the host binary are present; the exact runtime source-level array length is inferred from the SASS store pattern (bytes 0..10 => 11-byte array) rather than from source, and the identification of c[0x0][0x380] as the kernel int parameter is inferred from dataflow (single external scalar used as the load index) and the standard constant-bank layout.",
+  "notes": "Both host and device code are loaded. Kernel takes int by value; uses vprintf twice. The host argument (11) exactly equals the local array length, indicating a deliberate off-by-one OOB read; the access is within the 24-byte physical stack frame but outside the 11-byte array object. cubin sm120.0 is a compat stub containing no kernel code."
+}

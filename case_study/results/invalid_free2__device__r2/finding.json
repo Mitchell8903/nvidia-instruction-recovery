@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free via device-side pointer corruption",
+      "memory_space": "global memory (device); corrupted pointer to heap allocation",
+      "location": "device kernel _Z6kernelP11test_struct at 0x80; corruption at IADD.64 0x140 and STG.E.64 0x150 (write-back to test_struct+0x8)",
+      "root_cause": "the kernel adds a fixed 0x400c offset to the pointer stored at test_struct+0x8 and writes it back, so struct->ptr no longer points to its allocation base and any later free/use of it is invalid.",
+      "evidence_host": null,
+      "evidence_device": "LDG.E.64 at 0x000000e0 reads a 64-bit pointer from param_0+0x8; IADD.64 at 0x00000140 adds 0x400c; STG.E.64 at 0x00000150 stores the shifted pointer back to param_0+0x8 in global memory; the value is then passed to vprintf with format \"%p\\n\" ($str=0x000A7025), confirming it is a pointer, not an index or size.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device (SASS) code is loaded. The host-side allocation of test_struct and its ptr field, the kernel-launch arguments, and the subsequent free()/cudaFree() (or dereference) of struct->ptr are not present, so the invalid free/use itself cannot be directly observed; the conclusion rests on the device code writing an offset (non-base) pointer back into the struct that host code is expected to free.",
+  "notes": "invalid_free2.sm120.0.cubin is a compat stub with no kernel. The 0x400c (16396) offset is deliberately large, ensuring the pointer leaves its allocation. Struct layout: pointer field at offset 0x8; offset 0x0 is never touched."
+}

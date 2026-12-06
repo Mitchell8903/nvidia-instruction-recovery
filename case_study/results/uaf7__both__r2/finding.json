@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74 (cudaFree of local_38, then second launch axpy(local_30) @ 0x00108db4); device: kernel _Z4axpyPc @ .text 0x80 (LDG.E.S8 @ 0xd0)",
+      "root_cause": "host frees the cudaMalloc'd device buffer with cudaFree, then launches the axpy kernel a second time using the same dangling pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc<char>(&local_38,10) creates the buffer; local_30=local_38 saves the pointer; cudaFree(local_38) (CALL 0x1546b0 @0x108d41) frees it; a second axpy(local_30) launch (@0x108db4) passes the freed pointer to the kernel after cudaDeviceSynchronize.",
+      "evidence_device": "kernel _Z4axpyPc loads param_0 from c[0x0][0x380] and performs LDG.E.S8 (@0xd0) \u2014 a global-memory read through the passed pointer \u2014 so the second launch reads freed device memory.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Only 4 of 10 allocated bytes are initialized via cudaMemcpy, and the kernel reads offset 0, so the access is in-bounds relative to the original allocation; the sole defect is the free (cudaFree) followed by a relaunch that dereferences the dangling device pointer. Two cubins are present for sm_120; only uaf7.sm120.1.cubin contains the kernel body, the .0 variant has no .text section."
+}

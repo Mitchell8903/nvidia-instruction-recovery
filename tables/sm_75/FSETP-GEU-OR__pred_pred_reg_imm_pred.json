@@ -1,0 +1,229 @@
+{
+  "form_id": "FSETP-GEU-OR__pred_pred_reg_imm_pred",
+  "mnemonic": "FSETP.GEU.OR",
+  "operand_kinds": [
+    "pred",
+    "pred",
+    "reg",
+    "imm",
+    "pred"
+  ],
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 48,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 3,
+      "kind": "imm",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [],
+      "imm_base": "f32",
+      "meta": {}
+    },
+    {
+      "index": 4,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [
+        "not",
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "pred",
+      "offset": 81,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "pred",
+      "offset": 84,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "neg",
+      "offset": 72,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "abs",
+      "offset": 73,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reuse",
+      "offset": 122,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "imm",
+      "offset": 32,
+      "width": 32,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "pred",
+      "offset": 87,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "not",
+      "offset": 90,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fff801fc200000000000ffffff",
+    "template_value": "0x000000000000e400000000000000780b"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    68,
+    70,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    124
+  ]
+}

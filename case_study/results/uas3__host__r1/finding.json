@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded; the device kernel _Z4axpyv (axpy(void)) image is not present, so its internal memory accesses cannot be inspected. The host provides no buffers, sizes, or pointers to the device and registers no device/managed global variables, so there is no host-side allocation or copy to correlate against; any defect would have to reside in the unavailable device code.",
+  "notes": "Statically-linked CUDA host binary. User code is just main and the axpy launch stub. main launches axpy<<<gridDim(1,1,1), blockDim(1,1,1)>>>() (a single thread) with no arguments; no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol/cudaMallocManaged/__cudaRegisterVar calls exist in user code (only libcudart-internal references). The kernel takes void, so no host-passed pointers. Nothing memory-unsafe is observable in the host code."
+}

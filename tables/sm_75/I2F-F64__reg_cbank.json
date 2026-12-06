@@ -1,0 +1,146 @@
+{
+  "form_id": "I2F-F64__reg_cbank",
+  "mnemonic": "I2F.F64",
+  "operand_kinds": [
+    "reg",
+    "cbank"
+  ],
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 180,
+  "guard": {
+    "const_fields": {},
+    "var_fields": [
+      "negate",
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "cbank",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bank": 0,
+        "neg": 0
+      },
+      "var_fields": [
+        "offset"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": -1,
+      "name": "negate",
+      "offset": 15,
+      "width": 1,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        1,
+        2
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "offset",
+      "offset": 38,
+      "width": 10,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fffffdff20ffff003fff000fff",
+    "template_value": "0x0000000000201c000000000000000b12"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    68,
+    70,
+    71,
+    81,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host (x86-64) binary is loaded; the axpy device kernel (cubin/PTX) is absent. The kernel _Z4axpyi = axpy(int) receives a single scalar argument n=11 and no buffer pointers, and the host allocates no device memory and registers no __device__ globals. Whether the kernel internally indexes any statically-sized local/shared/static storage with n (a potential device-side out-of-bounds) is undeterminable because the kernel's memory accesses are not in the project.",
+  "notes": "main (0x00108c74) launches axpy(11) with grid/block (1,1,1) via the stub __device_stub__Z4axpyi (0x00108da5), which passes exactly one kernel arg (&n). __nv_cudaEntityRegisterCallback (0x00108f90) registers only the kernel and no device variables; no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol are called from application code. The host side is internally consistent and clean; the classic 'axpy' name normally implies array pointers, but none exist here, which is the main reason a latent device-side bug cannot be excluded from host code alone."
+}

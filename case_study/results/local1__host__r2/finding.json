@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded; the device (GPU) kernel body for axpy(int) is not present in the project. The host passes a single scalar int (value 11) to the kernel and provides no device buffer, allocation, memcpy, or registered __device__ global; therefore no host-side memory operation exists that could be unsafe. Any device-internal out-of-bounds access that might use the scalar 11 as an index or bound is not observable from the loaded host code.",
+  "notes": "Kernel axpy is registered with mangled name _Z4axpyi (axpy(int)) and launched from main at 0x108cfd with a 1x1x1 grid/block and argument 0xb via __device_stub__Z4axpyi -> __cudaLaunchKernel_helper. No cudaMalloc/cudaMemcpy/__cudaRegisterVar originate from user code; the only cudaMalloc reference is internal to the linked cudart static library. Host side exhibits no allocation/size/copy/pointer handling, so it is memory-safe on its own."
+}

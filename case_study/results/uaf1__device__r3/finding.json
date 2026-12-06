@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) code is loaded; no host code is present. The host-side facts that would determine a use-after-free/dangling-pointer condition are absent: the allocation size backing the char* argument, whether/when that buffer is cudaFree'd relative to the launch, and the kernel-launch arguments (grid/block dims and the pointer value passed). The device kernel axpy(char*) at 0x80 in uaf1.sm120.1.cubin performs a single, spatially in-bounds 1-byte global load (LDG.E.S8 at 0xd0) from the base of param_0 and prints it; it has no unbounded/thread-indexed addressing and no writes, so it exhibits no spatial defect on its own. Whether the pointer is temporally valid at launch time cannot be determined from the loaded device code alone, so a use-after-free (suggested only by the 'uaf1' filename) can be neither confirmed nor localized to any loaded code.",
+  "notes": "uaf1.sm120.0.cubin is a compatibility stub with no kernel/.text section and no functions. uaf1.sm120.1.cubin holds the kernel _Z4axpyPc (axpy(char*)) plus a vprintf thunk. The kernel dereferences its char* argument exactly once (1 byte) and passes the value to printf; each thread reads the same byte with no tid-derived offset. No memory-safety violation is observable in the device code itself."
+}

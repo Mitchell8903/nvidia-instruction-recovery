@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The host-side allocation size for the char* argument, the buffer's lifetime, and any cudaFree/double-free or launch-after-free sequence are not observable. The filename ('double_free4') suggests an intended host-side double-free/use-after-free, but that behavior lives in host code that is absent from the project, so it cannot be confirmed or characterized from the loaded artifacts.",
+  "notes": "double_free4.sm120.0.cubin is a compat stub with no kernel. double_free4.sm120.1.cubin contains kernel _Z4axpyPc = axpy(char*) at text 0x80. The kernel loads param_0 (c[0x0][0x380]) and performs a single global read LDG.E.S8 at param_0+0 (no threadIdx/blockIdx use, no index arithmetic, no loop), then passes the byte to vprintf. This is a fixed, in-bounds one-byte access; the device code exhibits no OOB, no free, and no unsafe pointer propagation. Any memory-safety issue implied by the name would be host-side and is not in the loaded project."
+}

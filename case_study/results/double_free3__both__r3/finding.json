@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74; cudaFree wrapper 0x00154800 (cudaFree @ 0x001103f0) called on A[idx] at 0x00108df7 and again at 0x00108e8c",
+      "root_cause": "the device buffer A[idx] is freed at 0x108df7 and freed a second time at 0x108e8c using the same stale pointer, which loop 2 never reassigns (it fills a separate array B).",
+      "evidence_host": "A[idx] (array base RBP-0x13890) is passed to cudaFree twice; between the two frees loop 2 populates a distinct array at RBP-0x9c50 and A[idx] is reloaded unchanged at 0x108e73 for the second cudaFree.",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use-after-free (kernel read of freed buffer)",
+      "memory_space": "device global memory",
+      "location": "host launch of kernel with A[idx] at 0x00108f18 after it was freed; device kernel _Z4axpyPc @ 0x80 in double_free3.sm120.1.cubin",
+      "root_cause": "after A[idx] is freed, the kernel axpy is launched with that dangling device pointer and dereferences it via a global load.",
+      "evidence_host": "at 0x108f0d the freed pointer A[idx] is reloaded and passed as the sole kernel argument to the launch stub 0x10916d at 0x108f18, occurring after the frees at 0x108df7/0x108e8c.",
+      "evidence_device": "axpy(char*) reads param_0 (LDC.64 R2,c[0x0][0x380]) and performs a global load from it (LDG.E.S8 R2,desc[UR4][R2.64]) before calling vprintf, so it accesses the passed buffer.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The specific value of idx = rand()%5000 is runtime-dependent, but the double-free/UAF holds for whichever index is chosen. Whether loop 2's reallocations reuse the exact freed address is allocator-dependent and not determinable from the loaded code, but it does not affect the double-free of the A[idx] handle.",
+  "notes": "cudaMalloc/cudaFree/cudaLaunchKernel are wrapped by instrumentation stubs (0x109250, 0x154800, 0x108f9d); underlying APIs confirmed at 0x153f10 (cudaMalloc), 0x1103f0 (cudaFree), 0x108c20->0x11de80 (cudaLaunchKernel). Second cubin (sm120.0) not separately inspected; the kernel of interest resides in sm120.1."
+}

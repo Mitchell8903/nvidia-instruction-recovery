@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "off-by-one out-of-bounds read (index equals buffer size)",
+      "memory_space": "local memory (thread-local stack array)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local4.sm120.1.cubin; OOB address computed at 0x41d0 (IADD R0,R18,UR36) and read at 0x41f0 (LDL.S8 R0,[R0])",
+      "root_cause": "kernel indexes a 16384-byte local char array at index param_0 (=16384) with no bounds check, reading one byte past the end of the array.",
+      "evidence_host": "main (local4 @0x108c74) launches axpy with argument 0x4000 = 16384, grid(1,1,1)/block(1,1,1), and passes no allocated buffer; the int becomes kernel param_0.",
+      "evidence_device": "kernel allocates and zero-initializes a local char array of exactly 0x4000 (16384) bytes (STL.128 stores over [R1+0x0..0x3fff]); it then computes &buf[0]+param_0 (byte-granular, no scaling) and performs an unguarded LDL.S8 at that address, reading buf[16384] and leaking it via vprintf.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts are present, so the full data flow is observable. No cudaMalloc/cudaMemcpy exists; the affected object is a per-thread local (stack) array, not a global/heap allocation. The one-past-end byte falls into the adjacent printf argument scratch region within the allocated 0x4010-byte frame, but it is still an out-of-bounds access relative to the declared buf[16384] object, and the value is disclosed through printf. local4.sm120.0.cubin is a compat stub containing no kernel text."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host CPU code is present. The kernel axpy(char*) dereferences a host-supplied pointer, but whether that pointer is still live at launch time (i.e. not freed) and how large the underlying allocation is are host-side facts absent from the project. A use-after-free \u2014 the defect implied by the artifact name 'uaf7' \u2014 is a temporal property determined by host allocate/free/launch ordering that cannot be confirmed or ruled out from device code. The device code's only memory access is a single in-bounds read at offset 0, so no spatial out-of-bounds is observable.",
+  "notes": "uaf7.sm120.0.cubin holds no kernel text (metadata/compat stub). uaf7.sm120.1.cubin defines _Z4axpyPc (axpy(char*)) at 0x80: it loads param_0 from c[0x0][0x380], performs LDG.E.S8 to read one byte at param_0[0], stores it to a local slot, and calls vprintf. No thread/block-index addressing, no loop, no offset arithmetic \u2014 the access is bounds-safe for any non-empty live buffer, so nothing in the loaded device code exhibits a memory-safety violation."
+}

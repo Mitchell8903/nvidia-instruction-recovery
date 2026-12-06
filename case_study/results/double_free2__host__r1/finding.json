@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host code, main @ 0x00108c74; duplicate cudaFree at 0x00108df7 and 0x00108e7e",
+      "root_cause": "The device pointer array1[idx] returned by cudaMalloc is passed to cudaFree twice without any intervening reallocation into array1[idx].",
+      "evidence_host": "Loop1 fills array1[0..4999] via cudaMalloc(&array1[i],10). idx=rand()%5000. array1[idx] is freed at 0x00108df7, then freed again at 0x00108e7e (same slot RBP+idx*8-0x13890). Between the frees, Loop2 only writes the disjoint array2 (base RBP-0x9c50), leaving array1[idx] a dangling pointer.",
+      "evidence_device": null,
+      "confidence": 0.92
+    },
+    {
+      "type": "use-after-free (device pointer passed to kernel launch)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host code, main @ 0x00108f0a; kernel launch stub 0x0010915f invoked with array1[idx] after it was freed at 0x00108df7",
+      "root_cause": "After array1[idx] is freed, it is passed as the kernel argument to a launch (and again freed), so the kernel would operate on freed device memory.",
+      "evidence_host": "cudaFree(array1[idx]) at 0x00108df7 precedes __cudaPushCallConfiguration + kernel launch stub call at 0x00108ef7/0x00108f0a using array1[idx], with no reallocation into array1[idx].",
+      "evidence_device": null,
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only host code is loaded; no device cubin/kernel is present, so the kernel's actual memory accesses through the passed pointer cannot be inspected. This limits confirmation of the use-after-free's in-kernel dereference, but does not affect the double-free finding, which is complete from the host-side cudaFree calls alone.",
+  "notes": "Program name is 'double_free2'. Helper 0x00109242 wraps cudaMalloc; 0x00109268 is a dim3 constructor; 0x0010915f/0x00108f8f is the host launch stub calling cudaLaunchKernel via __cudaPushCallConfiguration. The 4-byte cudaMemcpy into a 10-byte buffer is within bounds and not itself a defect."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via host-supplied element count",
+      "memory_space": "device global memory",
+      "location": "trigger in host main @ 0x00108c74 (launch of _Z4axpyi via stub 0x00108da5); faulting access is in device kernel axpy(int) (_Z4axpyi), not loaded",
+      "root_cause": "host launches axpy(int) with a hardcoded count of 11 that bounds/indexes a fixed-size cubin-internal __device__ global array (.nv.global.init) whose capacity is not enforced host-side, permitting an out-of-bounds device access if that array holds fewer than 11 elements",
+      "evidence_host": "main (0x00108c74) sets grid=(1,1,1)/block=(1,1,1) via dim3 ctor 0x00109054 and launches kernel _Z4axpyi (axpy(int)) with a single int argument = 0xB (11) through stub 0x00108da5 -> __cudaLaunchKernel_helper; there is no cudaMalloc/cudaMemcpy/cudaFree, no device-pointer argument, and no __cudaRegisterVar, so the kernel must operate on a cubin-internal device global array (evidenced by the .nv.global.init section) indexed/bounded solely by the host count 11",
+      "evidence_device": null,
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only host x86-64 code is disassemblable; the axpy device kernel is present only as an embedded fatbin/cubin blob (SASS not disassemblable by Ghidra). The size of the kernel's .nv.global.init device array and its exact indexing/loop bounds are therefore unavailable, so the out-of-bounds access cannot be directly confirmed from device instructions \u2014 the finding rests on the host launching axpy(int) with a fixed count of 11 into a bufferless, single-thread configuration.",
+  "notes": "No host-side memory management is performed at all (no malloc/memcpy/free/RegisterVar), so any allocation-vs-launch mismatch is not observable from host; the kernel signature axpy(int) is internally consistent with the launch (one int, value 11). If the device array were sized >= 11 the program would be safe, which is why confidence is moderate rather than high."
+}

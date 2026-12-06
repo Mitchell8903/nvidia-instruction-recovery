@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host, main @ 0x00108d29 and 0x00108d35 (cudaFree)",
+      "root_cause": "cudaFree is called twice on the same device pointer d ([RBP-0x28]), which is not reallocated between the two calls.",
+      "evidence_host": "In main, cudaMalloc<char>(&d,10) allocates d; cudaFree(d) is invoked twice consecutively (0x108d29, 0x108d35) with the identical stack pointer [RBP-0x28] and no intervening reassignment.",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use-after-free (kernel launch on freed pointer)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host, main @ 0x00108da3 (axpy launch stub, second invocation)",
+      "root_cause": "The axpy kernel is launched with device pointer d after d has already been freed by the two preceding cudaFree calls.",
+      "evidence_host": "After the two cudaFree(d) calls, main reloads d from [RBP-0x28] and calls axpy(d) (cudaLaunchKernel stub at 0x108ff8) at 0x108da3; d was never reallocated after being freed.",
+      "evidence_device": "axpy kernel body is not in the project; it is invoked via a host launch stub that forwards d, but the kernel's own accesses cannot be inspected.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only host code is loaded. The axpy device kernel's actual memory accesses through the passed pointer are not present (only the host launch stub), so the on-GPU dereference of the freed pointer cannot be directly observed; the vulnerability is nonetheless established from host-side allocation/free/launch ordering.",
+  "notes": "First axpy launch occurs while d is valid; the defect is the pair of consecutive cudaFree(d) calls followed by a second axpy(d) launch on the freed device buffer. Binary/source names (double_free4, double_free.cu) corroborate a double-free scenario."
+}

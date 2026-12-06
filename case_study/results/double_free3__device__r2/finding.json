@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) code is loaded; no host code is present. The host-side allocation size, the free/double-free logic, the pointer's lifetime, and the kernel-launch argument for axpy(char*) cannot be observed. A double-free / use-after-free in the absent host code that leaves the passed pointer dangling would cause the kernel's offset-0 read to touch freed device memory, but this cannot be confirmed or excluded from the device artifact alone.",
+  "notes": "double_free3.sm120.0.cubin is a metadata/compat stub with no kernel. double_free3.sm120.1.cubin contains kernel _Z4axpyPc (axpy(char*)) at 0x80: it performs a single in-bounds global load of one signed byte at p[0] (LDG.E.S8 at 0xd0) and prints it via vprintf with format \"%c\\n\" ($str=0x0A6325). No out-of-bounds indexing, no global store, and no free occur in device code, so the device code itself exhibits no memory-safety defect; any double-free/use-after-free would reside in the not-present host code."
+}

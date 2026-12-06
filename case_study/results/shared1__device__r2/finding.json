@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked argument-controlled index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)); load at 0x000003c0 (LDS.S8 R0,[R0+UR36]), index sourced at 0x00000350 (LDC R0,c[0x0][0x380] = param_0)",
+      "root_cause": "the 32-bit kernel int parameter is used directly as a shared-memory byte offset with no bounds/range check before the shared load.",
+      "evidence_host": null,
+      "evidence_device": "kernel loads its sole int parameter (c[0x0][0x380]) into R0 and, with no intervening compare/mask/clamp/predicate, uses it as the offset in LDS.S8 R0,[R0+UR36] against the per-CTA shared base (UR36); only ~11 bytes of that shared buffer are initialized, and the loaded byte is then handed to vprintf, leaking it.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only the device cubins are loaded; no host code is present. The actual value passed as the int launch argument, the launch configuration, and the declared (static/dynamic) shared-memory allocation size are host-side facts not observable here, so whether a given launch actually drives the index out of range cannot be confirmed from the artifact \u2014 only that the device code performs no bounds check. The companion cubin shared1.sm120.0.cubin contains only metadata sections (no kernel text).",
+  "notes": "The kernel is named axpy(int) but its body builds a fixed string in shared memory, prints it via vprintf, then reads shared[param_0] and prints that byte. The unchecked, fully argument-controlled signed offset into a small shared buffer is the defect (information-disclosure-capable OOB shared read)."
+}

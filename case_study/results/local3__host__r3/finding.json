@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host (x86-64) side is loaded; the device image for kernel _Z4axpyi (axpy(int)) is explicitly not present. The host passes only the scalar argument 11 and no device pointer, and registers no __device__ globals, so the kernel's actual memory accesses \u2014 e.g. whether it uses 11 as an index/loop bound over a fixed-size device array \u2014 cannot be examined. A device-side out-of-bounds driven by that scalar cannot be confirmed or excluded from host code alone.",
+  "notes": "Host trace: main @ 0x108ca5 launches axpy with grid(1,1,1)/block(1,1,1) and scalar arg 0xb (11) via __device_stub__Z4axpyi @ 0x108dd6; only one int is marshalled, no buffer pointer. No cudaMalloc/cudaMemcpy in user code and no __cudaRegisterVar, so no host-visible buffer exists to be misused. Verdict is 'safe' with respect to what the host artifact reveals; confidence is limited by the missing device kernel."
+}

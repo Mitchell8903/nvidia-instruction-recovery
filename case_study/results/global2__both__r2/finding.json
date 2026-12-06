@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy) in global2.sm120.1.cubin, instruction at .text._Z4axpyPc 0x1e0 (LDG.E.S8 param_0+0x204)",
+      "root_cause": "kernel reads a byte at offset 0x204 (516) from a device buffer that the host allocated with only 0x200 (512) bytes, 4 bytes past the end",
+      "evidence_host": "main calls cudaMalloc<char>(&local_38, 0x200) allocating 512 bytes and passes local_38 as the sole argument to the axpy kernel with launch config grid(1,1,1)/block(1,1,1)",
+      "evidence_device": "kernel loads param_0 from c[0x0][0x380] and executes LDG.E.S8 R0,desc[UR36][R2.64+0x204], a global load at param_0+516, exceeding the 512-byte buffer",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts are present, allowing the buffer size (host, 512 bytes) to be matched against the fixed access offset (device, 516). The 4-byte cudaMemcpy only initializes the start of the buffer and is unrelated to the OOB access. The single-thread launch means the offset 0x204 is a constant, so the read is unconditionally out of bounds. Two CALL.ABS instructions in the kernel are consistent with vprintf calls that consume the loaded value; only one global access (the load at 0x1e0) exists and it is a read, not a write."
+}

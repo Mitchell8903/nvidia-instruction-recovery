@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer to out-of-scope local variable (use-after-return)",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device: kernel axpy (_Z4axpyv @ 0x80) dereferencing pointer from create_invalid_ptr (_Z18create_invalid_ptrv @ 0x280) in uas1.sm120.1.cubin",
+      "root_cause": "create_invalid_ptr returns the generic address of a variable in its own local/stack frame, and axpy dereferences that now-invalid local pointer with LDL.S8.",
+      "evidence_host": "main launches axpy<<<1,1,1>>>() with no arguments and performs no cudaMalloc/cudaMemcpy; no __device__ vars are registered, so no valid host-provided buffer backs the pointer.",
+      "evidence_device": "create_invalid_ptr computes (stack_ptr+8)+local_window_base (c[0x0][0x2f8/0x2fc]) and returns it; inlined axpy forms that generic local address (IADD.64 R16,R2,UR4 @0xf0; IADD R18,R2,UR6 @0x180), prints it via vprintf(\"%lx\"), then dereferences it with LDL.S8 R18,[R18] @0x1d0 before printing the byte via vprintf(\"%c\\n\").",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "SASS disassembly for sm_120 contains a few UNK opcodes and Ghidra did not resolve the constant-bank relocations as cross-references; format-string/vprintf-pointer bindings in .nv.constant4 were inferred from .rela.nv.constant4 and .nv.global.init rather than fully resolved.",
+  "notes": "Host code contains no allocation/copy/size logic; the buffer is entirely device-side local memory. The second device image (uas1.sm120.0.cubin) is an empty relocatable stub with no code. The symbol name create_invalid_ptr matches the observed behavior of returning and dereferencing an address of a local variable."
+}

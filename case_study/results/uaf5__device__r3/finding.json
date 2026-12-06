@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer dereference)",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) @ 0x80; dereference at 0x000000d0 (LDG.E.S8 of param_0[0])",
+      "root_cause": "the kernel unconditionally dereferences a caller-supplied device pointer (reads param_0[0]) without ownership or validity checks, so a freed/dangling pointer passed by the host is read after free.",
+      "evidence_host": null,
+      "evidence_device": "kernel loads param_0 from c[0x0][0x380] and performs a single signed-byte global load LDG.E.S8 at offset 0 of that pointer with no bounds/null/validity check and no thread-indexed addressing; result is passed to vprintf. This is the only memory access, so any fault must be a pointer-validity/lifetime issue rather than out-of-bounds indexing.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device code (.cubin) is loaded; no host code is present. The host-side allocation size, cudaFree call, and kernel-launch argument for param_0 cannot be observed, so the free that makes this a use-after-free is inferred (from the unconditional unguarded dereference and the module identity) rather than directly seen. The second cubin (uaf5.sm120.0.cubin) contains no code. The kernel accesses only param_0[0], so no out-of-bounds-by-indexing exists on the device side regardless of buffer size.",
+  "notes": "Kernel is named axpy(char*) but its body performs no axpy computation and no per-thread indexing; it merely reads the first byte of the passed buffer and prints it via vprintf ($str format in .nv.global.init). The single bounded read means the only viable memory-safety defect class is pointer lifetime/validity (UAF/dangling), which is a host-side property absent from the loaded artifacts."
+}

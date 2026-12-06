@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free / dangling pointer dereference",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; global load LDG.E.S8 at 0xd0",
+      "root_cause": "the kernel unconditionally dereferences a caller-supplied global pointer (param_0, c[0x0][0x380]) without controlling or validating its lifetime, reading param_0[0].",
+      "evidence_host": null,
+      "evidence_device": "axpy(char*) loads param_0 from c[0x0][0x380] and performs its sole memory access as a single 1-byte read LDG.E.S8 from param_0[0] at 0xd0 (through descriptor c[0x0][0x358]), then passes the byte to vprintf; there is no bounds, null, or lifetime check, and no thread-index computation.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device code is loaded (two cubins); the host binary is absent. The pointer's allocation size, its free timing, and the kernel-launch arguments are therefore not observable, so the freeing event that would make this an actual use-after-free cannot be directly confirmed from the loaded artifacts \u2014 the device access itself (one byte at offset 0) is structurally in-bounds. uaf8.sm120.0.cubin is a metadata-only compat stub with no kernel code.",
+  "notes": "The kernel is named axpy but its body only does printf(fmt, param_0[0]) via vprintf; it reads a single fixed byte with no per-thread indexing. The memory-safety outcome hinges entirely on host-side pointer lifetime, which is not present to inspect."
+}

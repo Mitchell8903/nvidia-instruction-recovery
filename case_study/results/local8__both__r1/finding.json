@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via invalid pointer arithmetic",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy), cubin local8.sm120.1.cubin; dereference at 0x000000ba0 (LDL.S8), bad address formed at 0x00000a40/0x00000b20/0x00000b30",
+      "root_cause": "the kernel dereferences a local address computed by summing two local-buffer pointers (plus the local-generic window base), yielding an offset far outside its ~0x820-byte local frame",
+      "evidence_host": "main @0x108cc6 launches _Z4axpyi with grid/block 1x1x1 and only a scalar arg n=11; no device buffer is allocated or passed, so the offending access originates entirely device-side",
+      "evidence_device": "R26=&local (R28+c[0x0][0x2f8]) and R22=R26+0x410 are both pointers; IADD R16,R26,R22 then IADD R16,R28,R16 build a local offset that folds in the generic-window base, and LDL.S8 [R16] reads that out-of-range local byte (later printed); frame is only 0x820 bytes; the int parameter is never used",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "The sm_120 SASS processor module is v1.0 and several setup instructions decode as UNK, limiting precise register/value tracking; the printf format-string bytes in .nv.global.init were not decoded to ASCII, so the exact printed semantics (e.g. %c vs %s) could not be confirmed. Host code contains no allocation/copy for this kernel, so only device-side reasoning determines the access bounds.",
+  "notes": "Kernel ignores its scalar argument (n=11) and performs five device printf calls over a large zero-filled local frame; the anomaly is the addition of two local pointers used to form the address dereferenced by LDL.S8 at 0xba0, which cannot be a valid in-frame offset."
+}

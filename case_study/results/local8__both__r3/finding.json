@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (pointer used as index)",
+      "memory_space": "device local memory (kernel stack frame)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local8.sm120.1.cubin; OOB load at 0x00000ba0 (LDL.S8), index computed at 0x00000a40 and 0x00000b30",
+      "root_cause": "the kernel forms a byte-load address by summing two local-buffer pointers and adding it to the frame base, producing an offset far outside the ~0x820-byte local frame, then dereferences it with LDL.S8.",
+      "evidence_host": "main launches axpy(11) as a single thread (grid=block=1,1,1) with no cudaMalloc/cudaMemcpy and no device-global buffers, so the only accessed buffer is the kernel's own local/stack memory; the int argument is passed but the kernel never loads it.",
+      "evidence_device": "kernel allocates a 0x820-byte local frame and zeroes [R1+0x10..R1+0x810]; at 0xa40 IADD adds two generic local pointers (R26=base, R22=base+0x410), at 0xb30 adds frame base R28, and at 0xba0 LDL.S8 reads a byte from that out-of-frame local address, whose value is then handed to vprintf.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "The contents of the five printf format strings in .nv.global.init (0xd80-0xdcc) could not be read with the available tools, so the exact conversion specifiers and the precise source-level intent of the OOB index computation are inferred from SASS rather than confirmed; the compat cubin (local8.sm120.0.cubin) contains no code section.",
+  "notes": "The host int argument (11) is dead in the kernel. All STL stores stay within the local frame; the sole out-of-bounds access is the single LDL.S8 at 0xba0. The 'axpy' name is not reflected in the kernel's actual behavior, which is a string/printf sequence."
+}

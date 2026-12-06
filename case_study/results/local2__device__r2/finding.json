@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local2.sm120.1.cubin, load at 0x230 (LDL.S8), index computed at 0x210 (IADD R0,R18,UR36)",
+      "root_cause": "the kernel's signed int parameter param_0 (c[0x0][0x380]) is used directly as a byte offset into a 24-byte local stack buffer with no bounds check before LDL.S8.",
+      "evidence_host": null,
+      "evidence_device": "Frame allocated as 24 bytes (IADD R1,R1,-0x18); param_0 loaded from c[0x0][0x380] into UR36; address computed R0=R18(frame_base)+UR36 and dereferenced via LDL.S8 [R0]; no comparison, clamp, or predicate guards the access; the loaded byte is then passed to vprintf.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the value passed as the kernel's int argument (param_0) and any host-side range validation or launch configuration cannot be observed. The conclusion rests on the device code unconditionally trusting param_0 as a local-memory index.",
+  "notes": "local2.sm120.0.cubin is an empty stub (0 functions). The kernel primarily performs two vprintf calls; the second prints buffer[param_0] where the frame is only 24 bytes, so any param_0 outside the intended buffer range yields an OOB local read."
+}

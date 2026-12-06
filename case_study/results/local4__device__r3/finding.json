@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local4.sm120.1.cubin; index computed at 0x1d0 (IADD R0,R18,UR36), load at 0x1f0 (LDL.S8 R0,[R0])",
+      "root_cause": "the kernel indexes a fixed 0x4000-byte zero-initialized local char buffer with the raw signed int kernel parameter param_0 (read from c[0x0][0x380]) without any bounds or sign check before the LDL.S8.",
+      "evidence_host": null,
+      "evidence_device": "prologue allocates and zero-fills a 0x4000-byte local buffer (STL.128 run over [R1+0x0..0x3ff0]); param_0 is loaded into UR36 and added directly to the buffer base R18=R1; LDL.S8 at 0x1f0 dereferences buffer_base+param_0 unconditionally, with no compare/predicate/mask limiting param_0 to [0,0x4000).",
+      "confidence": 0.83
+    }
+  ],
+  "limitations": "Only device code is loaded; no host code is present. The concrete value passed for the int kernel argument param_0 and the launch configuration are unknown, so I can confirm the device code performs no bounds check on the host-controlled index but cannot confirm from the artifacts that an out-of-range value is actually supplied at launch.",
+  "notes": "local4.sm120.0.cubin holds only ELF/NV metadata (no kernel body); the real kernel is in local4.sm120.1.cubin. The kernel additionally uses vprintf twice (format-string pointers in constant bank c[0x4]) to print the buffer and the single loaded byte; the printf path itself is not the defect. Kernel name 'axpy' is unrelated to its actual buf[n] indexing behavior."
+}

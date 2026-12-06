@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel launch)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main @ 0x00108c84 (free at 0x00108d05 cudaFree; launch at 0x00108d80 axpy stub); kernel axpy(char*) _Z4axpyPc",
+      "root_cause": "a cudaMalloc'd device buffer is cudaFree'd and its saved pointer is later passed as the argument to the axpy kernel launch",
+      "evidence_host": "main allocates a 10-byte device buffer with cudaMalloc<char>(&local_38,10), on the single iteration where i==rand()%10000 it copies the pointer to local_30 and calls cudaFree(local_38), then after the loop launches axpy(local_30) with that freed pointer, which the stub forwards to __cudaLaunchKernel_helper",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device kernel image is not loaded (only host code present), so axpy's actual memory accesses through the pointer cannot be observed; the use-after-free is established from host-side allocation/free/launch ordering.",
+  "notes": "The other 9,999 cudaMalloc allocations leak because local_38 is overwritten each iteration, but that is a leak, not the safety defect. rand()%10000 is always in [0,9999], so the free-then-launch path is deterministic and local_30 is always the dangling pointer at launch."
+}

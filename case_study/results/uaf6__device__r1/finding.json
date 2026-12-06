@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling/freed device-pointer dereference (use-after-free)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)), load at 0x000000d0 (LDG.E.S8) of param_0 from c[0x0][0x380]",
+      "root_cause": "kernel unconditionally dereferences the caller-supplied global pointer param_0 (one byte at offset 0) with no validity check, so a freed/dangling pointer passed at launch is read on the device.",
+      "evidence_host": null,
+      "evidence_device": "single global load LDG.E.S8 at 0xd0 reads param_0[0] (pointer taken from constant bank c[0x0][0x380]) and forwards it to vprintf; no bounds/validity check and no index computation, i.e. the kernel trusts the pointer's lifetime and validity entirely.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device (GPU) code is loaded. The host-side allocation, free, and kernel-launch argument for param_0 are absent, so the pointer's lifetime/validity at launch cannot be observed; the device code shows only the dereference site, not whether the buffer was freed before use. Whether the access is truly a use-after-free (vs. a valid pointer) is a host temporal fact not present in the project.",
+  "notes": "The kernel accesses exactly one byte at offset 0, so there is no device-side out-of-bounds indexing; the only possible memory-safety defect is temporal (dangling/freed pointer). uaf6.sm120.0.cubin is a metadata-only compat stub with no executable code."
+}

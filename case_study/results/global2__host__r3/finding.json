@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host x86-64 program is loaded; the device kernel axpy(char*) (_Z4axpyPc) exists only as an embedded fatbin and is not analyzable, so its internal loads/stores through the passed char* and any hardcoded element count cannot be inspected. An out-of-bounds access inside the kernel cannot be positively excluded from the device side, but no host-side fact induces one.",
+  "notes": "Host main@0x108c74: cudaMalloc buf0=512B and buf1=512B; cudaMemcpy 4 bytes HostToDevice into buf0; launch axpy<<<(1,1,1),(1,1,1)>>>(buf0) (single thread, single pointer arg); cudaDeviceSynchronize. All host accesses are in-bounds (4<=512, valid pointer, 1 thread). buf1 is unused; neither buffer is cudaFree'd (device-memory leak, not a memory-safety defect) and bytes 4..511 of buf0 stay uninitialized (bounded, not OOB)."
+}

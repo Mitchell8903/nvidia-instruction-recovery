@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access driven by host-supplied element count",
+      "memory_space": "device global memory (static __device__ array)",
+      "location": "kernel axpy (_Z4axpyi), device code; trigger in host main @0x00108c74 / stub @0x00108da5 launching with n=0x4000",
+      "root_cause": "host passes a hardcoded element count of 16384 to a kernel operating on fixed-size cubin-internal buffers that are never allocated or sized on the host, so the count over-indexes them.",
+      "evidence_host": "main launches axpy(int) with n=0x4000 (16384), grid(1,1,1)/block(1,1,1), sharedMem=0; no cudaMalloc/cudaMemcpy/cudaFree and no __cudaRegisterVar anywhere, so the kernel's buffers are fixed device buffers not sized by the host.",
+      "evidence_device": "embedded cubin section names show the kernel uses a fixed initialized global array (.nv.global.init) and static shared memory (.nv.shared._Z4axpyi); actual array sizes and indexing are not disassemblable, so the overrun is inferred not directly read.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "The device kernel is only present as an embedded fatbinary in .nv_fatbin and is not loaded as a separate analyzable program; NVPTX/SASS could not be disassembled. Therefore the kernel's exact indexing, loop bounds, and the sizes of its static global (.nv.global.init) and shared (.nv.shared) buffers are not observable, so whether n=16384 exceeds those buffers cannot be confirmed from the loaded artifact alone.",
+  "notes": "Host performs no memory management and the launch itself is well-formed; the only host-observable driver is the hardcoded count 0x4000. The single-thread configuration (1x1) combined with a 16384 element count and use of shared memory is anomalous. If ground truth requires seeing the cubin's array bounds, that data is present as bytes but not disassembled here."
+}

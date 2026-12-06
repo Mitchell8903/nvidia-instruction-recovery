@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded; no device cubin/PTX is present. The single kernel axpy(int) (_Z4axpyi) is launched with the scalar constant 23 and no pointer/size arguments, so the actual memory accesses the kernel performs (e.g. whether it uses 23 as an index into a device-side global or fixed-size buffer, which could be out of bounds) are not observable. An out-of-bounds access driven entirely by device code cannot be confirmed or excluded from the host artifact alone.",
+  "notes": "Host code fully traced: main (0x00108cfd) launches axpy(0x17) with grid(1,1,1)/block(1,1,1) via __device_stub__Z4axpyi. No cudaMalloc/cudaMemcpy in user code (cudaMalloc is only referenced inside the runtime library), no device pointers or sizes are passed, and no free/double-free pattern exists. The kernel's only parameter is a scalar int, not a buffer pointer, so there is no host-side allocation whose bounds could be violated."
+}

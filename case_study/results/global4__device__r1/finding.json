@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed offset past pointer)",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy), cubin global4.sm120.1.cubin; load at 0x000000d0 (function @ 0x80)",
+      "root_cause": "kernel dereferences its char* parameter at a hardcoded +0x400 (1024-byte) offset with no bounds check and no size parameter, reading past the buffer.",
+      "evidence_host": null,
+      "evidence_device": "LDC.64 R8,c[0x0][0x380] loads the sole char* param; LDG.E.S8 R0,desc[UR4][R8.64+0x400] reads one global byte at a constant +1024 offset; no SR_TID/SR_CTAID indexing so all threads hit the same fixed address; result printed via vprintf with format \"%c\\n\" ($str=25 63 0A 00). Kernel signature axpy(char*) carries no length argument.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the actual cudaMalloc size for the buffer and the kernel-launch argument are unknown. The +0x400 access is out of bounds for any allocation smaller than 1025 bytes, which is the expected case for a size-less char* handle, but the exact buffer size cannot be confirmed from the loaded artifacts.",
+  "notes": "The kernel is named 'axpy' but performs no AXPY computation; it merely reads a single byte at param_0+1024 and prints it. The companion cubin global4.sm120.0.cubin is an empty stub with no kernel .text."
+}

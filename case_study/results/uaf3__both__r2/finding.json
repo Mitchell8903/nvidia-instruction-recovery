@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74 (cudaFree @ 0x00108d39 then axpy launch via stub __device_stub__Z4axpyPc @ 0x00108e6c); device: kernel _Z4axpyPc @ 0x80",
+      "root_cause": "main calls cudaFree(buf) and then launches axpy(buf) again with the same, never-reallocated device pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc<char>(&buf,10) at 0x108c96 stores buf in [RBP-0x30]; cudaFree(buf) wrapper 0x1546d0 (string 'cudaFree'@0x18fcd8) at 0x108d39 frees that same [RBP-0x30]; buf is not reallocated afterward (loop allocates into a distinct local [RBP-0x28]); a second axpy(buf) launch reads [RBP-0x30] at 0x108dcc and launches at 0x108dc3/0x108dd3.",
+      "evidence_device": "kernel axpy(char*) loads param_0 from c[0x0][0x380] and performs LDG.E.S8 R2,desc[UR4][R2.64] at offset 0xd0, i.e. a global load dereferencing the passed pointer before calling vprintf.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only two device cubins plus the host binary are present; runtime heap/allocator behavior (whether the 10000-iteration allocation loop reallocates the freed region) is not observable, so the concrete corrupted contents at the second launch cannot be determined, but the use-after-free itself is fully established from the free-then-reuse host sequence and the kernel's pointer dereference.",
+  "notes": "The kernel only reads 1 byte (LDG.E.S8) through the pointer and prints it; the vulnerability is the dangling device pointer reuse. Buffer is 10 bytes; only 4 bytes were ever initialized via cudaMemcpy, but that is a separate minor issue. uaf3.sm120.0.cubin is an empty compat stub with no kernel text."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "device kernel _Z4axpyPc (axpy(char*)), instruction at 0x000000d0 in global1.sm120.1.cubin",
+      "root_cause": "kernel loads param_0[11] (LDG.E.S8 at base+0xb) from a buffer the host allocated with only 10 bytes, reading past the end of the allocation.",
+      "evidence_host": "main (host, global1 @0x00108c74) calls cudaMalloc<char>(&ptr,10) allocating a 10-byte device buffer, cudaMemcpy fills only 4 bytes, and launches axpy(ptr) with grid(1,1,1)/block(1,1,1).",
+      "evidence_device": "In _Z4axpyPc, LDC.64 R8,c[0x0][0x380] loads param_0 (the char* pointer) and LDG.E.S8 R0,desc[UR4][R8.64+0xb] reads a signed byte at pointer offset 0xb (index 11); it is the kernel's only global access and is unconditional (single thread, no threadIdx-derived index).",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Both host and device code are present. The device access offset (index 11) and the host allocation size (10 bytes) are both directly observable, so the bound comparison is fully determined. The second cubin (global1.sm120.0.cubin) contains no functions and adds nothing.",
+  "notes": "Valid indices for the 10-byte buffer are 0-9; the kernel reads index 11, two bytes past the end. The out-of-bounds byte is then passed to vprintf. Only host-visible symbol axpy is a launch stub forwarding to __device_stub__Z4axpyPc."
+}

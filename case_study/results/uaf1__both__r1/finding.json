@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74 (cudaFree @ 0x00108d39, dangling relaunch axpy(local_30) @ 0x00108da0); device: kernel _Z4axpyPc @ 0x80 (LDG.E.S8 @ 0xd0) in uaf1.sm120.1.cubin",
+      "root_cause": "the device pointer returned by cudaMalloc is freed with cudaFree and then passed again to the axpy kernel, whose global load dereferences the freed allocation.",
+      "evidence_host": "main allocates 10 bytes via cudaMalloc<char>(&local_30,10), frees it with cudaFree(local_30) at 0x00108d39, then launches axpy(local_30) a second time at 0x00108da0 using the same freed pointer.",
+      "evidence_device": "axpy(char*) loads its pointer argument from constant bank c[0x0][0x380] and performs LDG.E.S8 (global load) through it at 0xd0, so the freed device buffer is actually dereferenced during the second launch.",
+      "confidence": 0.97
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device code are present, so the full chain (allocation size 10 bytes, free, re-launch, and the device-side global dereference) is directly observable. The kernel reads only *param_0 (one signed byte) and passes it to vprintf; the fault is the temporal error (freed buffer), not a spatial overflow of the 10-byte allocation."
+}

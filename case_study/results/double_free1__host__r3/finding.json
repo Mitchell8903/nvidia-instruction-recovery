@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "main at 0x00108c64; offending call cudaFree at 0x00108d46 (second free) on pointer first freed at 0x00108d29; host code",
+      "root_cause": "the device pointer stored in stack slot [RBP-0x30] is passed to cudaFree twice with no reallocation of that slot in between (the intervening cudaMalloc writes a different slot [RBP-0x28]).",
+      "evidence_host": "cudaMalloc(&p=[RBP-0x30],10) at 0x00108c92; cudaFree(p) at 0x00108d29; cudaMalloc(&q=[RBP-0x28],10) at 0x00108d3a (distinct slot, does not touch [RBP-0x30]); cudaFree([RBP-0x30]) again at 0x00108d46; cudaFree confirmed as the function at 0x001546a0 and cudaMalloc at 0x00153db0.",
+      "evidence_device": null,
+      "confidence": 0.95
+    },
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "main at 0x00108c64; kernel-launch stub call at 0x00108db4 (stub 0x00109009); host code",
+      "root_cause": "the freed device pointer [RBP-0x30] is passed as the argument to a kernel launch at 0x00108db4 after it was freed at 0x00108d29/0x00108d46.",
+      "evidence_host": "launch stub 0x00109009 takes one pointer arg in RDI; at 0x00108dad-0x00108db4 main loads [RBP-0x30] (already freed) into RDI and calls the stub; the freshly allocated buffer q=[RBP-0x28] is never used.",
+      "evidence_device": null,
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only host code is loaded; the GPU kernel body is present only as a launch stub (0x00109009 -> 0x00108e39), so the kernel's actual accesses through the passed pointer cannot be observed. This does not affect the double-free conclusion, which is fully determined host-side.",
+  "notes": "Binary name 'double_free1' matches the observed defect. The second cudaMalloc allocates into a separate variable ([RBP-0x28], the C variable is never reused), which is the classic pattern hiding a double free of the original pointer. cudaFree=0x001546a0, cudaMalloc=0x00153db0, cudaDeviceSynchronize=0x001477c0 at 0x00108db9."
+}

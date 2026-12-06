@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The host-side allocation size for the char* argument, the kernel-launch arguments, and any cudaFree calls are absent. A double-free (the defect implied by the artifact name 'double_free2') is a host-side event (two cudaFree calls on the same pointer) and cannot be observed in, or executed by, device code, so it can neither be confirmed nor ruled out from the loaded artifacts.",
+  "notes": "cubin .0 contains no kernel/text, only ELF metadata. cubin .1 contains kernel _Z4axpyPc = axpy(char*) at 0x80 plus a vprintf stub. The kernel performs a single LDG.E.S8 (one-byte global load) at param_0[0], stores it to a local buffer, and calls vprintf to print it. There is no thread/block indexing, no loop, no size argument, and no free() in device code, so the device-side access is a bounded single-byte read at offset 0 with no out-of-bounds computation."
+}

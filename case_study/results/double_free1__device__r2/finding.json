@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device code (two sm_120 cubins) is loaded; no host code is present. The host-side cudaMalloc/cudaFree calls, the allocation size, the buffer's lifetime, and the kernel-launch pointer argument for axpy(char*) are all absent. The artifact name suggests a host-side double-free that would make the kernel's pointer dangling (use-after-free) at launch, but that free/allocation sequence cannot be observed here, so a host-side double-free can neither be confirmed nor ruled out.",
+  "notes": "double_free1.sm120.0.cubin is an empty compat stub (no kernels). The only kernel, axpy(char*) at 0x80 in the .1 cubin, performs exactly one device access through the passed pointer: a single signed-byte load (LDG.E.S8) at offset 0, whose value is passed to vprintf. That access is in-bounds for any allocation of at least one byte; the device code contains no out-of-bounds indexing, no writes, and no free."
+}

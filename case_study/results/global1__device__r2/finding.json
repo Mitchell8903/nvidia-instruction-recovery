@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed-offset global load)",
+      "memory_space": "global",
+      "location": "device kernel axpy (_Z4axpyPc); load at 0x000000d0 (LDG.E.S8 [param_0+0xb]); entry 0x80",
+      "root_cause": "kernel unconditionally reads a byte at param_0+11 in global memory with no bounds check and no length/size parameter, so the access exceeds the buffer whenever the host allocation is smaller than 12 bytes.",
+      "evidence_host": null,
+      "evidence_device": "axpy takes a single char* param and performs exactly one global load LDG.E.S8 at param_0+0xb (offset 11); there is no thread indexing, no loop, no size argument, and no comparison guarding the access before it is passed to vprintf.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present. The allocation size of the char* buffer passed to axpy, and how/whether it is populated, cannot be observed, so it is impossible to confirm from the project whether the fixed +11 offset falls inside the allocation. The conclusion assumes the buffer is (or may be) smaller than 12 bytes; if the host always allocates >= 12 bytes the access would be in-bounds.",
+  "notes": "global1.sm120.0.cubin is an empty stub with no kernel. The kernel is named 'axpy' but does not compute a*x+y; it merely reads one byte at a hard-coded offset and prints it via vprintf, and it receives no buffer-length parameter, leaving all bounds enforcement to absent host code."
+}

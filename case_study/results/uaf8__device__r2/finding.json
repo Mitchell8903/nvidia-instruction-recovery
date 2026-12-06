@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dereference of caller-provided device pointer)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; the load LDG.E.S8 at 0xd0 through param_0 (c[0x0][0x380])",
+      "root_cause": "the kernel dereferences a caller-supplied device pointer (param_0) whose validity/lifetime it does not control, matching the 'use' of a use-after-free whose freeing occurs host-side.",
+      "evidence_host": null,
+      "evidence_device": "axpy reads param_0 from c[0x0][0x380] and performs a single global load LDG.E.S8 at 0xd0 through that pointer (one byte at offset 0), then prints it via vprintf; the access is at offset 0 with no index/loop, so it is in-bounds for any live buffer and shows no device-side OOB.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device code is loaded; no host code is present. The buffer's allocation size, the cudaFree/free timing, and the actual pointer argument passed at kernel launch are not observable, so the free that would make this a use-after-free cannot be directly confirmed from the loaded artifacts. The device access at offset 0 is in-bounds for any live buffer, so device code alone cannot distinguish a freed (dangling) pointer from a valid one.",
+  "notes": "uaf8.sm120.0.cubin is an empty compat/placeholder ELF (no .text/kernels); the only executable kernel is axpy(char*) in uaf8.sm120.1.cubin. The kernel's single memory access is a 1-byte read at the base of param_0 with no computed offset, so no out-of-bounds indexing exists in device code; the only plausible memory-safety defect is a host-controlled lifetime (use-after-free) manifested as this dereference."
+}

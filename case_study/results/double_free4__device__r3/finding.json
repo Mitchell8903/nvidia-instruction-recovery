@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) code is loaded; no host/CPU code is present. The artifact name ('double_free4') and the kernel's dereference of a host-provided pointer are consistent with a host-side double-free that leaves a dangling device pointer passed into axpy(char*) (a use-after-free), but the host allocation/free/kernel-launch code needed to confirm any free \u2014 let alone a second free or the buffer size \u2014 is not in the project. The determining lifetime facts (whether cudaFree is called twice on the buffer before launch) cannot be observed here. cubin .0 has no code section.",
+  "notes": "Device kernel _Z4axpyPc (axpy(char*)) at 0x80 in double_free4.sm120.1.cubin performs exactly one in-bounds single-byte global load (LDG.E.S8) at param_0+0 and prints it via vprintf; no out-of-bounds or size-driven indexing exists in the device code. Any memory-safety failure would originate in the absent host code (double free / dangling pointer), so the loaded device artifact by itself exhibits no violation."
+}

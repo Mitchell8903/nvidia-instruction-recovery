@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference",
+      "memory_space": "invalid device pointer (generic address space)",
+      "location": "device: kernel _Z4axpyv (axpy) at 0x80 via device function _Z18create_invalid_ptri (create_invalid_ptr) at 0xe0",
+      "root_cause": "the kernel constructs an invalid pointer in device code (create_invalid_ptr) and dereferences it rather than a valid allocated buffer.",
+      "evidence_host": null,
+      "evidence_device": "axpy() takes no parameters and no data buffer is present (global init holds only the printf format strings \"%d\\n\"/\"%c\\n\"); axpy calls a device routine explicitly named create_invalid_ptr(int) and prints a character through the produced pointer via vprintf, i.e. the dereferenced pointer originates entirely from device code with no valid backing allocation.",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "Only device code is loaded (no host code), so host allocation sizes, kernel-launch arguments, and any host-side pointer setup are unknown. Additionally the Ghidra sm_120 SASS disassembler decodes only a few opcodes and could not recover the exact load/store instruction performing the dereference nor the precise int-to-pointer computation inside create_invalid_ptr; the conclusion rests on symbol names, the parameterless kernel, the absence of any backing buffer, and the char-print pattern.",
+  "notes": "cubin.0 is a .nv.compat stub with no kernel/text. The kernel is nominally 'axpy' but its only observable behavior is to invoke create_invalid_ptr and print via vprintf; the naming strongly indicates an intentional invalid-pointer dereference test in device code."
+}

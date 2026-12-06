@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy), LDS.S8 at 0x3c0 in shared1.sm120.1.cubin",
+      "root_cause": "kernel indexes an 11-byte shared-memory char array (valid indices 0-10) with the unchecked int parameter n, and the host launches it with n=11, reading one element past the buffer.",
+      "evidence_host": "main (0x108c74) launches axpy<<<1,1>>>(11): MOV EDI,0xb at 0x108cf8 is packed by __device_stub__Z4axpyi (0x108da5) as the single int kernel argument = 11; no cudaMalloc/cudaMemcpy, the scalar is the only input.",
+      "evidence_device": "kernel initializes shared_buf indices 0x0..0xa (11 bytes, null terminator at index 0xa=10) via STS.U8, then at 0x350 loads param_0 (n) from c[0x0][0x380] and at 0x3c0 executes LDS.S8 [R0+UR36] = shared_buf[n] with no bounds check (function is straight-line, no conditional branches).",
+      "confidence": 0.83
+    }
+  ],
+  "limitations": "Both host and device code are present, so no cross-side facts were missing. Residual uncertainty is only in the intended logical size of the shared buffer: the code initializes exactly 11 bytes (indices 0-10) and the .nv.shared section is physically larger (~1034 bytes), so the read at index 11 is past the initialized/logical array but still within the physically reserved shared region (no hardware fault, but an OOB read of the intended object).",
+  "notes": "The kernel builds a null-terminated string in shared memory, prints it, then prints shared_buf[n]. Access index equals the buffer element count (11 == size 11), a textbook off-by-one. The .0 cubin is a stub/compat module with no .text; the real kernel is in the .1 cubin."
+}

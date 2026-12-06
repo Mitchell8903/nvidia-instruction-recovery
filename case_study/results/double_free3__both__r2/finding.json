@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host, main @ 0x00108c74; first cudaFree CALL @ 0x00108dfa, second cudaFree CALL @ 0x00108e8c",
+      "root_cause": "the same device pointer apcStack_13898[iVar3] (iVar3 = rand()%5000) is passed to cudaFree twice with no reallocation of that element between the two calls.",
+      "evidence_host": "apcStack_13898[iVar3] is loaded from [RBP+iVar3*8-0x13890] and freed at 0x108dfa, then the intervening loop allocates into a distinct array (local_9c58, base [RBP-0x9c50]) leaving apcStack_13898[iVar3] unchanged, and the identical element is loaded again (0x108e73) and freed a second time at 0x108e8c.",
+      "evidence_device": null,
+      "confidence": 0.96
+    },
+    {
+      "type": "use-after-free (kernel launch on freed buffer)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host launch, main @ axpy CALL 0x00108f18 using pointer loaded @ 0x00108f0d; kernel axpy in device cubins",
+      "root_cause": "after apcStack_13898[iVar3] has been freed, the axpy kernel is launched with that same freed device pointer, which the kernel then dereferences.",
+      "evidence_host": "the pointer at [RBP+iVar3*8-0x13890] freed at 0x108dfa/0x108e8c is reloaded at 0x108f0d and passed to the axpy launch stub at 0x108f18 with no intervening reallocation.",
+      "evidence_device": "the axpy kernel present in the .cubin artifacts receives and dereferences this pointer as its argument.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": null,
+  "notes": "Host binary and two sm_120 device cubins are all present. Allocation is 10 bytes with a 4-byte cudaMemcpy, so no host-side overflow. The defining defect is a host-side double free of the randomly selected device buffer (program name 'double_free3' matches). A decompiler was in fact available and corroborates the disassembly-level trace."
+}

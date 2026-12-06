@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one), host-controlled index into local array",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local1.sm120.1.cubin; index formed at 0x210 (IADD R0,R18,param), OOB load at 0x230 (LDL.S8)",
+      "root_cause": "kernel uses the host-supplied int argument directly as a byte index into an 11-byte local char array with no bounds check, and the host passes 11 (one past the last valid index 10).",
+      "evidence_host": "main @ 0x108c74 launches axpy<<<(1,1,1),(1,1,1)>>> via stub 0x108da5 with a single int argument = 0xb (11); no device memory is allocated, so the argument is purely the index.",
+      "evidence_device": "kernel builds an 11-byte local buffer via STL at [R1+0..0xa] (valid indices 0-10), loads param_0 from c[0x0][0x380] (0x150), computes local_base+param (0x210) and performs LDL.S8 (0x230) with no bounds check before EXIT.",
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Both host and device code are present, so few gaps remain. The 11-element size of the indexed local array is inferred from the STL store offsets rather than from source/symbols; the exact number of bytes over-read depends on that inference, but any interpretation still yields a read at or beyond the array's last valid index.",
+  "notes": "No global/shared/heap device buffer exists; the only buffer is the kernel's own local array. The two .nv.global.init entries ($str, $str$1) are printf format strings, not the indexed buffer. The affected access is a signed-byte local load (LDL.S8) feeding a printf argument."
+}

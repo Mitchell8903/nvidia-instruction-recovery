@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory",
+      "location": "main, host code; cudaFree calls at 0x00108d29 and 0x00108d35",
+      "root_cause": "cudaFree is called twice on the same device pointer (local_30) without reallocation or clearing it in between.",
+      "evidence_host": "cudaMalloc<char>(&local_30,10) at 0x00108c92 allocates one device buffer; two consecutive cudaFree(local_30) calls at 0x00108d29 and 0x00108d35 pass the identical, unchanged pointer stored at RBP-0x28.",
+      "evidence_device": null,
+      "confidence": 0.98
+    },
+    {
+      "type": "use-after-free (freed device pointer passed to kernel launch)",
+      "memory_space": "device global memory",
+      "location": "main, host code; second axpy launch stub call at 0x00108da3 (axpy at 0x00108ff8 -> 0x00108e28)",
+      "root_cause": "After local_30 is freed (twice), it is passed again to a kernel launch (axpy) that dereferences it on the device.",
+      "evidence_host": "The second __cudaPushCallConfiguration/axpy(local_30) sequence at 0x00108d3a-0x00108da3 forwards the already-freed pointer local_30 into the kernel launch stub.",
+      "evidence_device": null,
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Only host code is loaded. The axpy GPU kernel body is not present as inspectable device code, so the kernel's actual dereferences of the pointer (and the exact access pattern of the use-after-free) cannot be observed; the double-free conclusion does not depend on the missing device code.",
+  "notes": "Statically-linked CUDA runtime binary; a decompiler was in fact available and corroborates the disassembly. Buffer is 10 bytes device memory, initialized with a 4-byte cudaMemcpy. The pointer variable local_30 is never nulled between the two cudaFree calls, and is reused in a post-free kernel launch."
+}

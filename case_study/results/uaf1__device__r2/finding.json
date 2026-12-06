@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device code (two sm_120 cubins) is loaded; no host code is present. The host-side buffer allocation size, the timing of any cudaFree, the pointer's lifetime, and the kernel launch arguments are all absent. A use-after-free (suggested by the 'uaf1' artifact name) is a host-side lifetime defect: the device kernel _Z4axpyPc only dereferences the pointer it is handed, so whether that pointer has already been freed cannot be determined from device code alone.",
+  "notes": "Kernel _Z4axpyPc (axpy(char*)) performs a single LDG.E.S8 global load at param_0 offset 0 (no thread-index or computed offset, no loop, no global store) and passes the byte to vprintf. The access is in-bounds and well-formed with respect to everything observable in the device code; the only candidate defect (a UAF) lives entirely in the non-loaded host code. uaf1.sm120.0.cubin is a compat stub with no kernel."
+}

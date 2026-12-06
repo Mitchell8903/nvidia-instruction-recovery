@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid pointer dereference",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyv (axpy) and helper _Z18create_invalid_ptri (create_invalid_ptr) in embedded cubin (.nv_fatbin 0x19a1a0-0x19d057); device code",
+      "root_cause": "the axpy kernel obtains a pointer from create_invalid_ptr(int) and accesses memory through that deliberately invalid pointer.",
+      "evidence_host": "main @0x108ca4 launches axpy<<<(1,1,1),(1,1,1)>>>() via device stub @0x108dd0 with zero kernel arguments and performs no cudaMalloc/cudaMemcpy/cudaFree, so the host supplies no buffer, size, or pointer and imposes no bounds; the kernel signature is void.",
+      "evidence_device": "embedded cubin exports device function _Z18create_invalid_ptri (create_invalid_ptr(int)) and the .nv.info string \"$_Z4axpyv$_Z18create_invalid_ptri\" (0x19ace6) shows axpy references/calls it; a .nv.global.init device global is present. The SASS itself is not disassembled.",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "The device code exists only as raw SASS bytes in the .nv_fatbin segment (no PTX text) and is not disassemblable in this x86-only Ghidra project, so the concrete invalid-pointer computation, the actual dereferencing load/store instruction, and the size/bounds of the .nv.global.init global could not be directly observed; the device-side conclusion is inferred from cubin symbol names and .nv.info relocation metadata rather than decoded instructions.",
+  "notes": "Only the host binary 'uas4' is loaded. Host user code is minimal (main plus CUDA launch stubs); the rest is a statically linked CUDA runtime. The kernel is named axpy but takes no parameters and relies on device-side global storage plus create_invalid_ptr, which is the intentional defect vector."
+}

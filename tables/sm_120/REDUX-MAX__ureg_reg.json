@@ -1,0 +1,114 @@
+{
+  "form_id": "REDUX-MAX__ureg_reg",
+  "mnemonic": "REDUX.MAX",
+  "operand_kinds": [
+    "ureg",
+    "reg"
+  ],
+  "sm_version": "sm_120",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 3,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "ureg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "ureg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "ureg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff22ffffffff0000ffff",
+    "template_value": "0x000000000001400000000000000073c4"
+  },
+  "control_unmodeled_bits": [
+    64,
+    66,
+    67,
+    68,
+    70,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

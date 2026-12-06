@@ -1,0 +1,147 @@
+{
+  "form_id": "BRA-U__branch_target",
+  "mnemonic": "BRA.U",
+  "operand_kinds": [
+    "branch_target"
+  ],
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 1083,
+  "guard": {
+    "const_fields": {},
+    "var_fields": [
+      "negate",
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "branch_target",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [
+        "reloff_hi",
+        "reloff_lo"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": -1,
+      "name": "negate",
+      "offset": 15,
+      "width": 1,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reloff_lo",
+      "offset": 36,
+      "width": 6,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        6
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reloff_hi",
+      "offset": 42,
+      "width": 20,
+      "signed": true,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fffffc00000000000fffff0fff",
+    "template_value": "0x00000000038000000000000100000947"
+  },
+  "control_unmodeled_bits": [
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

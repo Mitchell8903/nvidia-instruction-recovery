@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked parameter-controlled index",
+      "memory_space": "local (thread-private) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)), local2.sm120.1.cubin; index computed at 0x210 (IADD R0,R18,UR36) and dereferenced at 0x230 (LDL.S8 R0,[R0])",
+      "root_cause": "the kernel uses its raw int parameter directly as a byte offset into a 24-byte local stack frame (LDL.S8 [R1+param_0]) with no bounds or sign check.",
+      "evidence_host": null,
+      "evidence_device": "frame allocated as 24 bytes (IADD R1,R1,-0x18) and used only for bytes [R1..R1+0xa] plus an arg buffer at [R1+0x10]; param_0 read from c[0x0][0x380], added to frame base R1, and used as the address of a signed-byte local load with no preceding compare/branch, so offsets <0 or >0x17 read outside the frame.",
+      "confidence": 0.78
+    }
+  ],
+  "limitations": "Host code is not present in the project: the actual value/range passed as the int parameter (param_0), the launch configuration, and whether the caller clamps the argument are unknown, so a concrete out-of-bounds access cannot be confirmed to occur at runtime \u2014 only that the device code performs the indexed local load without any bounds check.",
+  "notes": "local2.sm120.0.cubin is a metadata-only stub with no code. The kernel is named axpy(int) but implements a printf sequence; the second printf's argument is the OOB-read byte, so the out-of-bounds data is disclosed via device printf. The load is signed 8-bit (LDL.S8), so negative indices are equally reachable."
+}

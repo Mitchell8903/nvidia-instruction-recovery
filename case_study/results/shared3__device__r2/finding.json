@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "shared memory (__shared__)",
+      "location": "device kernel _Z4axpyi (axpy(int)), shared3.sm120.1.cubin, index add at 0x7b0 and load LDS.S8 at 0x7c0",
+      "root_cause": "the kernel's signed int argument param_0 is added to the shared-memory base (0x400) and used as an index into a fixed 32-byte shared buffer with no bounds check before LDS.S8.",
+      "evidence_host": null,
+      "evidence_device": "param_0 is read at 0x740 (LDC c[0x0][0x380]); 0x7b0 IADD forms shared_base(0x400)+param_0; 0x7c0 LDS.S8 loads that byte and it is printed via vprintf; the shared buffer written by the STS.U8 stores is only 32 bytes (offsets 0x400-0x41f) inside a 1056-byte shared region, and the code is straight-line with no compare/branch guarding the index.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the actual value/range of the int kernel argument (param_0) passed at launch and any host-side bounds checking or clamping cannot be observed. The conclusion rests on the device kernel applying no bounds check to a host-supplied index.",
+  "notes": "shared3.sm120.0.cubin is a compat/metadata stub with no code. In shared3.sm120.1.cubin the kernel builds a 32-byte ASCII string in shared memory, then reads shared[0x400+param_0] and leaks the byte through printf; negative or >=32 index values read outside the intended buffer (and >=32 past the 1056-byte shared allocation)."
+}

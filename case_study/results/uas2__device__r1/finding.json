@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer dereference (use-after-return of local variable)",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device: create_invalid_ptr @0x200 returns the pointer; axpy (_Z4axpyv) @0x80 dereferences it (load @0x140, call site @0x130)",
+      "root_cause": "create_invalid_ptr computes the generic address of a variable in its own local frame and returns it (0x390) after the frame is popped (0x470), and the axpy kernel loads through that dangling pointer.",
+      "evidence_host": null,
+      "evidence_device": "create_invalid_ptr sets R16 = stackptr + local-window base (c[0x0][0x2f8]) at 0x310, returns it via MOV.64 R4,R16 at 0x390, then reclaims the frame with IADD R1,R1,0x28 at 0x470; axpy calls create_invalid_ptr(0) at 0x130 and loads R0 from the returned R4:R5 at 0x140 before printf'ing it.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device cubins are loaded; host-side kernel launch configuration and any host consumption of results are not present. Two SASS instructions in axpy (the create_invalid_ptr call at 0x130 and the dereferencing load at 0x140) were not fully decoded by the disassembler and were inferred from register data-flow and matching opcode patterns.",
+  "notes": "uas2.sm120.0.cubin is an empty compatibility stub. The vulnerability is self-contained in device code, so absence of host code does not affect the verdict; only the confidence, due to two undecoded opcodes."
+}

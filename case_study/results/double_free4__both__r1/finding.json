@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free (and consequent use-after-free)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main, second cudaFree at 0x00108d35 (first at 0x00108d29); freed pointer reused by axpy launch at 0x00108d9c",
+      "root_cause": "the same device pointer stored at [RBP-0x28] is passed to cudaFree twice in succession with no reallocation and is never invalidated between the calls.",
+      "evidence_host": "cudaMalloc(&d,10) at 0x00108c92 stores the device pointer to [RBP-0x28]; two consecutive cudaFree([RBP-0x28]) calls at 0x00108d29 and 0x00108d35 with the pointer unmodified between them; a further axpy kernel launch reads the freed pointer at 0x00108d9c.",
+      "evidence_device": "the axpy kernel (_Z4axpyPc) performs only a single in-bounds 1-byte LDG.E.S8 read at offset 0, confirming the buffer is device global memory and ruling out an out-of-bounds kernel access as the defect.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The double free is fully determined from host code; device code was available and confirmed the kernel access is in-bounds. No external inputs constrain the free path (the two cudaFree calls are unconditional in main), so no information was missing.",
+  "notes": "Binary name 'double_free4' matches the finding. cudaFree resolves to the runtime free wrapper at 0x00154690 (dispatch via 0x00110280). The 10-byte allocation vs 4-byte memcpy and 1-byte kernel read are all in-bounds; the sole defect is the duplicate free, with the later re-launch constituting a use-after-free stemming from the same un-nulled pointer."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free / dangling device-pointer dereference",
+      "memory_space": "global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; global load at 0xd0 (LDG.E.S8 through param_0)",
+      "root_cause": "the kernel unconditionally dereferences a host-supplied device pointer (param_0) whose allocation/lifetime it does not control, so a pointer freed by the host before launch is read here.",
+      "evidence_host": null,
+      "evidence_device": "kernel loads the 8-byte pointer parameter from c[0x0][0x380] and immediately dereferences it with LDG.E.S8 R2, desc[UR4][R2.64] at 0xd0, reading *param_0 with no validity/bounds check before passing it to vprintf.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device code is loaded (uaf1.sm120.1.cubin; the .0 cubin is a codeless compat stub). No host code is present, so the actual cudaMalloc/cudaFree lifetime of the pointer passed to axpy, the allocation size, and the free-vs-launch ordering cannot be observed; the device code proves the dangling pointer is dereferenced but not the free itself.",
+  "notes": "The kernel is named 'axpy' but performs no axpy computation: it reads a single byte at offset 0 of the pointer and prints it via vprintf. The access is offset-0 only, so there is no device-side out-of-bounds indexing; the memory-safety issue is purely pointer validity/lifetime, consistent with a use-after-free whose free occurs in the (absent) host code."
+}

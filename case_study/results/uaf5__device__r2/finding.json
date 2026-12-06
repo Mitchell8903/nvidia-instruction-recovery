@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The host-side allocation size, the free of the device buffer, and the kernel-launch pointer argument are all absent. The 'uaf' naming and the kernel's unconditional dereference of param_0 are consistent with a host-side use-after-free (host frees the buffer, then launches axpy with the dangling pointer), but that temporal free cannot be observed in the loaded artifacts, so a use-after-free can neither be confirmed nor ruled out from device code alone.",
+  "notes": "Kernel _Z4axpyPc (axpy(char*)) at 0x80 in uaf5.sm120.1.cubin performs a single global load LDG.E.S8 at [param_0] (offset 0, one byte) and passes it to vprintf. This is its only global memory access: no thread-index scaling and no computed offset, so there is no spatial out-of-bounds condition in the device code; the read is in-bounds for any >=1-byte allocation. The other cubin (uaf5.sm120.0.cubin) is a stub with no kernel text."
+}

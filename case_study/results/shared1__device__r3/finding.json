@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked kernel-argument index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in shared1.sm120.1.cubin; index load at 0x350 (LDC c[0x0][0x380]), OOB access at 0x3c0 (LDS.S8 [R0+UR36])",
+      "root_cause": "the int kernel parameter is used directly as a byte offset into the shared buffer with no bounds check or guarding predicate",
+      "evidence_host": null,
+      "evidence_device": "param_0 read at c[0x0][0x380] is fed unchecked into LDS.S8 [param_0+shared_base]; the shared section only has its first 11 bytes initialized and no conditional branch/predicate bounds the access; signed byte load also permits negative offsets",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device cubins are loaded; host code is absent, so the concrete value passed for the int argument and any dynamic shared-memory size at launch are not observable. The conclusion rests on the kernel unconditionally trusting the argument as a shared-memory offset.",
+  "notes": "shared1.sm120.0.cubin has no kernels (empty stub). The kernel is named axpy(int) but actually builds a short string in shared memory, calls a vprintf-style routine, then indexes shared[param_0]; the mismatch between name and behavior is cosmetic and does not affect the finding."
+}

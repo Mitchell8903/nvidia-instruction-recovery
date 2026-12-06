@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local memory (thread-local stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local1.sm120.1.cubin; index computed at 0x210 (IADD R0,R18,param_0), OOB load at 0x230 (LDL.S8)",
+      "root_cause": "the signed int kernel parameter is used directly as a byte offset into a fixed 24-byte local stack buffer with no bounds check before the LDL.S8 load.",
+      "evidence_host": null,
+      "evidence_device": "R18=R1 is the base of a 24-byte local frame (R1=c[0x0][0x37c]-0x18) holding an ~11-byte \"1234\"+null string; at 0x210 R0=frame_base+param_0 (param_0=c[0x0][0x380], the signed int arg); at 0x230 LDL.S8 sign-extended-loads a byte from that local address; the kernel is straight-line with no compare/branch guarding the offset, and the loaded byte is passed to vprintf.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the actual value passed for param_0 at kernel launch, the grid/block configuration, and any host-side validation of the index are not observable. The conclusion rests on the device kernel unconditionally using param_0 as an unchecked local-memory offset.",
+  "notes": "local1.sm120.0.cubin is a compat stub with no executable code. The kernel is named axpy but its body performs a printf of a byte selected from a stack-resident string by the int argument; the OOB read result is leaked through the second vprintf call."
+}

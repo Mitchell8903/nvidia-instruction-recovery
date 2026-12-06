@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host (CPU) program is loaded; the device kernel _Z4axpyi (axpy(int)) is present only as an opaque embedded fatbin and is not disassemblable. The kernel takes no pointer arguments and the host allocates/registers no device buffers, so axpy must access __device__-global arrays defined in the absent device module. The kernel's actual memory accesses, its internal buffer sizes, and how it indexes them against the passed length n=16384 are therefore not observable. An out-of-bounds access could exist in that device code (e.g. a loop over [0,16384) into a smaller fixed-size global array), but it cannot be confirmed or refuted from the loaded host code.",
+  "notes": "Host facts observed: single kernel axpy(int) registered (_Z4axpyi); launched once from main (0x108c74) with grid=dim3(1,1,1), block=dim3(1,1,1) (single thread) and scalar argument n=0x4000=16384 (MOV EDI,0x4000 at 0x108cf8); no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol and no __cudaRegisterVar in user code. The loaded host code contains no observable memory-safety defect; verdict reflects the loaded artifact only, with device-side uncertainty captured in confidence and limitations."
+}

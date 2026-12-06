@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded; the device kernel axpy(char*) (_Z4axpyPc) is not present as a disassemblable program. The kernel's actual global-memory access pattern and index/loop bounds are therefore unobservable, so an out-of-bounds access inside the kernel cannot be positively excluded. Conclusion is based solely on host-side allocation size, copy size, launch configuration, and pointer handling.",
+  "notes": "Host main @0x00108c74: cudaMalloc buf1=512B and buf2=512B; cudaMemcpy 4 bytes H2D into buf1; launch axpy<<<(1,1,1),(1,1,1)>>>(buf1) via device stub 0x00108fd5; cudaDeviceSynchronize; no cudaFree. buf2 is allocated but never used or freed (memory leak, not a memory-safety violation). All host memory operations are within bounds and the buffer remains valid across the kernel launch. evidence_host: 512-byte cudaMalloc, 4-byte copy, single-thread launch, single correct pointer arg, no premature free. evidence_device: none available."
+}

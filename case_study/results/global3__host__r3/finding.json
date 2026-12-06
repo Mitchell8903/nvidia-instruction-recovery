@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host program is loaded; the device kernel _Z4axpyPc (axpy(char*)) is not present (its stub notes 'device image: not loaded'). The kernel's actual indexing/bounds behavior over the 1025-byte buffer is therefore unobservable, so an in-kernel out-of-bounds access beyond offset 1024 cannot be positively excluded \u2014 but nothing host-side induces or evidences one.",
+  "notes": "Host allocates 1025 (0x401) bytes of device global memory (cudaMalloc<char>), copies only 11 bytes ('0123456789\\0', HtoD) into offset 0 \u2014 well within bounds \u2014 then launches axpy with grid(1,1,1)/block(1,1,1) passing the buffer pointer. Buffer is never freed, so it stays valid across the launch (no UAF/double-free). All observable accesses are in-bounds with a generously oversized allocation and a single-thread launch, so the observable program is safe."
+}

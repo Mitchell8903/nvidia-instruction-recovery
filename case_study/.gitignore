@@ -1,0 +1,6 @@
+# Build outputs are regenerable from the .cu sources via ./build.sh.
+# Ignore everything under each testcase dir except the source, so compiled host
+# binaries and build logs stay out of git. Un-ignore the binaries below if you want
+# to freeze the exact analysis targets used in the paper.
+testcases/*/*
+!testcases/*/*.cu

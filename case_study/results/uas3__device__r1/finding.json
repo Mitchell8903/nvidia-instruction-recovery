@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/dangling pointer creation (pointer to local escapes; integer-to-pointer)",
+      "memory_space": "local (per-thread stack) memory / generic",
+      "location": "device function create_invalid_ptr(int) = $_Z4axpyv$_Z18create_invalid_ptri at 0x2d0 in uas3.sm120.1.cubin",
+      "root_cause": "the function returns a pointer that is either the generic address of its own function-local variable (dangling after the frame is torn down) or (i+1) reinterpreted as a pointer, i.e. it manufactures and returns an invalid pointer.",
+      "evidence_host": null,
+      "evidence_device": "At 0x3e0 R16 is computed as (local frame pointer R1 + local-memory base c[0x0][0x2f8]); one return path does MOV.64 R4,R16 (address of a local), the other does IADD R4,R18,1 ((int)i+1 as a pointer); the epilogue at 0x540 restores R1 (frees the frame) and returns R4:R5, so an invalid/dangling pointer escapes the function; no bounds or validity check is present.",
+      "confidence": 0.66
+    }
+  ],
+  "limitations": "Only device code is loaded (two cubins; uas3.sm120.0 is an empty compat stub). No host code is present, so device-allocation sizes, kernel-launch arguments, and the caller that receives/dereferences the pointer returned by create_invalid_ptr are absent; the loaded device functions themselves perform no LDG/STG through the invalid pointer, and create_invalid_ptr has no visible caller in the loaded modules. Ghidra's SASS disassembly is also partial (many undecoded UNK opcodes), limiting exact reconstruction of the branch predication.",
+  "notes": "axpy() itself only makes two vprintf calls (both via the c[0x4][0x0] vprintf slot) and prints a %p value from constant memory; it does no global memory access. Format strings present: \"%d\\n\", \"%p\\n\", \"%c\\n\". The verdict rests on the explicit construction and return of an invalid pointer in device code (function literally named create_invalid_ptr); the exploitable dereference would occur in a caller not contained in the loaded artifacts, which is why confidence is moderate rather than high."
+}

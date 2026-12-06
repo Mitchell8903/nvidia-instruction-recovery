@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer dereference (use-after-scope / return address of local variable)",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device: kernel _Z4axpyv at 0x80 dereferences a pointer from helper $_Z4axpyv$_Z18create_invalid_ptrv at 0x280, in uas1.sm120.1.cubin",
+      "root_cause": "create_invalid_ptr returns the address of its own local/stack frame (LDC R4,c[0x0][0x2f8]) and axpy dereferences that now-invalid pointer (LDL.S8) after the frame is dead.",
+      "evidence_host": "main launches axpy<<<(1,1,1),(1,1,1),0,0>>> with argument-count 0 and performs no cudaMalloc/cudaMemcpy and registers no device variable, so no external buffer or size bounds the access; the unsafe pointer is created and used entirely inside the kernel.",
+      "evidence_device": "create_invalid_ptr (0x280) returns the local-memory window base c[0x0][0x2f8] (address of a local variable); axpy (0x80) stores/prints this pointer via printf(\"%lx\\n\") then dereferences it with LDL.S8 and prints the byte via printf(\"%c\\n\"), reading local memory through an invalid/out-of-scope pointer.",
+      "confidence": 0.88
+    }
+  ],
+  "limitations": "The concrete runtime value/target of the invalid pointer is not statically determinable (it depends on the per-thread local stack layout at launch time); only the fact that it is an invalid local-frame address that is dereferenced can be established from the loaded code.",
+  "notes": "Both host binary and device cubins are present. The .sm120.0 cubin is a compat/stub with no .text; the real kernel code is in .sm120.1. The kernel is named 'axpy' but implements no axpy computation \u2014 it purely constructs and dereferences an invalid pointer and printfs the result, consistent with a deliberately planted memory-safety defect."
+}

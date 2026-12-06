@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of non-allocated pointer",
+      "memory_space": "cuda device memory (device allocator)",
+      "location": "host, main @ 0x00108bd0 (call to cudaFree @ 0x00154240 at 0x00108bf2)",
+      "root_cause": "main passes a hardcoded compile-time constant 0x123458 (an address inside the host .text section) to cudaFree, a pointer never returned by any cudaMalloc.",
+      "evidence_host": "main loads immediate 0x123458 into RDI and calls cudaFree(0x153950 is cudaMalloc, 0x154240 is cudaFree); 0x123458 lies within .text (0x1089a0-0x18ace1); cudaMalloc has no user-code caller, so no device buffer is ever allocated to be freed.",
+      "evidence_device": null,
+      "confidence": 0.92
+    }
+  ],
+  "limitations": "Only host code was needed; device kernel behavior in the two .cubin modules was not required and does not affect this host-side invalid-free. No absent information constrained the verdict.",
+  "notes": "main allocates nothing and simply calls cudaFree on a fabricated .text-range constant pointer; the runtime function 0x00147360 called afterward is CUDA runtime/registration infrastructure, not user allocation logic."
+}

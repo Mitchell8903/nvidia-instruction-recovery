@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "cuda device global memory",
+      "location": "host: main @ 0x108e8c (second cudaFree); first free at 0x108dfa",
+      "root_cause": "the device pointer apcStack_13898[iVar3] returned by cudaMalloc is passed to cudaFree twice with no reallocation of that slot in between (the intervening loop fills a different array, local_9c58).",
+      "evidence_host": "cudaMalloc fills apcStack_13898[0..4999]; index iVar3=rand()%5000 stored at RBP-0x138b4 computed once; cudaFree(apcStack_13898[iVar3]) at 0x108dfa and again at 0x108e8c using the same index/array base; loop 2 allocates into local_9c58 (base RBP-0x9c50), never writing apcStack_13898[iVar3].",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use after free",
+      "memory_space": "cuda device global memory",
+      "location": "host: main @ 0x108f18 (axpy kernel launch stub, device kernel _Z4axpyPc)",
+      "root_cause": "the freed device pointer apcStack_13898[iVar3] is passed as an argument to the axpy kernel launch after both cudaFree calls.",
+      "evidence_host": "after the double free, RAX=apcStack_13898[iVar3] is reloaded at 0x108f0d and passed (RDI) to __device_stub__Z4axpyPc at 0x108f18.",
+      "evidence_device": null,
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "The axpy device kernel image (_Z4axpyPc) is not loaded in the project; only the host launch stub is present, so the kernel's actual dereferences of the freed pointer cannot be verified. This affects only the severity characterization of the use-after-free at the kernel launch, not the double-free, which is fully established from host code alone.",
+  "notes": "Single host binary loaded. The double-free is unconditional whenever both frees execute; the second axpy launch depends on __cudaPushCallConfiguration returning 0. The buffers are 10-byte cudaMalloc allocations; only 4 bytes are ever copied, so no overflow is involved."
+}

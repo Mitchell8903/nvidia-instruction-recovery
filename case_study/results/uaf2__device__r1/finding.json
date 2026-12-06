@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer dereference)",
+      "memory_space": "device global memory",
+      "location": "device kernel axpy(char*) / _Z4axpyPc, dereference at 0x000000d0 (LDG.E.S8) in uaf2.sm120.1.cubin",
+      "root_cause": "the kernel dereferences a caller-supplied global pointer (param_0) whose validity/lifetime it neither owns nor checks, so a host-side free of that buffer before launch makes this read a use-after-free.",
+      "evidence_host": null,
+      "evidence_device": "kernel signature axpy(char*) has a single pointer param and no size argument; it reads one byte at offset 0 of param_0 via LDG.E.S8 at 0xd0 (no thread/block index arithmetic, so the access is in-bounds spatially); there is no on-device allocation, so the pointer's lifetime is set entirely off-device.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device code is loaded; both cubins are GPU SASS (uaf2.sm120.0.cubin is an empty stub, uaf2.sm120.1.cubin holds the axpy kernel). No host code is present, so the cudaMalloc/cudaFree/kernel-launch sequence and the actual lifetime of the pointer passed as param_0 cannot be observed. The device read is at offset 0 and thus in-bounds for any valid allocation, so no spatial out-of-bounds exists; whether this is an actual use-after-free depends entirely on the host freeing the buffer before launch, which is not verifiable from the loaded artifacts.",
+  "notes": "The kernel is effectively printf(\"...%c...\", *param_0) with vprintf. No per-thread indexing means the defect class, if any, is temporal (dangling/freed pointer), not spatial. Confidence reflects that the 'free' cannot be confirmed from device code alone."
+}

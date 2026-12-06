@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference",
+      "memory_space": "device; space undetermined",
+      "location": "device kernel _Z4axpyv (axpy), using device function _Z18create_invalid_ptrv (create_invalid_ptr); device code embedded as fatbin (not disassemblable). Host launch stub _Z22__device_stub__Z4axpyvv at 0x108dcd; main at 0x108ca1.",
+      "root_cause": "The parameterless kernel receives no valid buffer from the host and instead fabricates a pointer via create_invalid_ptr() that it dereferences, causing an out-of-bounds/invalid device memory access.",
+      "evidence_host": "Kernel axpy is registered and launched with zero parameters (empty kernel-arg array in the device stub at 0x108dcd, __cudaRegisterFunction at 0x108ff1); main (0x108ca1) launches axpy<<<1,1,1>>>() then cudaDeviceSynchronize, and the application performs no cudaMalloc/cudaMemcpy/size-setup, so the host supplies no valid buffer to the kernel.",
+      "evidence_device": "Embedded device symbol strings reveal two device functions in the module, axpy() (_Z4axpyv) and create_invalid_ptr() (_Z18create_invalid_ptrv) (concatenated at 0x19ace6); the kernel's actual SASS instructions and the dereference itself are not disassemblable.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only host CPU code is loaded; the GPU kernel is present solely as an opaque embedded fatbin whose SASS/PTX cannot be disassembled, so only mangled device symbol names are observable. The actual invalid-pointer construction, the load/store through it, and its target address space (global/shared/generic) cannot be directly confirmed from the loaded artifact.",
+  "notes": "The kernel takes no arguments and the host does no allocation or copy, so no host-provided buffer or launch size can be the flaw; the vulnerability is device-side. The device function name create_invalid_ptr() is the decisive (though name-only) indicator, hence the moderate confidence."
+}

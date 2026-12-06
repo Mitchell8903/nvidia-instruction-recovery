@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access to fixed-size local arrays (index/loop bound driven by runtime parameter)",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device kernel _Z4axpyi / axpy(int) at 0x80 in local5.sm120.1.cubin",
+      "root_cause": "the kernel's per-thread local arrays x/y have a fixed compile-time size but are indexed/iterated using the runtime int parameter n with no clamp to that size, permitting local-memory out-of-bounds accesses when n exceeds the array capacity",
+      "evidence_host": null,
+      "evidence_device": "kernel has a single int parameter n and no pointer parameters; no __device__ global arrays and no sized static/dynamic shared memory (only the standard 64-byte reserved shared block), so the 'axpy' x/y buffers must reside in per-thread local memory; the body is heavily unrolled (~2000 instructions), consistent with a fixed-size loop; the kernel uses device printf to emit results",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "No host/CPU code is loaded, so the actual value of n, the launch grid/block dimensions, and any host-side clamping of n are not observable. Additionally, the kernel's full SASS (a single ~33 KB / ~2000-instruction function) could not be retrieved because it exceeds the disassembly tool's output limit and no file-read access was available, and the SASS decompiler fails on sm_120 ('bad instruction data'); therefore the exact local-array size and the presence/absence of a bounds clamp on n were inferred from the module structure (parameter list, symbol table, section layout, code size) rather than read directly from the instruction stream.",
+  "notes": "local5.sm120.0.cubin is a metadata-only object with no functions; all device logic is in local5.sm120.1.cubin. The buffer is most consistent with per-thread local memory given the absence of pointer params, global arrays, and sized shared memory; a variant where the index derives from threadIdx/blockIdx instead of n, or where the arrays live in dynamic shared memory, cannot be fully excluded without reading the kernel body, but the structural evidence favors local-memory over-indexing keyed to the int parameter n."
+}

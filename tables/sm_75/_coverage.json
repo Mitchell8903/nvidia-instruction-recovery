@@ -1,0 +1,3978 @@
+{
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "n_corpus": 3842242,
+  "corpus_source": "bin_recover: 20188 cubins from 3 binaries [synth_kernels.so, target_kernels.so, torch_cuda.so]",
+  "forms_emitted": 989,
+  "forms_failed_roundtrip": [
+    {
+      "form_id": "ATOMG-E-ADD-F32-FTZ-RN-STRONG-GPU__pred_reg_mem_ur_reg",
+      "checked": 7,
+      "disasm_ok": 0,
+      "encode_ok": 0,
+      "examples": [
+        [
+          "ATOMG.E.ADD.F32.FTZ.RN.STRONG.GPU PT, R0, [UR4], R0",
+          "ATOMG.E.ADD.F32.FTZ.RN.STRONG.GPU PT, R0, [UR68], R0"
+        ],
+        [
+          "ATOMG.E.ADD.F32.FTZ.RN.STRONG.GPU PT, R0, [UR4], R0",
+          "ATOMG.E.ADD.F32.FTZ.RN.STRONG.GPU PT, R0, [UR68], R0"
+        ]
+      ]
+    },
+    {
+      "form_id": "ATOMG-E-ADD-STRONG-GPU__pred_reg_mem_ur_reg",
+      "checked": 64,
+      "disasm_ok": 0,
+      "encode_ok": 0,
+      "examples": [
+        [
+          "@P0 ATOMG.E.ADD.STRONG.GPU PT, R15, [UR4+-0x4], R10",
+          "@P0 ATOMG.E.ADD.STRONG.GPU PT, R15, [UR68+-0x4], R10"
+        ],
+        [
+          "ATOMG.E.ADD.STRONG.GPU PT, R2, [UR4], R0",
+          "ATOMG.E.ADD.STRONG.GPU PT, R2, [UR68], R0"
+        ]
+      ]
+    },
+    {
+      "form_id": "ATOMG-E-EXCH-STRONG-GPU__pred_reg_mem_ur_reg",
+      "checked": 44,
+      "disasm_ok": 0,
+      "encode_ok": 0,
+      "examples": [
+        [
+          "ATOMG.E.EXCH.STRONG.GPU PT, RZ, [UR6], R4",
+          "ATOMG.E.EXCH.STRONG.GPU PT, RZ, [UR70], R4"
+        ],
+        [
+          "ATOMG.E.EXCH.STRONG.GPU PT, RZ, [UR4], R5",
+          "ATOMG.E.EXCH.STRONG.GPU PT, RZ, [UR68], R5"
+        ]
+      ]
+    },
+    {
+      "form_id": "DSETP-LEU-OR__pred_pred_reg_imm_pred",
+      "checked": 2,
+      "disasm_ok": 0,
+      "encode_ok": 0,
+      "examples": [
+        [
+          "DSETP.LEU.OR P0, PT, R6, 0.5, P0",
+          "DSETP.LEU.OR P0, PT, R6, -1.70141183460469231732e+38, P0"
+        ],
+        [
+          "DSETP.LEU.OR P0, PT, R4, 1, P0",
+          "DSETP.LEU.OR P0, PT, R4, -INF , P0"
+        ]
+      ]
+    },
+    {
+      "form_id": "FSEL__reg_reg_unknown_pred",
+      "checked": 16,
+      "disasm_ok": 0,
+      "encode_ok": 16,
+      "examples": [
+        [
+          "FSEL R4, R0, +SNAN , P1",
+          "FSEL R4, R0, +SNAN, P1"
+        ],
+        [
+          "FSEL R5, R0, +SNAN , P1",
+          "FSEL R5, R0, +SNAN, P1"
+        ]
+      ]
+    },
+    {
+      "form_id": "ATOM-E-ADD-STRONG-GPU__pred_reg_mem_ur_reg",
+      "checked": 3,
+      "disasm_ok": 0,
+      "encode_ok": 0,
+      "examples": [
+        [
+          "ATOM.E.ADD.STRONG.GPU PT, RZ, [UR4], RZ",
+          "ATOM.E.ADD.STRONG.GPU PT, RZ, [UR68], RZ"
+        ],
+        [
+          "@P0 ATOM.E.ADD.STRONG.GPU PT, R7, [UR4], R0",
+          "@P0 ATOM.E.ADD.STRONG.GPU PT, R7, [UR68], R0"
+        ]
+      ]
+    }
+  ],
+  "forms_skipped": [
+    {
+      "mnemonic": "ATOM.E.ADD.F32.FTZ.RN.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOM.E.CAS.64.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOM.E.EXCH.64.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOM.E.EXCH.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMG.E.ADD.F64.RN.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMG.E.MIN.64.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMG.E.MIN.64.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMG.E.MIN.S32.STRONG.GPU",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.AND",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.CAS",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 13,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "ATOMS.CAS.64",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.MAX",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.MIN.S32",
+      "operand_kinds": [
+        "reg",
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.OR",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "BRX",
+      "operand_kinds": [
+        "unknown"
+      ],
+      "n_samples": 366,
+      "reason": "slot 0: varying unrecognized operand 'R10 -0x350 (*\"BRANCH_TARGETS .L_x_9,.L_x_10,.L_x_4\"*)'"
+    },
+    {
+      "mnemonic": "BRXU",
+      "operand_kinds": [
+        "unknown"
+      ],
+      "n_samples": 12,
+      "reason": "slot 0: varying unrecognized operand 'UR4 -0x13e0 (*\"BRANCH_TARGETS .L_x_7310,.L_x_7315,.L_x_5976\"*)'"
+    },
+    {
+      "mnemonic": "CALL.REL.NOINC",
+      "operand_kinds": [
+        "label"
+      ],
+      "n_samples": 138484,
+      "reason": "slot 0: varying symbolic target (name not in the word)"
+    },
+    {
+      "mnemonic": "CALL.REL.NOINC",
+      "operand_kinds": [
+        "unknown"
+      ],
+      "n_samples": 253,
+      "reason": "slot 0: varying unrecognized operand 'R6 `(kernel_002289)'"
+    },
+    {
+      "mnemonic": "CS2R",
+      "operand_kinds": [
+        "reg",
+        "sreg"
+      ],
+      "n_samples": 1948,
+      "reason": "slot 1 enum 'sreg': unresolved"
+    },
+    {
+      "mnemonic": "DEPBAR.LE",
+      "operand_kinds": [
+        "unknown",
+        "imm"
+      ],
+      "n_samples": 6,
+      "reason": "slot 0: varying unrecognized operand 'SB5'"
+    },
+    {
+      "mnemonic": "DEPBAR.LE",
+      "operand_kinds": [
+        "unknown",
+        "imm",
+        "unknown"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DEPBAR.LE",
+      "operand_kinds": [
+        "unknown",
+        "imm",
+        "unknown",
+        "imm",
+        "imm",
+        "unknown"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DEPBAR.LE",
+      "operand_kinds": [
+        "unknown",
+        "imm",
+        "unknown",
+        "imm",
+        "unknown"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DEPBAR.LE",
+      "operand_kinds": [
+        "unknown",
+        "imm",
+        "unknown",
+        "unknown"
+      ],
+      "n_samples": 3,
+      "reason": "slot 0: varying unrecognized operand 'SB0'"
+    },
+    {
+      "mnemonic": "DFMA",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "reg"
+      ],
+      "n_samples": 2473,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "DMUL",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 5155,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "DSETP.GE.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.GEU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.GEU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.GEU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.LE.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.LT.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.LTU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "DSETP.MAX.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 19,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "DSETP.MIN.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 23,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "DSETP.NAN.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "F2I.S64.TRUNC",
+      "operand_kinds": [
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FADD",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 17756,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FADD.SAT",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FFMA",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 55273,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FFMA.FTZ",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FFMA.RZ",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FMNMX",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 666,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FMUL.D4",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FMUL.M4",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FRND.F64.FLOOR",
+      "operand_kinds": [
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FRND.FTZ.CEIL",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FRND.FTZ.FLOOR",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSEL",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 18918,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FSET.BF.GEU.AND",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSET.BF.LE.AND",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.GE.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.GEU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 7932,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FSETP.GEU.FTZ.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.GT.FTZ.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.GT.FTZ.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.GTU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 6003,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FSETP.NEU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 3423,
+      "reason": "slot 3: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "FSETP.NEU.FTZ.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "ureg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "FSETP.NUM.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "HADD2",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 43,
+      "reason": "slot 2: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "HADD2",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "unknown"
+      ],
+      "n_samples": 84,
+      "reason": "slot 2: varying unrecognized operand 'c[0x2] [0x8].F32'"
+    },
+    {
+      "mnemonic": "HADD2.F32",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "unknown"
+      ],
+      "n_samples": 476,
+      "reason": "slot 2: varying unrecognized operand 'c[0x0] [0x370].H0_H0'"
+    },
+    {
+      "mnemonic": "HFMA2",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 32,
+      "reason": "slot 1 enum 'swz': unresolved"
+    },
+    {
+      "mnemonic": "HMUL2",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 82,
+      "reason": "slot 1 enum 'swz': unresolved"
+    },
+    {
+      "mnemonic": "HMUL2.F32",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "HSET2.BF.GT.AND",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "HSET2.GT.AND",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "HSETP2.GEU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 800,
+      "reason": "slot 2 enum 'swz': unresolved"
+    },
+    {
+      "mnemonic": "I2F.U32.RZ",
+      "operand_kinds": [
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "I2F.U64",
+      "operand_kinds": [
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "IADD3.X",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "unknown",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 507,
+      "reason": "slot 2: varying unrecognized operand '~c[0x0][0x17c]'"
+    },
+    {
+      "mnemonic": "IMAD.HI.U32",
+      "operand_kinds": [
+        "reg",
+        "pred",
+        "reg",
+        "cbank",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "IMAD.HI.U32",
+      "operand_kinds": [
+        "reg",
+        "pred",
+        "reg",
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "IMAD.X",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "unknown",
+        "pred"
+      ],
+      "n_samples": 119,
+      "reason": "slot 3: varying unrecognized operand '~c[0x0][0x17c]'"
+    },
+    {
+      "mnemonic": "ISETP.EQ.XOR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.EQ.XOR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.GE.U32.AND.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.GT.U32.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "ureg",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.GT.U32.XOR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.LE.OR.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.LE.U32.AND.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ISETP.LT.U32.OR.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LDG.E.128.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 979,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.64.CONSTANT.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 810,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.64.STRONG.CTA",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LDG.E.64.STRONG.GPU",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LDG.E.64.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 7070,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.CONSTANT.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 2060,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.EF.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LDG.E.S16.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 74,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.S8.CONSTANT.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 147,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.S8.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 3036,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.STRONG.CTA",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 11,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 16294,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.U16.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 3501,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.U8.CONSTANT.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 918,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.U8.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 14423,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LEA.HI",
+      "operand_kinds": [
+        "reg",
+        "pred",
+        "reg",
+        "ureg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LEA.HI",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "ureg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "LEA.HI.SX32",
+      "operand_kinds": [
+        "reg",
+        "pred",
+        "reg",
+        "cbank",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "MEMBAR.SC.SYS",
+      "operand_kinds": [],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "MUFU.RCP64H",
+      "operand_kinds": [
+        "reg",
+        "imm"
+      ],
+      "n_samples": 335,
+      "reason": "slot 1: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "MUFU.SQRT",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "PLOP3.LUT",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "pred",
+        "pred",
+        "pred",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 1668,
+      "reason": "slot 5: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "PLOP3.LUT",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "pred",
+        "pred",
+        "upred",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 108,
+      "reason": "slot 5: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "PMTRIG",
+      "operand_kinds": [
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.AND.STRONG.GPU",
+      "operand_kinds": [
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.MAX.64.STRONG.GPU",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.MAX.STRONG.GPU",
+      "operand_kinds": [
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.MIN.64.STRONG.GPU",
+      "operand_kinds": [
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.MIN.64.STRONG.GPU",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.MIN.STRONG.GPU",
+      "operand_kinds": [
+        "mem_r",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RED.E.OR.64.STRONG.GPU",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "RET.REL.NODEC",
+      "operand_kinds": [
+        "unknown"
+      ],
+      "n_samples": 17210,
+      "reason": "slot 0: varying unrecognized operand 'R4 `(kernel_000021)'"
+    },
+    {
+      "mnemonic": "SHF.L.U64.HI",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "SHF.R.U64",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "SHFL.UP",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ST.E.64.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 23,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "ST.E.U8.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 58,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "STG.E.128.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 917,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "STG.E.64.STRONG.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "STG.E.64.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 3369,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "STG.E.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 5393,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "STG.E.U16.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 2652,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "STG.E.U8.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 8828,
+      "reason": "slot 0 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "UBREV",
+      "operand_kinds": [
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UFLO.U32.SH",
+      "operand_kinds": [
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UIADD3",
+      "operand_kinds": [
+        "ureg",
+        "upred",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 524,
+      "reason": "slot 0 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIADD3",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 1857,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIADD3",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 1050,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIADD3.X",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 95,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIADD3.X",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 800,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 326,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 1330,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD.WIDE",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 342,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD.WIDE",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 380,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD.WIDE.U32",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 82,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD.WIDE.U32",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 639,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UIMAD.WIDE.U32.X",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UISETP.GE.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 58,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.GE.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 29,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.GE.U32.OR",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UISETP.GT.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 8,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.GT.U32.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 21,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.GT.U32.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 7,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LE.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 12,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 61,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 6,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.OR",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UISETP.LT.OR",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 3,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.U32.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 38,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.U32.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 7,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.LT.U32.OR",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UISETP.NE.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 41,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.NE.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "imm",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "UISETP.NE.U32.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 29,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULEA",
+      "operand_kinds": [
+        "ureg",
+        "upred",
+        "ureg",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ULEA",
+      "operand_kinds": [
+        "ureg",
+        "upred",
+        "ureg",
+        "ureg",
+        "imm"
+      ],
+      "n_samples": 250,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULEA.HI.X",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 261,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULEA.HI.X.SX32",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ULEA.HI.X.SX32",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 31,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULOP3.LUT",
+      "operand_kinds": [
+        "upred",
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 119,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULOP3.LUT",
+      "operand_kinds": [
+        "upred",
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 8,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULOP3.LUT",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 716,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "ULOP3.LUT",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 254,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UMOV",
+      "operand_kinds": [
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 858,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UPLOP3.LUT",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "upred",
+        "upred",
+        "upred",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 8,
+      "reason": "slot 5: immediate has no consistent codec"
+    },
+    {
+      "mnemonic": "UPRMT",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 184,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USEL",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 142,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USEL",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 283,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USHF.L.U64.HI",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 325,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USHF.L.U64.HI",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm"
+      ],
+      "n_samples": 7,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USHF.L.U64.HI",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 157,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USHF.L.W.U32.HI",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "imm"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "USHF.R.S32.HI",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "USHF.R.S64",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 107,
+      "reason": "slot 1 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "USHF.R.U64",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "imm",
+        "ureg"
+      ],
+      "n_samples": 55,
+      "reason": "slot 3 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "VABSDIFF4.U8",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1,
+      "reason": "too few samples"
+    },
+    {
+      "mnemonic": "ATOMS.CAST.SPIN",
+      "operand_kinds": [
+        "reg",
+        "mem_imm",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 16,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "ATOMS.CAST.SPIN",
+      "operand_kinds": [
+        "reg",
+        "mem_r",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 101,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "DFMA",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "ureg"
+      ],
+      "n_samples": 12,
+      "reason": "slot 2 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "DSETP.LE.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 70,
+      "reason": "slot 3 field 'abs': offset not unique"
+    },
+    {
+      "mnemonic": "DSETP.LEU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 19,
+      "reason": "slot 3 field 'abs': offset not unique"
+    },
+    {
+      "mnemonic": "DSETP.LTU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 25,
+      "reason": "slot 3 field 'bank': offset not unique"
+    },
+    {
+      "mnemonic": "DSETP.LTU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 7,
+      "reason": "slot 4 field 'not': offset not unique"
+    },
+    {
+      "mnemonic": "F2I.S64.F64.CEIL",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 7,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "F2I.U64.F64",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 5,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "F2I.U64.F64.CEIL",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 5,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "F2I.U64.F64.FLOOR",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 27,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "FADD.FTZ",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "cbank"
+      ],
+      "n_samples": 112,
+      "reason": "slot 2 field 'abs': offset not unique"
+    },
+    {
+      "mnemonic": "FFMA.FTZ",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 6,
+      "reason": "slot 2 field 'neg': offset not unique"
+    },
+    {
+      "mnemonic": "FFMA.RM",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1088,
+      "reason": "slot 3 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "FFMA.RP",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 1142,
+      "reason": "slot 2 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.GEU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 34,
+      "reason": "slot 3 field 'neg': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.GEU.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 171,
+      "reason": "slot 3 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.GT.XOR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 22,
+      "reason": "slot 3 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.LE.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 2,
+      "reason": "slot 4 field 'not': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.LE.OR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 29,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.LTU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred"
+      ],
+      "n_samples": 3,
+      "reason": "slot 3 field 'abs': offset not unique"
+    },
+    {
+      "mnemonic": "FSETP.LTU.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 20,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "HFMA2",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm",
+        "imm"
+      ],
+      "n_samples": 4,
+      "reason": "slot 1 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "HSETP2.NAN.AND",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 2,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "I2F.RZ",
+      "operand_kinds": [
+        "reg",
+        "reg"
+      ],
+      "n_samples": 11,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "IADD3.X",
+      "operand_kinds": [
+        "reg",
+        "pred",
+        "reg",
+        "imm",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 4,
+      "reason": "slot 5 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "IMAD.U32.X",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 186,
+      "reason": "slot 3 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "IMAD.WIDE.U32.X",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg",
+        "pred"
+      ],
+      "n_samples": 4,
+      "reason": "slot 2 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "ISETP.EQ.U32.AND.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 10,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "ISETP.EQ.XOR",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 3,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "ISETP.LE.U32.AND.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "cbank",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 2,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "ISETP.NE.U32.AND.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 33,
+      "reason": "slot 0 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "ISETP.NE.U32.OR.EX",
+      "operand_kinds": [
+        "pred",
+        "pred",
+        "reg",
+        "reg",
+        "pred",
+        "pred"
+      ],
+      "n_samples": 4,
+      "reason": "slot 5 field 'pred': offset not unique"
+    },
+    {
+      "mnemonic": "LD.E.64.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 4,
+      "reason": "slot 1 field 'mem_off': offset not unique"
+    },
+    {
+      "mnemonic": "LD.E.U16.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_r"
+      ],
+      "n_samples": 2,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "LDG.E.64.STRONG.CTA",
+      "operand_kinds": [
+        "reg",
+        "mem_r"
+      ],
+      "n_samples": 3,
+      "reason": "slot 0 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "LDG.E.S8.STRONG.CTA",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 107,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LDG.E.U16.CONSTANT.SYS",
+      "operand_kinds": [
+        "reg",
+        "mem_ur"
+      ],
+      "n_samples": 1177,
+      "reason": "slot 1 enum 'mem_swz': unresolved"
+    },
+    {
+      "mnemonic": "LOP3.LUT",
+      "operand_kinds": [
+        "pred",
+        "reg",
+        "reg",
+        "ureg",
+        "reg",
+        "imm",
+        "pred"
+      ],
+      "n_samples": 360,
+      "reason": "slot 1 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "SHF.L.U32.HI",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "reg"
+      ],
+      "n_samples": 8,
+      "reason": "slot 2 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "SHF.L.W.U32.HI",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 3,
+      "reason": "slot 2 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "SHF.R.U32",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "reg"
+      ],
+      "n_samples": 7,
+      "reason": "slot 1 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "SHF.R.U64",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "reg",
+        "imm"
+      ],
+      "n_samples": 2,
+      "reason": "slot 2 field 'reg': offset not unique"
+    },
+    {
+      "mnemonic": "SHF.R.W.U32",
+      "operand_kinds": [
+        "reg",
+        "reg",
+        "imm",
+        "reg"
+      ],
+      "n_samples": 4,
+      "reason": "slot 1 field 'reuse': offset not unique"
+    },
+    {
+      "mnemonic": "ST.E.STRONG.SYS",
+      "operand_kinds": [
+        "mem_ur",
+        "reg"
+      ],
+      "n_samples": 2,
+      "reason": "slot 0 field 'mem_off': offset not unique"
+    },
+    {
+      "mnemonic": "UBMSK",
+      "operand_kinds": [
+        "ureg",
+        "ureg",
+        "ureg"
+      ],
+      "n_samples": 3,
+      "reason": "slot 0 field 'ureg': offset not unique"
+    },
+    {
+      "mnemonic": "UISETP.EQ.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 4,
+      "reason": "slot 2 field 'ureg': no consistent placement"
+    },
+    {
+      "mnemonic": "UISETP.GE.OR",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred"
+      ],
+      "n_samples": 7,
+      "reason": "slot 0 field 'upred': offset not unique"
+    },
+    {
+      "mnemonic": "UISETP.GE.U32.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 19,
+      "reason": "slot 0 field 'upred': offset not unique"
+    },
+    {
+      "mnemonic": "UISETP.GT.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 24,
+      "reason": "slot 0 field 'upred': offset not unique"
+    },
+    {
+      "mnemonic": "UISETP.LT.U32.AND",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "imm",
+        "upred"
+      ],
+      "n_samples": 16,
+      "reason": "slot 0 field 'upred': offset not unique"
+    },
+    {
+      "mnemonic": "UISETP.NE.AND.EX",
+      "operand_kinds": [
+        "upred",
+        "upred",
+        "ureg",
+        "ureg",
+        "upred",
+        "upred"
+      ],
+      "n_samples": 19,
+      "reason": "slot 0 field 'upred': offset not unique"
+    },
+    {
+      "mnemonic": "ULDC.U16",
+      "operand_kinds": [
+        "ureg",
+        "cbank_ur"
+      ],
+      "n_samples": 4,
+      "reason": "slot 1 field 'mem_ureg': offset not unique"
+    }
+  ],
+  "parse_errors": [],
+  "unclaimed_instructions": 367312,
+  "template_collisions": [
+    {
+      "shadowed": [
+        "BRA",
+        [
+          "branch_target"
+        ]
+      ],
+      "shadower": [
+        "BRA",
+        [
+          "pred",
+          "branch_target"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "BREAK",
+        [
+          "barrier"
+        ]
+      ],
+      "shadower": [
+        "BREAK",
+        [
+          "pred",
+          "barrier"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "EXIT",
+        []
+      ],
+      "shadower": [
+        "EXIT",
+        [
+          "pred"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "cbank",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "ureg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.HI.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.HI.U32",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.HI.U32",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.HI.U32",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.IADD",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.MOV",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "cbank"
+        ]
+      ],
+      "shadower": [
+        "IMAD",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "cbank"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.MOV",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "IMAD",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.MOV",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.SHL.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.WIDE.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.WIDE.U32",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IMAD.WIDE.U32",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.WIDE.U32",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDC.U8",
+        [
+          "reg",
+          "cbank"
+        ]
+      ],
+      "shadower": [
+        "LDC.U8",
+        [
+          "reg",
+          "cbank_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U.128",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.128",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U.64",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.64",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U.S8",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.S8",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U.U16",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.U16",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LDS.U.U8",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.U8",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LEA",
+        [
+          "reg",
+          "reg",
+          "cbank",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "cbank",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LEA",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LEA",
+        [
+          "reg",
+          "reg",
+          "ureg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "ureg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LEA.HI",
+        [
+          "reg",
+          "reg",
+          "cbank",
+          "reg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA.HI",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "cbank",
+          "reg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LEA.HI",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA.HI",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LOP3.LUT",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "shadower": [
+        "LOP3.LUT",
+        [
+          "pred",
+          "reg",
+          "reg",
+          "imm",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "LOP3.LUT",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "shadower": [
+        "LOP3.LUT",
+        [
+          "pred",
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "STS",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "STS.128",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.128",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "STS.64",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.64",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "STS.U16",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.U16",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "STS.U8",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.U8",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "ULEA.HI",
+        [
+          "ureg",
+          "ureg",
+          "ureg",
+          "ureg",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "ULEA.HI",
+        [
+          "ureg",
+          "upred",
+          "ureg",
+          "ureg",
+          "ureg",
+          "imm"
+        ]
+      ],
+      "count": 40
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 39
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 38
+    },
+    {
+      "shadowed": [
+        "ATOMS.ADD",
+        [
+          "reg",
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "ATOMS.ADD",
+        [
+          "reg",
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 37
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 33
+    },
+    {
+      "shadowed": [
+        "IADD3.X",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "pred",
+          "pred"
+        ]
+      ],
+      "shadower": [
+        "IADD3.X",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg",
+          "pred",
+          "pred"
+        ]
+      ],
+      "count": 29
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "pred",
+          "reg",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 26
+    },
+    {
+      "shadowed": [
+        "IMAD.IADD.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 21
+    },
+    {
+      "shadowed": [
+        "LEA",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "imm"
+        ]
+      ],
+      "shadower": [
+        "LEA",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "imm"
+        ]
+      ],
+      "count": 17
+    },
+    {
+      "shadowed": [
+        "IMAD.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.SHL.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 15
+    },
+    {
+      "shadowed": [
+        "LDS.U",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "shadower": [
+        "LDS.U",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "count": 6
+    },
+    {
+      "shadowed": [
+        "STS.128",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.128",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 6
+    },
+    {
+      "shadowed": [
+        "STS.64",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.64",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 6
+    },
+    {
+      "shadowed": [
+        "ATOMS.CAST.SPIN.64",
+        [
+          "reg",
+          "mem_r",
+          "reg",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "ATOMS.CAST.SPIN.64",
+        [
+          "reg",
+          "mem_imm",
+          "reg",
+          "reg"
+        ]
+      ],
+      "count": 4
+    },
+    {
+      "shadowed": [
+        "IMAD.IADD.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IMAD.SHL.U32",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "shadowed": [
+        "STS.U16",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS.U16",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "shadowed": [
+        "ATOMS.EXCH",
+        [
+          "reg",
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "ATOMS.EXCH",
+        [
+          "reg",
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "LDS.U.U16",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.U16",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "LDS.U.U8",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.U8",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "LOP3.LUT",
+        [
+          "pred",
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "shadower": [
+        "LOP3.LUT",
+        [
+          "reg",
+          "reg",
+          "reg",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "STS",
+        [
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "STS",
+        [
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "ATOMS.MIN.S32",
+        [
+          "reg",
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "ATOMS.MIN.S32",
+        [
+          "reg",
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 2
+    },
+    {
+      "shadowed": [
+        "ATOMS.ADD",
+        [
+          "reg",
+          "mem_r",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "ATOMS.ADD",
+        [
+          "reg",
+          "mem_imm",
+          "reg"
+        ]
+      ],
+      "count": 1
+    },
+    {
+      "shadowed": [
+        "IADD3",
+        [
+          "reg",
+          "pred",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "shadower": [
+        "IADD3",
+        [
+          "reg",
+          "reg",
+          "imm",
+          "reg"
+        ]
+      ],
+      "count": 1
+    },
+    {
+      "shadowed": [
+        "LDS.U.64",
+        [
+          "reg",
+          "mem_r"
+        ]
+      ],
+      "shadower": [
+        "LDS.U.64",
+        [
+          "reg",
+          "mem_imm"
+        ]
+      ],
+      "count": 1
+    },
+    {
+      "shadowed": [
+        "LOP3.LUT",
+        [
+          "pred",
+          "reg",
+          "reg",
+          "cbank",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "shadower": [
+        "LOP3.LUT",
+        [
+          "reg",
+          "reg",
+          "cbank",
+          "reg",
+          "imm",
+          "pred"
+        ]
+      ],
+      "count": 1
+    }
+  ]
+}

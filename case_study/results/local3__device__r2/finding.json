@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via computed pointer",
+      "memory_space": "device local (thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)), load at 0x3e0 (LDL.S8 R16,[R16]) in local3.sm120.1.cubin",
+      "root_cause": "the kernel dereferences a local address formed by adding the 0x30-byte stack frame's own base to itself (R16 = SP + (R26 + R22), R26 = SP + c[0x0][0x2f8], R22 = R26+0x18), so the load offset lies far outside the frame.",
+      "evidence_host": null,
+      "evidence_device": "Kernel allocates a 0x30-byte local frame (IADD R1,R1,-0x30); at 0x3e0 LDL.S8 loads from R16 computed as SP + (R26 + R22) where R26=SP+c[0x0][0x2f8] and R22=R26+0x18, an offset well beyond the 48-byte frame; result is passed to vprintf. Kernel makes no global/shared accesses and never reads its int parameter.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code, so the kernel launch configuration and the concrete axpy(int) argument value are unavailable. Ghidra's sm_120 disassembler left several instructions undecoded (UNK 0xff...), reducing certainty about the exact address arithmetic, and the printf format strings in .nv.global.init (0x600-0x64c) could not be read as bytes to check for a format/argument-count mismatch.",
+  "notes": "local3.sm120.0.cubin is an empty stub (no functions). In local3.sm120.1.cubin the 'axpy' name is a decoy: the kernel only issues five device printf/vprintf calls and dereferences a self-referentially computed local pointer whose result feeds a printf argument. A format-string/argument-count printf mismatch is also plausible but unconfirmed because the format-string bytes were not readable."
+}

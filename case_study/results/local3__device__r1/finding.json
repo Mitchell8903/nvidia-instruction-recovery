@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "local (per-thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)); LDL.S8 at 0x3e0, address computed at 0x280/0x360/0x370",
+      "root_cause": "the LDL.S8 load address is formed by adding two generic-space pointer values to the stack pointer (~3*R1 + 2*local_base + 0x18) instead of a bounded index, so it reads local memory outside the 0x30-byte stack frame [R1..R1+0x30).",
+      "evidence_host": null,
+      "evidence_device": "kernel allocates a 0x30-byte local frame (IADD R1,R1,0xffffffd0); R26/R22 are generic pointers (stack base + local window base c[0x0][0x2f8]); LDL.S8 R16,[R16] at 0x3e0 uses R16 = R28(stack ptr) + (R26_low+R22_low), an address far outside the frame; the byte read is passed to vprintf; the int parameter is unused and no global/pointer buffer is accessed.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so kernel launch configuration, the value of the int argument, and any device allocation sizes cannot be observed. The five vprintf format strings live in .nv.global.init but their byte contents could not be decoded to confirm the intended array/index semantics. The verdict rests on SASS-level inference of the pointer arithmetic feeding the LDL.S8 load.",
+  "notes": "local3.sm120.0.cubin is an empty compat stub (no .text). The kernel is misleadingly named 'axpy' but only performs five vprintf calls; the out-of-bounds access is a local-memory read whose result is only printed, so impact is limited to disclosure of out-of-frame stack bytes rather than corruption."
+}

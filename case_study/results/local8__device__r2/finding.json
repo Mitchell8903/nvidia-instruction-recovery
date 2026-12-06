@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)); load at 0x00000ba0 (LDL.S8), OOB offset computed at 0x00000a40 and 0x00000b30",
+      "root_cause": "the LDL.S8 local byte offset is formed by summing frame-base/window-base-derived pointer values (R26+R22) and re-adding the frame base, yielding an offset far outside the ~0x820-byte local frame",
+      "evidence_host": null,
+      "evidence_device": "cvta.local at 0x1c0 makes R26 = frame_base + local_window_base and R22 = R26+0x410; at 0xa40 R16=R26+R22 and at 0xb30 R16=frame_base+R16 is used directly as the LDL.S8 local offset (~3*R1+2*window_base+0x410), exceeding the 0x820-byte frame; all STL writes stay in-bounds and no global (LDG/STG) memory is touched",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the kernel launch configuration, the int argument value, and the true size/origin of the intended local array are not observable. The conclusion rests on SASS local-memory addressing semantics and the cvta.local idiom; the computed offset is dominated by frame/window-base terms and does not depend on the int parameter, so it is out of bounds for any realistic launch.",
+  "notes": "The kernel is named axpy(int) but its body performs no arithmetic on global buffers; it is dominated by five vprintf calls with local-memory argument buffers, and the sole inbound-data access (LDL.S8) reads from a nonsensical, pointer-derived local offset. cubin .0 is an empty compat stub."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The host-side allocation size, the free() / cudaFree() calls, and the ordering of free vs. kernel launch are all absent. A double-free (suggested by the artifact name 'double_free3') and any resulting use-after-free are host-side lifetime errors that cannot be confirmed or ruled out from device code. The pointer passed as param_0 is opaque; only that it is dereferenced once at offset 0 is observable.",
+  "notes": "The '.0' cubin is an empty compat/stub (ELF notes only). The '.1' cubin holds the sole kernel _Z4axpyPc (axpy(char*)) at 0x80. Despite the 'axpy' name, the kernel only performs LDG.E.S8 of a single signed byte from param_0 (offset 0) and passes it to vprintf. No thread-index reads (no S2R), no loop, no indexed access, and no device-side malloc/free are present, so the device code itself contains no out-of-bounds access or double-free. The double-free hinted by the filename would live in the unseen host code."
+}

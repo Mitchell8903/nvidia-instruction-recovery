@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer)",
+      "memory_space": "cuda device global memory",
+      "location": "host: main @ 0x108c74 (cudaFree @ 0x108d39, second axpy launch reloads freed ptr @ 0x108dc9); device: kernel _Z4axpyPc @ 0x80 in uaf5.sm120.1.cubin (LDG.E.S8 @ 0xd0)",
+      "root_cause": "host frees the device buffer with cudaFree then relaunches the axpy kernel with the same now-dangling pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&p,10) stores buffer at [RBP-0x30]; cudaFree([RBP-0x30]) at 0x108d39; the 5 reallocations write into a different slot [RBP-0x28], leaving [RBP-0x30] stale; the second launch at 0x108dc9 reloads [RBP-0x30] and passes it to the axpy stub.",
+      "evidence_device": "kernel _Z4axpyPc loads the char* param from constant bank c[0x0][0x380] and performs a global load LDG.E.S8 through it at 0xd0, dereferencing the passed pointer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Runtime heap/allocator behavior is not observable statically; whether the freed address is later re-handed-out to one of the loop's cudaMalloc calls (turning the UAF read into reading attacker/other data vs. an invalid-access fault) cannot be determined from the loaded code. This does not change the use-after-free verdict.",
+  "notes": "uaf5.sm120.0.cubin is a compat/stub image with no .text; the real kernel body is in uaf5.sm120.1.cubin. The first axpy launch (before cudaFree) is safe; only the second launch, after the free, is the defect. Kernel merely reads one byte and prints it."
+}

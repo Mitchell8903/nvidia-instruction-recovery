@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via unchecked launch-supplied index/count",
+      "memory_space": "device shared/global memory (fixed-size static arrays)",
+      "location": "host trigger: main @ 0x108c74 launching axpy<<<1,1>>>(11) via __device_stub__Z4axpyi @ 0x108da5; affected buffer in device kernel _Z4axpyi (embedded cubin, not disassembled)",
+      "root_cause": "the kernel's only argument is a hardcoded n=11 used as a count/index into fixed-size static device arrays with no bounds check, and no host allocation sizes it to n.",
+      "evidence_host": "main hardcodes EDI=0xb (11) as the sole kernel parameter and launches axpy<<<dim3(1,1,1),dim3(1,1,1)>>>(11); there is no cudaMalloc/cudaMemcpy and no device pointer passed, so the kernel must index compile-time-fixed static arrays.",
+      "evidence_device": "embedded cubin section names for _Z4axpyi show it uses __shared__ (.nv.shared._Z4axpyi, .nv.reservedSmem) and file-scope global arrays (.nv.global.init, .nv.constant4) of fixed size; the arrays' sizes and the indexing expression are not disassemblable.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only host x86-64 code is loaded/disassembled; the device kernel _Z4axpyi exists only as an embedded, non-disassembled SASS cubin. The deciding device-side facts \u2014 the sizes of the .nv.shared and .nv.global static arrays and exactly how the argument n=11 indexes them \u2014 cannot be observed, so whether 11 actually exceeds a specific buffer bound is inferred from the host launch value and the presence of fixed-size static arrays rather than directly verified.",
+  "notes": "Kernel launched single-thread/single-block with the literal 11 as its only argument; no host-side memory management or bounds logic exists. Program name 'shared1' and the prominent .nv.shared._Z4axpyi section point to shared memory as the likely overflowed space, though a global-array overrun is equally consistent with the observable evidence."
+}

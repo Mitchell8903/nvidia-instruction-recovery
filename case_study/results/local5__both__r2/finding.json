@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via host-controlled element count",
+      "memory_space": "device local memory (per-thread stack frame)",
+      "location": "device kernel _Z4axpyi @ 0x80 in local5.sm120.1.cubin; count set by host main @ 0x108c74 / stub axpy @ 0x108f74 in local5",
+      "root_cause": "the kernel indexes a fixed-size local buffer using the host-supplied count n (0x4000 = 16384), which exceeds the buffer's compile-time capacity.",
+      "evidence_host": "main launches axpy with n=0x4000=16384 as the kernel's only argument, using grid(1,1,1)/block(1,1,1) (a single thread), and performs no cudaMalloc/cudaMemcpy and passes no device pointer.",
+      "evidence_device": "_Z4axpyi takes only int; imports only vprintf (no malloc); has no __device__ global array (36-byte .nv.global.init is just printf format strings) and no user shared array (only 64-byte reserved smem), so the indexed buffer is a fixed-size local array; the heavily unrolled ~0x8300-byte body implies a compile-time element count far smaller than 16384.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "The device kernel body (~2000 SASS instructions) exceeded tool output limits, the SASS decompiler is non-functional, and no file-read capability was available, so the exact fixed local-buffer size and the precise indexing/loop-bound expression could not be read directly; the buffer-vs-n mismatch is inferred from the kernel's parameter signature, the complete absence of any host/global/shared/heap allocation, and the cubin section layout.",
+  "notes": "local5.sm120.0.cubin is an empty compat stub (no .text). The whole design \u2014 host supplies only a large count (16384) with a single thread and allocates nothing, while the device kernel has no global/shared/heap buffer \u2014 points to a fixed local array overrun; a purely scalar (bufferless) loop is ruled out because a runtime-n scalar loop would not compile to ~2000 unrolled instructions."
+}

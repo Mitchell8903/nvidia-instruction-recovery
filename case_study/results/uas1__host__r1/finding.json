@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "wild/invalid pointer dereference",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyv (axpy) via _Z18create_invalid_ptrv (create_invalid_ptr); host launch in main @ 0x108ca1, kernel stub @ 0x108f87",
+      "root_cause": "the no-argument kernel dereferences a pointer fabricated from a constant integer by create_invalid_ptr() that points to no allocated device buffer.",
+      "evidence_host": "main launches _Z4axpyv with zero kernel arguments and performs no cudaMalloc/cudaMemcpy (no user xrefs to either), so the kernel receives no valid, sized device buffer; the __host__/__device__ twin create_invalid_ptr @0x108c84 forms a pointer from the constant integer 1.",
+      "evidence_device": "embedded fatbin exposes kernel axpy calling create_invalid_ptr() and a .nv.global.init device global; the name and call graph indicate an intentionally invalid pointer is produced and used, though the SASS itself is not disassemblable.",
+      "confidence": 0.63
+    }
+  ],
+  "limitations": "The device code is present only as a compiled cubin/fatbin blob embedded in the host binary (no readable PTX); the x86-only tooling cannot disassemble the GPU SASS, so the exact faulting memory access inside axpy and the precise pointer provenance/size are inferred from symbol names, the .nv.global.init global, and the host-side absence of any allocation rather than directly observed.",
+  "notes": "Host code is a thin nvcc launch stub: dim3(1,1,1) grid/block, no arguments, no device allocation or copy, launch + synchronize + error report. The decisive signals are the zero-argument launch with no host buffer and the device symbol create_invalid_ptr, whose host twin builds a pointer from the constant 1."
+}

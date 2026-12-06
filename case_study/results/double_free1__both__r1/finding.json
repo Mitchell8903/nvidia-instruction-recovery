@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory",
+      "location": "host, main @ 0x00108c64; duplicate cudaFree calls at 0x00108d29 and 0x00108d43 on the pointer in stack slot [RBP-0x30]",
+      "root_cause": "cudaFree is called twice on the same device pointer stored in [RBP-0x30]; the intervening cudaMalloc stores its result in a different stack slot ([RBP-0x28]), so [RBP-0x30] still holds the already-freed pointer at the second free.",
+      "evidence_host": "cudaMalloc(0x00153db0) allocates 10 bytes into &[RBP-0x30]; cudaFree(0x001546a0) is invoked on [RBP-0x30] at 0x00108d29 (free #1); a second cudaMalloc writes into a distinct slot &[RBP-0x28] at 0x00108d3a; cudaFree is invoked again on the unchanged [RBP-0x30] at 0x00108d43 (free #2). A kernel is subsequently launched at 0x00108db4 with the freed [RBP-0x30] pointer (secondary use-after-free).",
+      "evidence_device": null,
+      "confidence": 0.96
+    }
+  ],
+  "limitations": "The two device cubins (double_free1.sm120.0/1) were not disassembled; they are unnecessary here because the double free is entirely host-side and does not depend on kernel memory accesses. The concrete allocation size (10 bytes) and the freed pointer identity are fully observable in the host code.",
+  "notes": "Beyond the double free, host code at 0x00108db4 launches a second kernel passing the twice-freed device pointer [RBP-0x30], constituting a use-after-free of device memory; the newly allocated buffer in [RBP-0x28] is leaked (never freed). Program name 'double_free1' is consistent with the observed defect."
+}

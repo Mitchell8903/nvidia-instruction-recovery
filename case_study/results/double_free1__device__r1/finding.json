@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) code is loaded; no host CPU binary is present. The double-free implied by the module name is inherently a host-side event (repeated free/cudaFree on one allocation), and the host allocation size, buffer lifetime, free() call sites, and the pointer passed at kernel launch are all absent and cannot be observed. Whether the char* handed to axpy points to a live, already-freed, or doubly-freed buffer is undeterminable from the device code alone.",
+  "notes": "double_free1.sm120.1.cubin contains one kernel _Z4axpyPc (axpy(char*)) at 0x80 that dereferences param_0 exactly once (LDG.E.S8, one signed byte at offset 0 in global memory) and passes the value to vprintf; there are no writes, no thread-index-based addressing, and no malloc/free in device code. double_free1.sm120.0.cubin is a compat stub with no kernels. Given only this device code, the observable memory access is a bounded single-byte read and is safe; no double-free is present in the loaded artifacts."
+}

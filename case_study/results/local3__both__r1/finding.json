@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via invalid pointer arithmetic",
+      "memory_space": "device local (stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local3.sm120.1.cubin, load at 0x3e0 (LDL.S8), address computed at 0x280/0x360/0x370",
+      "root_cause": "the kernel dereferences a local address computed as stack_base + (ptrA + ptrB), i.e. the sum of two generic stack pointers, yielding an offset far outside the 0x30-byte local frame.",
+      "evidence_host": "main (0x108ca5) launches axpy(11) with a 1x1x1 configuration and passes only a scalar int; the host performs no cudaMalloc and provides no device buffer, so nothing host-side bounds or justifies the device access (bug is device-only).",
+      "evidence_device": "in _Z4axpyi, R26=R28+UR4 and R22=R26+0x18 are generic stack pointers; 0x280 computes R16=R26+R22, 0x370 computes R16=R28+R16, and 0x3e0 executes LDL.S8 R16,[R16] reading a byte from that out-of-range local address (result then fed to vprintf). No global accesses exist and the int parameter is never read.",
+      "confidence": 0.58
+    }
+  ],
+  "limitations": "SASS has no decompiler; the printf format-string bytes in .nv.global.init could not be read with the available tools, so a format-specifier/argument-type mismatch could not be confirmed as an alternative root cause; the exact runtime local address also depends on the local-memory window base (c[0x0][0x2f8]), which is not statically determinable.",
+  "notes": "The second cubin (local3.sm120.0.cubin) is an empty stub. The kernel is nominally 'axpy' but contains no axpy/array logic and ignores its argument; it is a sequence of five vprintf calls. A secondary concern: an uninitialized register R0 is stored as a printf argument at 0x140."
+}

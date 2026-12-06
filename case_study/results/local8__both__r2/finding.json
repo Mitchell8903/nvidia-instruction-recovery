@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "The NVIDIA_SASS disassembler produced several UNK opcodes and appears to drop some operand modifiers (a negation on the IADD feeding the LDL index, inferred from the following sign-extension), so exact index arithmetic could not be byte-verified. The five vprintf format-string bodies in .nv.global.init ($str..$str$4) were not readable via the available tools, so the exact %-argument counts/types (and thus whether vprintf could read past a per-call arg buffer) were inferred structurally rather than read directly.",
+  "notes": "Host main() launches axpy(11) with grid/block (1,1,1) and performs no cudaMalloc/cudaMemcpy; the kernel takes only a scalar int, which it never loads. Device kernel _Z4axpyi @ 0x80 allocates a 0x820-byte local frame, zero-inits it, builds small ASCII strings, and issues 5 vprintf calls whose argument buffers all lie inside the frame (offsets 0x400/0x410/0x810; max byte touched 0x817 < 0x820). Only local and constant memory are accessed (no LDG/STG, no global/shared/heap). Pointer walking uses a sign-extended pointer difference, keeping the LDL.S8 load at local[0x410], in-bounds. sm120.0.cubin is a compat stub with no kernel text."
+}

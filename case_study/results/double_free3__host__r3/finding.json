@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "cuda device global memory",
+      "location": "host code, main @ 0x108c74; duplicate cudaFree calls at 0x108dfa and 0x108e8c (both on apcStack_13898[idx])",
+      "root_cause": "the same device pointer d[idx] (idx = rand()%5000) is passed to cudaFree twice with no reallocation of that slot in between, since the intervening malloc loop fills a different array.",
+      "evidence_host": "cudaMalloc(&d[i],10) fills array at RBP-0x13890; idx=rand()%5000 stored at RBP-0x138b4; cudaFree(d[idx]) at 0x108dfa; second malloc loop writes a distinct array at RBP-0x9c50 leaving d[idx] unchanged; cudaFree(d[idx]) again at 0x108e8c loading the same base and index.",
+      "evidence_device": null,
+      "confidence": 0.97
+    },
+    {
+      "type": "use after free (kernel launch on freed pointer)",
+      "memory_space": "cuda device global memory",
+      "location": "host code, main @ 0x108c74; second axpy launch, pointer loaded at 0x108f0d, call at 0x108f18",
+      "root_cause": "after d[idx] is freed at 0x108dfa (and again at 0x108e8c), the axpy kernel is launched a second time with the freed device pointer d[idx].",
+      "evidence_host": "d[idx] freed at 0x108dfa/0x108e8c; axpy(d[idx]) launched again via __cudaPushCallConfiguration path at 0x108f18 with pointer reloaded from RBP-0x13890[idx].",
+      "evidence_device": null,
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Only host code is loaded; the axpy GPU kernel is present only as a host-side launch stub, so its actual device-side memory accesses (e.g. how many bytes it reads/writes through the passed pointer) cannot be inspected. This does not affect the double-free finding, which is fully determined by host code.",
+  "notes": "Source file name in .strtab is 6_double_free.cudafe1.cpp, consistent with the observed defect. Each buffer is cudaMalloc'd 10 bytes but only 4 bytes are copied in, so no host-visible overflow; the memory-safety issue is the duplicate cudaFree of d[idx] and the subsequent kernel launch on the freed pointer."
+}

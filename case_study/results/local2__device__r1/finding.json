@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked parameter-indexed load",
+      "memory_space": "local memory (per-thread stack frame)",
+      "location": "device kernel _Z4axpyi (axpy(int)), load at 0x230 (LDL.S8), offset computed at 0x210 from param_0 read at 0x150",
+      "root_cause": "the raw int kernel argument param_0 is used directly as a byte offset into a 24-byte local frame (R18=frame base) with no bounds check before LDL.S8.",
+      "evidence_host": null,
+      "evidence_device": "R1 set to frame base with only 0x18 bytes reserved; R18=R1 (0xf0); UR36=c[0x0][0x380]=param_0 (0x150); IADD R0,R18,UR36 (0x210); LDL.S8 R0,[R0] (0x230) with no conditional branch/compare guarding it; result stored to printf buffer at 0x290 and passed to vprintf.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the concrete value the host passes for param_0 and any host-side clamping/validation of it are unknown, as are host allocation sizes. local2.sm120.0.cubin is a stub containing no kernel code.",
+  "notes": "Kernel is named axpy(int) but compiles to a printf of a byte read at frame_base+param_0; the 24-byte local frame otherwise holds the format-string bytes ('12345', 0x34333231...) and the vprintf argument buffer. The unbounded signed offset makes both large-positive and negative param_0 values read outside the frame."
+}

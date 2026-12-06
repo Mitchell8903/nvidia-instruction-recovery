@@ -1,0 +1,178 @@
+{
+  "form_id": "UISETP-GE-AND__upred_upred_ureg_imm_upred",
+  "mnemonic": "UISETP.GE.AND",
+  "operand_kinds": [
+    "upred",
+    "upred",
+    "ureg",
+    "imm",
+    "upred"
+  ],
+  "sm_version": "sm_80",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 265,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "upred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "upred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "upred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "upred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "ureg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "ureg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 3,
+      "kind": "imm",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [],
+      "imm_base": "hex",
+      "meta": {}
+    },
+    {
+      "index": 4,
+      "kind": "upred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "upred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "upred",
+      "offset": 81,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "upred",
+      "offset": 84,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "ureg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "imm",
+      "offset": 32,
+      "width": 32,
+      "signed": true,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        31,
+        32
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "upred",
+      "offset": 87,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fffc01ff700000000000ffffff",
+    "template_value": "0x0000000008006270000000000000788c"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

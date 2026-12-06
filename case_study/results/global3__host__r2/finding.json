@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host (x86-64) side is loaded; the device kernel _Z4axpyPc = axpy(char*) image is not present, so its actual memory-access bounds against the 1025-byte buffer cannot be observed. If that kernel indexes past 1025 bytes, an out-of-bounds access would exist, but this is undeterminable from the loaded artifact.",
+  "notes": "In main (0x00108c74): cudaMalloc<char>(&p, 0x401) allocates 1025 bytes of device global memory; cudaMemcpy copies only 11 bytes ('0123456789'\\0) into it (in-bounds); kernel axpy launched with grid/block (1,1,1) and pointer p. No cudaFree occurs (harmless leak, not a safety bug). Host allocation, copy size, launch config, and pointer propagation are all mutually consistent and in-bounds."
+}

@@ -1,0 +1,49 @@
+{
+  "form_id": "MEMBAR-ALL-SYS__void",
+  "mnemonic": "MEMBAR.ALL.SYS",
+  "operand_kinds": [],
+  "sm_version": "sm_90",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 2,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [],
+  "fields": [],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff72fc3fffffffffffff",
+    "template_value": "0x000000000000b0000000000000007992"
+  },
+  "control_unmodeled_bits": [
+    54,
+    55,
+    56,
+    57,
+    64,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

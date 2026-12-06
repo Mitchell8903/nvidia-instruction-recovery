@@ -1,0 +1,60 @@
+{
+  "form_id": "NOP__void",
+  "mnemonic": "NOP",
+  "operand_kinds": [],
+  "sm_version": "sm_120",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 46,
+  "guard": {
+    "const_fields": {
+      "negate": 0
+    },
+    "var_fields": [
+      "pred"
+    ]
+  },
+  "slots": [],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff22ffffffffffff8fff",
+    "template_value": "0x00000000000000000000000000000918"
+  },
+  "control_unmodeled_bits": [
+    64,
+    66,
+    67,
+    68,
+    70,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free / dangling device pointer dereference",
+      "memory_space": "device global memory",
+      "location": "device kernel axpy (_Z4axpyPc), .text @ 0x80; global load LDG.E.S8 @ 0xd0",
+      "root_cause": "the kernel unconditionally dereferences the caller-supplied char* parameter (param_0[0]) with no validity guarantee, and the buffer's lifetime is controlled host-side, making the pointer a use-after-free candidate.",
+      "evidence_host": null,
+      "evidence_device": "axpy loads its single char* parameter from c[0x0][0x380] and dereferences it once via LDG.E.S8 at param_0[0] (offset 0, one byte), then prints it via vprintf; the access is in-bounds for a live buffer, so the defect is pointer validity, not out-of-bounds indexing.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device (GPU) cubins are loaded; no host CPU code is present. The host-side cudaMalloc size, cudaFree call, and kernel-launch argument that would establish the buffer as freed-before-use (the 'free' half of the use-after-free) are absent and cannot be observed. Device-side, the single access is at offset 0 and thus in-bounds for any non-empty allocation, so the dangling condition cannot be directly confirmed from the loaded code.",
+  "notes": "uaf4.sm120.0.cubin is a code-less compat/metadata placeholder. The kernel makes exactly one buffer access (1 signed byte at base) with no thread-index scaling or loop, ruling out an out-of-bounds read as the defect class; the only memory-safety concern consistent with the observable device code is pointer lifetime/validity (use-after-free), consistent with the 'uaf' artifact naming."
+}

@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded. The device kernel axpy(int) (symbol _Z4axpyi) is embedded in the host's .nv_fatbin as NVIDIA SASS but is not present as a Ghidra-analyzable program, so its actual memory accesses are unobservable. The host passes the kernel a single int argument = 16384 (0x4000) with no pointer argument and performs no cudaMalloc/cudaMemcpy, so the size/bounds of any buffer the kernel indexes with that value (e.g. a fixed-size __device__ global array) cannot be determined; a device-side out-of-bounds write keyed on n=16384 can be neither confirmed nor ruled out from the loaded code.",
+  "notes": "main @0x108c74 launches axpy<<<(1,1,1),(1,1,1)>>>(16384) via stub @0x108f74/0x108da5, then cudaDeviceSynchronize + error print. No cudaMalloc/cudaMemcpy anywhere in application code (xrefs only inside static cudart). Kernel takes only an int, no buffer pointer, and no __device__ var is registered. Host code itself exhibits no memory-safety defect; the only plausible defect location is the absent device kernel."
+}

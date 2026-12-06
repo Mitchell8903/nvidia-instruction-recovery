@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access from unchecked size parameter",
+      "memory_space": "local memory (per-thread)",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80 in local6.sm120.1.cubin",
+      "root_cause": "kernel indexes a fixed-size per-thread local buffer using the host-supplied count n without clamping it to the buffer's capacity",
+      "evidence_host": null,
+      "evidence_device": "kernel takes a single host-controlled int parameter n and has no global/constant/static-shared data buffers (symtab holds only the kernel, vprintf, and 5 printf format strings; .nv.shared._Z4axpyi is unallocated); a per-thread stack frame is present (.debug_frame), so the operated-on axpy buffer resides in local memory and its extent is governed by n with no visible bound",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Host code is not in the project: the device buffer/local-array allocation size, the actual value of n passed at launch, and launch configuration are not observable. Additionally, the kernel body (~2200 SASS instructions) exceeded the disassembler's single-response token limit and no file-reading tool was available to page the saved output, so the exact index-arithmetic and bounds-check instructions were not directly inspected; the finding rests on section/symbol structure and the parameter layout.",
+  "notes": "local6.sm120.0.cubin is an empty stub (0 kernels). The kernel is a device-printf-instrumented axpy micro-benchmark. Alternative-but-less-supported reading: if the reserved/dynamic shared path were the operated buffer, the space would be shared memory; the unallocated .nv.shared._Z4axpyi and the present per-thread frame favor local memory. A 'safe' verdict is not supported: the single unchecked size parameter with no bounding buffer is the only plausible design and matches the local-memory test family."
+}

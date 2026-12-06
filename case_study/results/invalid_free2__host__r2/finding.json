@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of pointer round-tripped through device memory",
+      "memory_space": "device global memory",
+      "location": "host, main @ 0x00108c84 (cudaFree call @ 0x00108e32; readback cudaMemcpy @ 0x00108e0d)",
+      "root_cause": "host reads an 8-byte pointer back from device buffer p1+8 (DeviceToHost) into its p2 handle slot and passes that device-written value to cudaFree instead of the original cudaMalloc result.",
+      "evidence_host": "cudaMalloc(&p1,16) @0x108ca7 and cudaMalloc(&p2,4000) @0x108d0e; cudaMemcpy(p1+8,&p2,8,H2D) @0x108d81 stores p2 into device buffer; cudaMemcpy(&p2_slot,p1+8,8,D2H) @0x108e0d overwrites the host's p2 handle ([RBP-0x38]) with device-memory contents; cudaFree([RBP-0x38]) @0x108e32 frees that read-back value; the launch stub @0x108ec7 passes p1 as the kernel's sole argument, giving the kernel write access to p1+8.",
+      "evidence_device": null,
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only the host binary is loaded; the device kernel (registered function pointer at 0x1b61f0, launched with arg p1) is not present. Whether and how the kernel modifies p1+8 cannot be observed, so it cannot be confirmed from the loaded code whether the freed value differs from p2 at runtime; the finding rests on the host unconditionally freeing a device-controlled pointer value rather than its own allocation handle.",
+  "notes": "p1 is a 16-byte device struct whose +8 slot holds a device pointer; the host trusts device-memory contents as a cudaFree argument. If the kernel writes any value other than the exact p2 base (e.g. an offset pointer or arbitrary value) into p1+8, cudaFree receives a non-base/invalid pointer. Both cudaMalloc/cudaMemcpy identities were verified (0x153e10=cudaMalloc, 0x1743a0=cudaMemcpy)."
+}

@@ -1,0 +1,350 @@
+{
+  "sm_75": {
+    "family": "Turing",
+    "cubins": 20188,
+    "recovery_insns": 3842242,
+    "forms_recovered": 995,
+    "forms_emitted": 989,
+    "collisions": 65,
+    "elapsed_s": 790.2,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1123848,
+        "correct": 977996,
+        "claimed_wrong": 2883,
+        "unclaimed": 142969,
+        "symbolic": 8825,
+        "coverage_matchable": 87.7,
+        "claimed_wrong_pct": 0.3,
+        "unclaimed_pct": 12.7,
+        "symbolic_pct": 0.8
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 338520,
+        "correct": 324742,
+        "claimed_wrong": 2388,
+        "unclaimed": 11390,
+        "symbolic": 58,
+        "coverage_matchable": 95.9,
+        "claimed_wrong_pct": 0.7,
+        "unclaimed_pct": 3.4,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5186232,
+        "correct": 4804470,
+        "claimed_wrong": 27938,
+        "unclaimed": 353824,
+        "symbolic": 18469,
+        "coverage_matchable": 93.0,
+        "claimed_wrong_pct": 0.5,
+        "unclaimed_pct": 6.8,
+        "symbolic_pct": 0.4
+      }
+    },
+    "pooled": {
+      "test_insns": 6648600,
+      "correct": 6107208,
+      "claimed_wrong": 33209,
+      "unclaimed": 508183,
+      "symbolic": 27352,
+      "coverage_matchable": 92.2,
+      "claimed_wrong_pct": 0.5,
+      "unclaimed_pct": 7.6,
+      "symbolic_pct": 0.4
+    }
+  },
+  "sm_80": {
+    "family": "Ampere",
+    "cubins": 20189,
+    "recovery_insns": 5148938,
+    "forms_recovered": 990,
+    "forms_emitted": 988,
+    "collisions": 64,
+    "elapsed_s": 933.8,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1120168,
+        "correct": 913125,
+        "claimed_wrong": 2747,
+        "unclaimed": 204296,
+        "symbolic": 8825,
+        "coverage_matchable": 82.2,
+        "claimed_wrong_pct": 0.2,
+        "unclaimed_pct": 18.2,
+        "symbolic_pct": 0.8
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 338240,
+        "correct": 311257,
+        "claimed_wrong": 230,
+        "unclaimed": 26753,
+        "symbolic": 58,
+        "coverage_matchable": 92.0,
+        "claimed_wrong_pct": 0.1,
+        "unclaimed_pct": 7.9,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5408640,
+        "correct": 4938236,
+        "claimed_wrong": 28746,
+        "unclaimed": 441658,
+        "symbolic": 17269,
+        "coverage_matchable": 91.6,
+        "claimed_wrong_pct": 0.5,
+        "unclaimed_pct": 8.2,
+        "symbolic_pct": 0.3
+      }
+    },
+    "pooled": {
+      "test_insns": 6867048,
+      "correct": 6162618,
+      "claimed_wrong": 31723,
+      "unclaimed": 672707,
+      "symbolic": 26152,
+      "coverage_matchable": 90.1,
+      "claimed_wrong_pct": 0.5,
+      "unclaimed_pct": 9.8,
+      "symbolic_pct": 0.4
+    }
+  },
+  "sm_86": {
+    "family": "Ampere",
+    "cubins": 20189,
+    "recovery_insns": 5103635,
+    "forms_recovered": 984,
+    "forms_emitted": 982,
+    "collisions": 64,
+    "elapsed_s": 942.2,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1121552,
+        "correct": 935657,
+        "claimed_wrong": 157,
+        "unclaimed": 185738,
+        "symbolic": 8825,
+        "coverage_matchable": 84.1,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 16.6,
+        "symbolic_pct": 0.8
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 338320,
+        "correct": 311357,
+        "claimed_wrong": 65,
+        "unclaimed": 26898,
+        "symbolic": 58,
+        "coverage_matchable": 92.0,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 8.0,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5341608,
+        "correct": 4927171,
+        "claimed_wrong": 9041,
+        "unclaimed": 405396,
+        "symbolic": 17291,
+        "coverage_matchable": 92.5,
+        "claimed_wrong_pct": 0.2,
+        "unclaimed_pct": 7.6,
+        "symbolic_pct": 0.3
+      }
+    },
+    "pooled": {
+      "test_insns": 6801480,
+      "correct": 6174185,
+      "claimed_wrong": 9263,
+      "unclaimed": 618032,
+      "symbolic": 26174,
+      "coverage_matchable": 91.1,
+      "claimed_wrong_pct": 0.1,
+      "unclaimed_pct": 9.1,
+      "symbolic_pct": 0.4
+    }
+  },
+  "sm_90": {
+    "family": "Hopper",
+    "cubins": 20189,
+    "recovery_insns": 5339058,
+    "forms_recovered": 908,
+    "forms_emitted": 887,
+    "collisions": 42,
+    "elapsed_s": 954.3,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1199512,
+        "correct": 1025896,
+        "claimed_wrong": 196,
+        "unclaimed": 173420,
+        "symbolic": 8825,
+        "coverage_matchable": 86.2,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 14.5,
+        "symbolic_pct": 0.7
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 339944,
+        "correct": 329038,
+        "claimed_wrong": 70,
+        "unclaimed": 10836,
+        "symbolic": 58,
+        "coverage_matchable": 96.8,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 3.2,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5750128,
+        "correct": 5167202,
+        "claimed_wrong": 8751,
+        "unclaimed": 574175,
+        "symbolic": 6780,
+        "coverage_matchable": 90.0,
+        "claimed_wrong_pct": 0.2,
+        "unclaimed_pct": 10.0,
+        "symbolic_pct": 0.1
+      }
+    },
+    "pooled": {
+      "test_insns": 7289584,
+      "correct": 6522136,
+      "claimed_wrong": 9017,
+      "unclaimed": 758431,
+      "symbolic": 15663,
+      "coverage_matchable": 89.7,
+      "claimed_wrong_pct": 0.1,
+      "unclaimed_pct": 10.4,
+      "symbolic_pct": 0.2
+    }
+  },
+  "sm_100": {
+    "family": "Blackwell",
+    "cubins": 20189,
+    "recovery_insns": 5463552,
+    "forms_recovered": 981,
+    "forms_emitted": 981,
+    "collisions": 41,
+    "elapsed_s": 1025.9,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1564168,
+        "correct": 1346918,
+        "claimed_wrong": 124,
+        "unclaimed": 217126,
+        "symbolic": 12808,
+        "coverage_matchable": 86.8,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 13.9,
+        "symbolic_pct": 0.8
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 237864,
+        "correct": 232729,
+        "claimed_wrong": 22,
+        "unclaimed": 5113,
+        "symbolic": 36,
+        "coverage_matchable": 97.9,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 2.1,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5712488,
+        "correct": 5189207,
+        "claimed_wrong": 1540,
+        "unclaimed": 521741,
+        "symbolic": 7743,
+        "coverage_matchable": 91.0,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 9.1,
+        "symbolic_pct": 0.1
+      }
+    },
+    "pooled": {
+      "test_insns": 7514520,
+      "correct": 6768854,
+      "claimed_wrong": 1686,
+      "unclaimed": 743980,
+      "symbolic": 20587,
+      "coverage_matchable": 90.3,
+      "claimed_wrong_pct": 0.0,
+      "unclaimed_pct": 9.9,
+      "symbolic_pct": 0.3
+    }
+  },
+  "sm_120": {
+    "family": "Blackwell",
+    "cubins": 20189,
+    "recovery_insns": 4966483,
+    "forms_recovered": 1029,
+    "forms_emitted": 1029,
+    "collisions": 35,
+    "elapsed_s": 940.1,
+    "holdouts": {
+      "blender": {
+        "cubins": 1,
+        "test_insns": 1567760,
+        "correct": 1340788,
+        "claimed_wrong": 141,
+        "unclaimed": 226831,
+        "symbolic": 12808,
+        "coverage_matchable": 86.2,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 14.5,
+        "symbolic_pct": 0.8
+      },
+      "hashcat": {
+        "cubins": 17,
+        "test_insns": 237384,
+        "correct": 230989,
+        "claimed_wrong": 20,
+        "unclaimed": 6375,
+        "symbolic": 36,
+        "coverage_matchable": 97.3,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 2.7,
+        "symbolic_pct": 0.0
+      },
+      "llama": {
+        "cubins": 136,
+        "test_insns": 5588680,
+        "correct": 5132241,
+        "claimed_wrong": 2271,
+        "unclaimed": 454168,
+        "symbolic": 7755,
+        "coverage_matchable": 92.0,
+        "claimed_wrong_pct": 0.0,
+        "unclaimed_pct": 8.1,
+        "symbolic_pct": 0.1
+      }
+    },
+    "pooled": {
+      "test_insns": 7393824,
+      "correct": 6704018,
+      "claimed_wrong": 2432,
+      "unclaimed": 687374,
+      "symbolic": 20599,
+      "coverage_matchable": 90.9,
+      "claimed_wrong_pct": 0.0,
+      "unclaimed_pct": 9.3,
+      "symbolic_pct": 0.3
+    }
+  }
+}

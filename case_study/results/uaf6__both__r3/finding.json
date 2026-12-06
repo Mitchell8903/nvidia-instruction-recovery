@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc heap)",
+      "location": "host main @ 0x00108c74: cudaFree(d_ptr) @ 0x00108d39 then second axpy(d_ptr) launch @ 0x00108dd0; dereference in device kernel _Z4axpyPc @ 0x00000080 (LDG @ 0x000000d0)",
+      "root_cause": "the device pointer stored at [RBP-0x30] is cudaFree'd and then passed again to the axpy kernel launch, which reads through it, after 100 intervening cudaMalloc calls reclaim the freed block.",
+      "evidence_host": "cudaMalloc<char>(&d_ptr,10) then cudaFree(d_ptr) at 0x00108d39; d_ptr slot [RBP-0x30] is never reassigned; a loop of 100 cudaMalloc(10) calls follows (heap grooming into [RBP-0x28]); a second __device_stub__axpy launch at 0x00108dd0 passes the same freed d_ptr as the sole kernel argument.",
+      "evidence_device": "kernel _Z4axpyPc loads its pointer argument from c[0x0][0x380] and performs LDG.E.S8 R2,[R2] at 0x000000d0, dereferencing (reading a byte from) the passed device pointer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Host allocates 10 bytes but only cudaMemcpy's 4, leaving 6 uninitialized; however the kernel reads only 1 byte, so this is not the primary defect. Both host and device artifacts are present, so the full free/reuse chain and the kernel dereference are directly observable. The cubin uaf6.sm120.0 contains only metadata; the real kernel code is in uaf6.sm120.1."
+}

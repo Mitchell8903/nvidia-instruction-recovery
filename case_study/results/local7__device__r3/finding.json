@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unvalidated index",
+      "memory_space": "local (per-thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)), local7.sm120.1.cubin; offset computed at 0x320, LDL.S8 at 0x340",
+      "root_cause": "the int kernel argument (c[0x0][0x380]) is used directly as a signed byte offset from a fixed 0x40-byte local stack frame base (LDL.S8 [R18+param_0]) with no bounds check or masking.",
+      "evidence_host": null,
+      "evidence_device": "kernel allocates a 0x40-byte local frame (R1=c[0x0][0x37c], R1-=0x40, base saved in R18); loads its sole int parameter into UR36 from c[0x0][0x380]; computes IADD R0,R18,UR36 and performs LDL.S8 R0,[R0] unconditionally (no ISETP/AND/predicate), then feeds the loaded byte to vprintf, so an argument outside [0,0x40) reads out of the frame.",
+      "confidence": 0.78
+    }
+  ],
+  "limitations": "Host code is not present in the project, so the actual value passed for the int kernel argument and any host-side range validation or clamping are unknown; the conclusion rests on the device kernel applying no bound of its own to the argument-derived local-memory offset.",
+  "notes": "local7.sm120.0.cubin is a codeless compat/metadata stub. The 'axpy(int)' kernel does not perform axpy arithmetic; it constructs local buffers and calls vprintf twice, using the int argument only as an index into the local frame, which strongly indicates a crafted index-based OOB read. The leaked byte is exfiltrated through vprintf."
+}

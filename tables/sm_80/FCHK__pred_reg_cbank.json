@@ -1,0 +1,188 @@
+{
+  "form_id": "FCHK__pred_reg_cbank",
+  "mnemonic": "FCHK",
+  "operand_kinds": [
+    "pred",
+    "reg",
+    "cbank"
+  ],
+  "sm_version": "sm_80",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 524,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "cbank",
+      "fixed_raw": null,
+      "const_fields": {
+        "neg": 0
+      },
+      "var_fields": [
+        "abs",
+        "bank",
+        "offset"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "pred",
+      "offset": 81,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "neg",
+      "offset": 72,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "abs",
+      "offset": 73,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "offset",
+      "offset": 38,
+      "width": 11,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "bank",
+      "offset": 54,
+      "width": 2,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "abs",
+      "offset": 62,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fffff1fc70bf3e002b00ffffff",
+    "template_value": "0x00000000000000000000000000007b02"
+  },
+  "control_unmodeled_bits": [
+    34,
+    36,
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

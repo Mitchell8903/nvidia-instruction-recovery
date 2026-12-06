@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/dangling pointer dereference (use-after-scope out-of-bounds read)",
+      "memory_space": "local (per-thread stack)",
+      "location": "device kernel _Z4axpyv (axpy()) at 0x1d0 (LDL.S8), invalid pointer from inlined create_invalid_ptr() ($_Z4axpyv$_Z18create_invalid_ptrv); device code",
+      "root_cause": "the inlined create_invalid_ptr() returns a generic pointer to an out-of-scope local variable which the kernel then dereferences via a local-memory load.",
+      "evidence_host": null,
+      "evidence_device": "kernel axpy() takes void, allocates a 0x18-byte local frame, forms a generic pointer to a local via R16=R2+c[0x0][0x2f8] (cvta.local) as create_invalid_ptr()'s result, then dereferences it at 0x1d0 (LDL.S8 R18,[R18]) and prints the byte with vprintf(\"%c\\n\") and the pointer with vprintf(\"%lx\"); the create_invalid_ptr symbol is inlined into axpy.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device (GPU) code is loaded; no host code is present, so host-side allocations, kernel-launch arguments, and any grid/block configuration are not observable. The defect, however, is self-contained in the device kernel and does not depend on host facts.",
+  "notes": "uas1.sm120.0.cubin is a compat stub with no kernel .text. The 'create_invalid_ptr' symbol and 'uas' naming indicate an intentional invalid/dangling-local-pointer dereference; the load is a local-memory access (LDL), so the affected space is per-thread local/stack memory."
+}

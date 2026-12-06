@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "shared memory",
+      "location": "device kernel axpy (_Z4axpyi); index loaded at 0x000004f0, OOB access LDS.S8 at 0x00000560",
+      "root_cause": "kernel uses its host-supplied int parameter directly as a byte index into an ~11-byte shared-memory buffer with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "LDC R0,c[0x0][0x380] loads param_0, then LDS.S8 R0,[R0+UR36] reads shared buffer A at that index with no mask/clamp/branch; buffer A is only written at offsets 0..0xa (~11 bytes); result is printed via vprintf.",
+      "confidence": 0.78
+    }
+  ],
+  "limitations": "Only device code is loaded; both cubins are GPU artifacts. The host allocation/launch is absent, so the actual value of param_0, the launch configuration, and any host-side clamping of the argument or the declared shared-memory size are unknown. The .0 cubin is an empty compat stub.",
+  "notes": "The kernel is named axpy(int) but actually builds two printf format strings in shared memory and prints shared_bufferA[param_0]. The unbounded, host-controlled index into the fixed-size shared buffer is the memory-safety defect (an OOB read, not a write)."
+}

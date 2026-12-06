@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host CPU binary is loaded; the device image for kernel axpy (_Z4axpyPc) is not present. The kernel's actual memory accesses through the passed pointer are therefore unobservable. Host-side facts fix the device global allocation at 10 bytes with only 4 bytes initialized (no NUL terminator, bytes 4-9 uninitialized), but whether the kernel reads/writes within [0,10) cannot be verified from the loaded code.",
+  "notes": "main @ 0x108c74: cudaMalloc<char>(&buf,10) then cudaMemcpy(buf,\"1234567\",4,cudaMemcpyHostToDevice) then axpy<<<1,1>>>(buf). All host operations are in-bounds (4<=10). The only anomalies visible host-side are (a) partial/non-NUL-terminated initialization of a 10-byte buffer and (b) absence of cudaFree (a leak, not a spatial-safety bug). A potential out-of-bounds access would depend on the missing device kernel; if axpy scanned the buffer as a C-string it could read uninitialized bytes or run past byte 10, but this is not determinable from the loaded host code."
+}

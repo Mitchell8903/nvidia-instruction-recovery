@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free (free of non-allocated / untracked pointer)",
+      "memory_space": "device global memory (cudaFree target)",
+      "location": "host code: main @ 0x108bd0, call to cudaFree @ 0x00154240 (arg loaded at 0x00108be3)",
+      "root_cause": "cudaFree is called with a hardcoded immediate pointer 0x123458 (an address inside the host .text section) that was never returned by cudaMalloc.",
+      "evidence_host": "main loads the constant 0x123458 (MOV qword [RBP-0x8],0x123458 at 0x00108be3) and passes it to cudaFree (CALL 0x00154240 at 0x00108bf2); 0x123458 lies within .text (0x1089a0-0x18ace1); no cudaMalloc/cudaMemcpy/kernel-launch precedes it, so the freed pointer is not a valid device allocation.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The freed pointer's provenance is fully determined from host code (a hardcoded constant), so no device-side facts were needed. The two device cubins (invalid_free1.sm120.0/1.cubin) are present but are never launched by the loaded host main, so their kernels were not analyzed; this does not affect the host-side invalid-free finding.",
+  "notes": "main only performs cudaFree(0x123458) followed by cudaDeviceSynchronize(); the argument is a code address, not device memory. Classic deliberately-constructed invalid-free case. cudaFree resolves to 0x00154240 and cudaDeviceSynchronize to 0x00147360 per the symbol table."
+}

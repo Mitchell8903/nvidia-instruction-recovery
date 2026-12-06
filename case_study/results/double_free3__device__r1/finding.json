@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubin code is loaded; no host code is present. The host-side allocation/free sequence, the size and lifetime of the buffer passed as param_0, and the kernel-launch arguments are all absent. A double-free (implied by the artifact name 'double_free3') is a host-side cudaFree/free management defect that cannot appear in device code and cannot be confirmed or refuted from the loaded artifacts; likewise any use-after-free would depend on host free-vs-launch ordering that is not observable here.",
+  "notes": "double_free3.sm120.0.cubin is a compat stub with no kernel .text. double_free3.sm120.1.cubin holds kernel _Z4axpyPc = axpy(char*) at 0x80, which loads the 8-byte pointer param_0 from c[0x0][0x380], performs a single LDG.E.S8 (one-byte read) at offset 0, and passes the value to vprintf. No threadIdx/blockIdx reads, no loop, no computed offset, and no malloc/free in the device code, so the device-side access is bounds-independent and self-contained; it is safe for any valid pointer to at least one byte."
+}

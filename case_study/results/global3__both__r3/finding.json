@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc @ 0x80 in global3.sm120.1.cubin (LDG.E.S8 at 0x000000d0)",
+      "root_cause": "kernel reads a byte at fixed offset 0x404 (1028) from the passed char* pointer, which lies past the end of the 0x401-byte (1025) device allocation.",
+      "evidence_host": "main @ 0x108c74 calls cudaMalloc<char>(&buf, 0x401) allocating 1025 bytes (valid offsets 0x000-0x400), copies only 11 bytes in, and launches axpy(buf) grid(1,1,1)/block(1,1,1) passing only the pointer with no size argument.",
+      "evidence_device": "_Z4axpyPc loads param_0 (char*) from c[0x0][0x380] into R8 and executes LDG.E.S8 R0,[R8+0x404], an unconditional single-thread read at offset 1028, then feeds the value to vprintf; offset 0x404 > max valid offset 0x400.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The second image global3.sm120.0.cubin contains no SASS text (compatibility/.nv.compat stub only), so the analysis of device accesses relies on global3.sm120.1.cubin. Both are registered for the same axpy launch, so this is the executed kernel for sm_120.",
+  "notes": "The out-of-bounds offset (0x404) is exactly 3 bytes beyond the last valid byte and 4 bytes beyond the allocation size boundary; the fault is deterministic (single thread, constant index) rather than dependent on thread/block indices. The read value is leaked via device printf."
+}

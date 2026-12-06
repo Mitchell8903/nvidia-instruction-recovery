@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": null,
+  "notes": "Device kernel _Z4axpyi (shared3.sm120.1.cubin @ 0x80) builds a 32-byte string in shared memory at base 0x400 (writes at offsets 0x0..0x1f, matching the 0x420-byte .nv.shared._Z4axpyi region) and, at 0x7b0-0x7c0, computes LDS.S8 [0x400 + param_0] then prints the byte. Host main (0x108c74) launches with grid/block (1,1,1) and the single int argument = 23 (axpy(0x17)). Index 23 -> address 0x417, within [0x400,0x420); the read is in bounds. Out-of-bounds would require index >= 32 or negative, but the host fixes it at 23. Only one param-controlled access exists and it is safe."
+}

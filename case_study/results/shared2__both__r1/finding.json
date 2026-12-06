@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one, index == array size)",
+      "memory_space": "shared memory (__shared__)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in shared2.sm120.1.cubin; OOB load at 0x560 (LDS.S8 [R0+UR36]), index from param loaded at 0x4f0",
+      "root_cause": "kernel uses the host-supplied parameter n directly as a shared-array byte index with no bounds check, and n (16384) equals the 16384-byte array size, so a[16384] reads one byte past the array's end",
+      "evidence_host": "main (0x108c74) launches axpy with a single int argument 0x4000=16384 (stub 0x108da5 packs it; registered as _Z4axpyi at 0x108fea), grid(1,1,1)/block(1,1,1), with no host-side bounds enforcement",
+      "evidence_device": "kernel loads param n from c[0x0][0x380] (0x4f0) and uses it unchecked as the index in LDS.S8 [R0+UR36] (0x560); the shared array at base UR36 spans exactly [0,0x4000) since a second region begins at UR36+0x4000, so index 16384 is one past its end",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "The OOB byte falls within the kernel's total 0x8400-byte shared allocation (an adjacent in-region area), so it may not fault at runtime; the exact source-level array declaration is not present, and shared2.sm120.0.cubin contains no code.",
+  "notes": "Single-thread launch (block 1,1,1), so the index is purely the parameter n, not a thread-derived offset. Both printf calls go through device vprintf; the shared arrays are only partially initialized (~10 bytes each), so the OOB/uninitialized byte value is nondeterministic when printed."
+}

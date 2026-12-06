@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed-offset pointer dereference)",
+      "memory_space": "global",
+      "location": "device kernel axpy (_Z4axpyPc), LDG.E.S8 at 0x1e0 (address computed from param_0 + 0x204)",
+      "root_cause": "kernel unconditionally dereferences its char* parameter at a hard-coded offset of 0x204 (516 bytes) with no bounds check and no thread indexing, then leaks the byte via printf.",
+      "evidence_host": null,
+      "evidence_device": "axpy takes a single char* param at c[0x0][0x380]; it forms param_0+0x204 and executes LDG.E.S8 R0,desc[UR36][R2+0x204] reading one signed byte from global memory, passing it to vprintf(\"%c\"); the offset is a fixed constant, identical for every thread, with no comparison/guard before the load.",
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "Only device cubins are loaded; the host-side allocation size and launch argument bound to axpy's char* parameter are absent, so it cannot be confirmed that 516 bytes actually exceeds the buffer \u2014 the conclusion rests on the fixed, unguarded offset visible in device code.",
+  "notes": "global2.sm120.0.cubin is an empty compat stub (no code). Format strings decoded from .nv.global.init: $str=\"%p\\n\", $str$1=\"%c\\n\". Kernel name 'axpy' is misleading; it performs only a pointer print and a single out-of-range byte read/print, no AXPY compute. Only a read (info disclosure), no write, was observed."
+}

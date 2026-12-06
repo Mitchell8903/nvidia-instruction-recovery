@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid pointer dereference (out-of-bounds/invalid read)",
+      "memory_space": "device global/generic memory",
+      "location": "device: kernel _Z4axpyv (0x80) via local routine create_invalid_ptr(int) '$_Z4axpyv$_Z18create_invalid_ptri' (0xe0) in uas4.sm120.1.cubin; load at 0x360, printed via vprintf",
+      "root_cause": "the kernel reads through a pointer manufactured by create_invalid_ptr(int) that is not backed by any valid allocation, then prints the loaded byte.",
+      "evidence_host": "main (0x108ca4) launches _Z4axpyv as a void kernel with grid/block (1,1,1); no cudaMalloc/cudaMemcpy is performed and no buffer pointer is passed, so the pointer is created and used entirely within device code.",
+      "evidence_device": "device module contains create_invalid_ptr(int) (_Z18create_invalid_ptri) linked into axpy; the routine loads a pointer from c[0x0][0x358] (0x350), dereferences it (load at 0x360) into R0, and passes the result to vprintf with '%c\\n'; the pointer derives from create_invalid_ptr, not from any allocation.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "The sm_120 SASS decoder left key instructions undecoded (UNK), including the pointer-arithmetic and the dereferencing load, so the exact kind of invalidity and whether the access is strictly global vs. generic could not be fully confirmed; host-side allocation/size facts are not applicable because the kernel takes no arguments.",
+  "notes": "uas4.sm120.0.cubin contains no kernel text (empty stub); the actual kernel is in uas4.sm120.1.cubin. The two format strings '%d\\n' and '%c\\n' reside in .nv.global.init and vprintf is the CUDA device-printf backend. The symbol name create_invalid_ptr and the launch-only host make this a deliberate device-side invalid-pointer-use test case."
+}

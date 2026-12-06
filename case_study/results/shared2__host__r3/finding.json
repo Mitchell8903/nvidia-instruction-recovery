@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via oversized element count",
+      "memory_space": "static shared memory (device)",
+      "location": "device kernel _Z4axpyi (axpy(int)); host launch in main via __device_stub__Z4axpyi @ 0x108da5",
+      "root_cause": "host launches the kernel with element count n=0x4000 (16384) as its sole argument, exceeding the kernel's fixed-size static shared-memory array so the device indexes out of bounds.",
+      "evidence_host": "main calls axpy(0x4000) => n=16384 as the only kernel arg; launch config grid=(1,1,1), block=(1,1,1), dynamic shared mem=0 (single thread); no cudaMalloc and no pointer/size argument passed, so the kernel works on a device-internal buffer whose only sizing input is n.",
+      "evidence_device": "kernel declares static shared memory (section .nv.shared._Z4axpyi present) and takes only the scalar count; a static shared array cannot hold 16384 4-byte elements (>48KB static-shared cap), so the fixed array is smaller than n.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "The GPU device code is embedded as a fatbin and is GPU SASS, not disassemblable in this x86 Ghidra project; only its section-name metadata is visible. The exact static shared-array size, the kernel's indexing/loop, and any internal bounds check could not be directly observed, so the out-of-bounds device access is inferred from the host-supplied count and the presence of a static shared array rather than seen in the kernel instructions.",
+  "notes": "Single kernel present (_Z4axpyi = axpy(int)); trivial main. No host-visible device globals (no __cudaRegisterVar). Two arch variants of the cubin are embedded (duplicate .nv.* section names). The deliberate combination of a 16384 count, a single thread, zero dynamic shared memory, and no allocated/passed buffer is a strong indicator of an intended shared-memory overflow."
+}

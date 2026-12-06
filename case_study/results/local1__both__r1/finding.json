@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one) via unchecked kernel-argument index",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy), cubin local1.sm120.1.cubin, index read at 0x210 (IADD frame+param) and 0x230 (LDL.S8); driven by host main @ 0x108c74 launching axpy(11)",
+      "root_cause": "the kernel indexes an 11-byte local array s (valid indices 0..10) at s[n] with no bounds check, and the host passes n=11, reading one element past the array's end.",
+      "evidence_host": "main (0x108c74) launches axpy with n=11 (MOV EDI,0xb; CALL 0x108f74 -> __device_stub__Z4axpyi) using grid/block dim3(1,1,1); it performs no cudaMalloc and passes no buffer pointer, so n is the sole kernel argument.",
+      "evidence_device": "_Z4axpyi builds a local string with null terminator at frame offset 0xa (STL.U8 [R1+0xa],RZ), i.e. an 11-byte array; it then computes R0=frame+param_0 (c[0x0][0x380]) at 0x210 and executes LDL.S8 R0,[R0] at 0x230 with no preceding compare/branch, reading local[n]; with n=11 this is offset 11, one past the array.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "SASS does not give the source-declared size of the local array explicitly; it is inferred as 11 bytes from the null terminator at frame offset 0xa and the vprintf argument area beginning at offset 0x10 within the 24-byte stack frame. If the array were actually declared larger (>=12 bytes) the access would instead be an in-bounds uninitialized-memory read rather than a strict out-of-bounds read. The parameter mapping (c[0x0][0x380] = param_0) is inferred from the constant-bank layout and the single int parameter.",
+  "notes": "The kernel is named axpy but performs no a*x+y array work; it is a two-vprintf routine that prints a local string and then s[n]. The 0.0 cubin contains only metadata (no .text). The over-read stays within the allocated 24-byte local frame, so it will not fault, but it reads past the array object using an attacker/host-controlled, unvalidated index."
+}

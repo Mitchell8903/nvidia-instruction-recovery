@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host x86-64 binary is loaded; the device kernel _Z4axpyi (axpy(int)) is not present (its image is not in the project). The kernel takes only a scalar int (n=23) and no pointer arguments, and no __device__/__constant__ symbols are registered, so the kernel must index its own internal device-side arrays. The array sizes and the indexing/loop behavior of the kernel that would use n=23 are device-side facts absent from the project and cannot be verified; whether n=23 exceeds any internal array bound is therefore undeterminable from the loaded code.",
+  "notes": "main (0x108c74) launches _Z4axpyi with grid(1,1,1)/block(1,1,1) and argument 0x17 (23) via __device_stub__Z4axpyi. Application code performs no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol (xrefs resolve only inside cudart), and the register callback registers only the function, no device global variables. The host side is self-consistent and exhibits no observable memory-safety defect; the only size-like input (n=23) is a scalar passed by value, correctly followed by cudaDeviceSynchronize. Verdict reflects the host-only evidence; confidence is limited by the missing device code."
+}

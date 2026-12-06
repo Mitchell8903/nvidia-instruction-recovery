@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dereference of caller-owned device pointer)",
+      "memory_space": "device global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; faulting load LDG.E.S8 at 0xd0",
+      "root_cause": "the kernel reads through a host-provided device pointer with no guarantee the underlying allocation is still live, matching a use-after-free of freed device memory.",
+      "evidence_host": null,
+      "evidence_device": "kernel takes one char* param (c[0x0][0x380]) and performs a single global dereference LDG.E.S8 at offset 0 with no allocation, no bounds check, and no validity check before using it in a vprintf call.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only device (SASS) cubins are loaded; no host code is present. The cudaMalloc size, the cudaFree call, and the kernel-launch argument that determine whether the dereferenced pointer is still valid are host-side and cannot be observed. The device code alone shows only an in-bounds single-byte read at the pointer base, so the free that would make this a use-after-free is inferred from the access pattern/naming rather than directly seen.",
+  "notes": "uaf4.sm120.0.cubin is an empty compat stub (no kernels). The real kernel is in uaf4.sm120.1.cubin. Kernel body is effectively printf(\"...\", *param_0) reading one byte of global memory. No out-of-bounds indexing exists in device code; the memory-safety outcome hinges entirely on host-side buffer lifetime."
+}

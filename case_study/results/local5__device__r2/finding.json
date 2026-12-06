@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds / invalid local-memory read",
+      "memory_space": "local memory (per-thread)",
+      "location": "device kernel axpy (_Z4axpyi) at 0x00000080 in local5.sm120.1.cubin",
+      "root_cause": "kernel dereferences a per-thread local-memory pointer to read a byte using the host-supplied int launch argument as an index/offset without a validated bound, reading outside the local buffer's valid range/lifetime",
+      "evidence_host": null,
+      "evidence_device": "axpy has a single int parameter (no vector/scalar operands passed), imports device vprintf, and prints two local-memory pointers via \"ptr1: %p ptr2: %p\\n\" then dereferences local memory to print a byte via \"Local memory: %c\\n\"; the operands are device-resident globals and the int is the only index-like input, with no bounds operand supplied",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "No host code is loaded, so the launch-argument value, grid/block configuration, and any allocation/copy for the referenced globals are absent. Additionally, the ~2096-instruction SASS body of axpy could not be retrieved through available tooling (disassemble_function exceeds the inline limit with no offset/range option, the SASS decompiler fails with halt_baddata, and no flow xrefs or file-read tool were available), so the exact index arithmetic, presence/absence of a bounds check, the local array size, and whether the invalid access is an out-of-bounds index versus a dangling/out-of-scope local pointer could not be confirmed at the instruction level.",
+  "notes": "local5.sm120.0.cubin is a code-less compat stub. The kernel is named axpy but its printf format strings (\"Local memory: %c\", \"ptr1: %p ptr2: %p\") and single int parameter show it is really a per-thread local-memory pointer exercise. Verdict rests on the kernel's observable intent (strings, signature, data layout) rather than on reading the faulting instruction, hence the moderate confidence."
+}

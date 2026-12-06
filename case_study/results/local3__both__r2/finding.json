@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "The raw bytes of the five device-side printf format strings in .nv.global.init could not be read (Ghidra did not render them as string data), so the exact format specifiers vs. the local argument-buffer contents could not be byte-checked; and one data-dependent LDL.S8 local load in _Z4axpyi has an index derived from generic/local pointer arithmetic whose concrete range could not be fully resolved at the SASS level. Neither gap revealed an out-of-bounds condition given the fixed compiler-sized local frame.",
+  "notes": "Both host (local3, x86-64) and device (local3.sm120.1.cubin, kernel _Z4axpyi; local3.sm120.0.cubin is a code-less compat stub) are loaded. Host main launches axpy<<<1,1>>>(11): no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol in user code, no __device__ vars registered, and only a scalar int (unused by the kernel) is passed. The kernel is a compiler-generated printf sequence (5 vprintf calls) writing only into a 48-byte local frame and reading read-only constant format strings; no under-allocated or indexed device buffer exists, so no classic host/device buffer-size mismatch, OOB, or use-after-free is present."
+}

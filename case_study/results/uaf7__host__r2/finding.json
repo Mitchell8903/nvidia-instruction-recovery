@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel launch)",
+      "memory_space": "device global memory",
+      "location": "host: main (0x00108c74); second axpy launch at 0x00108db4 (__device_stub__Z4axpyPc), pointer freed at cudaFree call 0x00108d41",
+      "root_cause": "the device buffer allocated by cudaMalloc is cudaFree'd and then the same pointer (saved at [RBP-0x28]) is used as the argument of a second axpy kernel launch",
+      "evidence_host": "cudaMalloc<char>(&p,10) at 0x108ca2; p saved to [RBP-0x28] at 0x108d36; cudaFree(p) at 0x108d41; cudaDeviceSynchronize at 0x108d46; second __cudaPushCallConfiguration + axpy stub call at 0x108db4 reload the freed pointer from [RBP-0x28]",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only host code is loaded; the axpy kernel's cubin/device code is absent, so the kernel's actual memory accesses through the freed pointer cannot be directly observed. The conclusion rests on the host-side fact that a cudaFree'd device pointer is passed to a subsequent kernel launch; the kernel's single char* parameter (axpy = a*x+y) strongly implies it dereferences that pointer.",
+  "notes": "Confirmed call targets: 0x109100=cudaMalloc<char>, 0x174350=cudaMemcpy, 0x1546b0=cudaFree, 0x1477d0=cudaDeviceSynchronize, 0x11dae0=__cudaPushCallConfiguration. First launch (0x108d2d) is safe; the vulnerability is the reuse after free at the second launch. A disassembly comment marking the UAF was added at 0x108db4."
+}

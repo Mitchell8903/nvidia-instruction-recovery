@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "pointer corruption leading to invalid free",
+      "memory_space": "global memory (struct field); pointed-to buffer allocation not visible",
+      "location": "device kernel _Z6kernelP11test_struct (kernel(test_struct*)) at 0x80; stores at 0x140/0x150 in invalid_free2.sm120.1.cubin",
+      "root_cause": "the kernel loads the 8-byte field at test_struct offset 0x8, adds the fixed constant 0x400c, and writes it back, so if that field is a heap pointer it no longer points to the allocation base.",
+      "evidence_host": null,
+      "evidence_device": "LDG.E.64 R2,[R10+0x8] at 0xe0 reads struct field8; IADD.64 R2,R2,0x400c at 0x140 adds 16396; STG.E.64 [R10+0x8],R2 at 0x150 stores the altered value back into the struct, permanently offsetting the stored pointer.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present. The host-side allocation of test_struct and its offset-0x8 field, the semantic role of that field (heap pointer vs. size/length), and the subsequent operation that consumes it (free/cudaFree or a size-driven copy) cannot be observed. The device store to param_0+0x8 is itself in-bounds, so the memory-safety impact depends on host code not in the project.",
+  "notes": "The .0 cubin is a compat stub with no kernel code. The kernel's only global write is the offset-0x8 field mutation; it then calls vprintf on the mutated value. The added constant 0x400c and the artifact name 'invalid_free2' are consistent with a deliberately corrupted heap pointer that produces an invalid free host-side."
+}

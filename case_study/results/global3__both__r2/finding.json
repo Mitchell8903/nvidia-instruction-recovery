@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "device global memory",
+      "location": "device kernel axpy(char*) (_Z4axpyPc) at .text offset 0x000000d0 (LDG.E.S8 param_0+0x404); buffer allocated in host main at 0x00108c9a",
+      "root_cause": "kernel reads buffer[0x404] (offset 1028) while the host allocates only 0x401 (1025) bytes, reading 4 bytes past the end of the allocation.",
+      "evidence_host": "main at 0x00108c74 calls cudaMalloc (via 0x001090a3->0x00153d60) with size ESI=0x401 (1025 bytes), copies 11 bytes HtoD, and launches axpy with grid(1,1,1)/block(1,1,1) passing this buffer as the only kernel argument.",
+      "evidence_device": "kernel _Z4axpyPc loads param_0 from c[0x0][0x380] into R8, then at 0x000000d0 executes LDG.E.S8 R0,desc[UR4][R8.64+0x404], reading one byte at fixed offset 0x404=1028 (no thread-index scaling) and printing it via device printf with format \"%c\\n\".",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only one of the two cubins (global3.sm120.1.cubin) contains executable SASS; global3.sm120.0.cubin holds only metadata. The exact CUDA runtime error-checking around the launch was not fully traced, but the allocation size and the kernel's constant access offset are both directly observable.",
+  "notes": "Overflow amount is small and constant (offset 1028 vs. last valid index 1024). Grid/block are 1x1x1 so exactly one thread performs the single OOB byte read. The copied-in region is only 11 bytes, so the accessed offset is also far beyond initialized data."
+}

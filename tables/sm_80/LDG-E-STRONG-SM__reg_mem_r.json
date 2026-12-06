@@ -1,0 +1,174 @@
+{
+  "form_id": "LDG-E-STRONG-SM__reg_mem_r",
+  "mnemonic": "LDG.E.STRONG.SM",
+  "operand_kinds": [
+    "reg",
+    "mem_r"
+  ],
+  "sm_version": "sm_80",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 89,
+  "guard": {
+    "const_fields": {},
+    "var_fields": [
+      "negate",
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "mem_r",
+      "fixed_raw": null,
+      "const_fields": {},
+      "var_fields": [
+        "mem_off",
+        "mem_reg"
+      ],
+      "imm_base": null,
+      "meta": {
+        "sym:mem_swz": ".64"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": -1,
+      "name": "negate",
+      "offset": 15,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "mem_reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "mem_off",
+      "offset": 40,
+      "width": 6,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001ffffffff70ffffc0e100000fff",
+    "template_value": "0x000000000c1eb9000000000000000981"
+  },
+  "control_unmodeled_bits": [
+    33,
+    34,
+    35,
+    36,
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

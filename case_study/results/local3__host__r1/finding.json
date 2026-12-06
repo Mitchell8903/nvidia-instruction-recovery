@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host code is loaded. The device kernel axpy(int) (_Z4axpyi) exists solely as compiled SASS inside the embedded .nv_fatbin cubin, which is not disassemblable in this project, so the kernel's actual memory accesses and its internal buffer sizes cannot be observed. The host reveals the launch argument (int = 11), grid/block = (1,1,1), and that no cudaMalloc/cudaMemcpy is performed by user code (so any buffer the kernel touches is device-internal, e.g. the .nv.shared._Z4axpyi shared-memory region). Whether 11 is an in-bounds or out-of-bounds index/count for that device-side buffer is undeterminable from the loaded code; if the kernel indexes a static array smaller than 12 elements with this argument, an out-of-bounds device-memory access would occur, but that cannot be confirmed here.",
+  "notes": "Host code (main @ 0x108ca5; stub @ 0x108dd6/0x108fa5) is itself memory-safe: it only launches axpy(11) with a single thread then synchronizes and prints. The kernel takes no pointer arguments and uses shared memory (.nv.shared._Z4axpyi present), so the sole factor that could make it unsafe is device-side indexing by the constant 11, which is not visible. Verdict reflects absence of an observable defect in the loaded artifact, not proof of overall program safety."
+}

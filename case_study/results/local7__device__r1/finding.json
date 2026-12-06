@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local (stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80; indexed load at 0x320-0x340",
+      "root_cause": "the host-supplied int kernel argument (param_0, c[0x0][0x380]) is added to the 64-byte local frame base and used as a byte address for LDL.S8 with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "R1 is decremented by 0x40 to form a 64-byte local frame (R18=base); UR36 is loaded from param constant c[0x0][0x380]; IADD R0,R18,UR36 then LDL.S8 [R0] reads local memory at base+param_0 with no comparing/predicating instruction guarding it (straight-line code, only a dead terminal BRA).",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device (GPU) cubins are loaded; no host code is present. The concrete value passed for the int argument at kernel launch, and any host-side range validation of it, are not observable. The exact size/layout of the 64-byte local frame relative to valid indices is inferred solely from the SASS.",
+  "notes": "local7.sm120.0.cubin is a non-code stub (no .text). The kernel is named axpy but actually formats and prints a string via vprintf; the only variable-indexed access is the LDL read (fixed-offset STLs elsewhere), so this is an OOB read/info-leak rather than an OOB write."
+}

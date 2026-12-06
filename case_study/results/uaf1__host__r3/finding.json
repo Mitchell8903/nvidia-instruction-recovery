@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free of device pointer",
+      "memory_space": "cuda device global memory",
+      "location": "host function main @ 0x00108c74; cudaFree at 0x00108d39, second kernel launch via stub 0x0010901f at 0x00108da7",
+      "root_cause": "main calls cudaFree on the cudaMalloc'd device buffer and then launches the kernel again with the same dangling device pointer.",
+      "evidence_host": "cudaMalloc(&buf,10) at 0x00108cbf-region stores buf at [RBP-0x28]; first launch stub 0x0010901f called with buf at 0x00108d2d; cudaFree(buf) (0x001546b0) called at 0x00108d39; a second __cudaPushCallConfiguration + launch stub 0x0010901f call at 0x00108da7 passes the identical freed pointer [RBP-0x28]; the stub 0x00108e4f packs that pointer as the sole kernel argument for __cudaLaunchKernel_helper.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only host (x86-64) code is loaded; no device cubin/kernel is present, so the kernel's actual dereference of the freed pointer cannot be observed directly. The conclusion rests on the host-side free-then-relaunch sequence and the stub passing the dangling pointer as the kernel argument.",
+  "notes": "Buffer is 10 bytes from cudaMalloc, initialized with a 4-byte cudaMemcpy (HostToDevice) from constant 0x18c010. The first kernel launch is valid; the defect is the second launch occurring after cudaFree. Kernel func pointer is at global 0x001b60e0."
+}

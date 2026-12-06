@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is disassemblable. The axpy(int) kernel's device SASS/PTX is present only as an embedded fatbin blob and is not loaded as a separate program, so the kernel's actual memory accesses (whether the scalar argument 11 is used as a size/index into a fixed-size shared, constant, or __device__ buffer) are not observable. A device-side out-of-bounds driven by the value 11 cannot be confirmed or excluded from the loaded artifact.",
+  "notes": "main @ 0x108c74 launches _Z4axpyi (axpy(int)) with grid(1,1,1)/block(1,1,1) and a single by-value int argument = 0xb (11) via __device_stub__Z4axpyi @ 0x108da5. User host code performs no cudaMalloc/cudaFree/cudaMemcpy/cudaMemcpyToSymbol (all such xrefs are internal to static cudart), and passes no pointer or allocation size to the kernel. The host launcher is benign; any memory-safety risk would be entirely internal to the absent device kernel."
+}

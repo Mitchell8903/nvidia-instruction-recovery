@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded; no device cubin is present. The registered GPU kernel axpy(char*) (host stub at 0x108fea) is not in the project, so its actual memory accesses through the 512-byte device buffer cannot be inspected. If a vulnerability exists, it would be an out-of-bounds device access whose indexing/loop bounds are only decidable from the absent kernel code. The exact byte-length of the host source constant at 0x18c014 could not be dumped, though the 11-byte HostToDevice copy is consistent with a normal string literal.",
+  "notes": "Host flow in main (0x108c74): three cudaMalloc(512) buffers; cudaMemcpy(ptr0, src, 11, HostToDevice); axpy<<<dim3(1,1,1),dim3(1,1,1)>>>(ptr0) via cudaLaunchKernel; cudaDeviceSynchronize; no cudaFree. The 11-byte copy sits well within the 512-byte allocation and the launch is a single thread, so nothing on the host side is unsafe. ptr[1]/ptr[2] are allocated but unused (benign leak). Verdict reflects the loaded host code only."
+}

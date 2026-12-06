@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free / free of non-allocated pointer",
+      "memory_space": "device global memory",
+      "location": "main @ 0x00108bd0 (host code); cudaFree call at 0x00108bf2",
+      "root_cause": "main passes a hardcoded constant pointer (0x123458) to cudaFree without it ever being returned by any cudaMalloc/allocation call.",
+      "evidence_host": "main stores the literal 0x123458 into [rbp-0x8] and passes it in RDI to cudaFree (0x00154240); there is no cudaMalloc or any device-allocation call in the function, so the freed pointer is never a valid allocation.",
+      "evidence_device": null,
+      "confidence": 0.97
+    }
+  ],
+  "limitations": "Only the host binary is loaded; no device kernel code is present. This does not affect the verdict because the defect is fully determined by host-side code (an invalid cudaFree of an unallocated constant pointer).",
+  "notes": "main is the only user-authored function; all other 2200+ functions are the statically linked CUDA runtime. cudaFree(0x123458) is followed only by cudaDeviceSynchronize; no allocation, copy, or kernel launch occurs. The freed address is a fabricated constant, not a device allocation handle."
+}

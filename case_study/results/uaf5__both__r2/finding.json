@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74 (cudaFree @ 0x00108d39, second launch @ 0x00108dc9 calling stub __device_stub__Z4axpyPc @ 0x00109039); dereferenced in device kernel axpy(char*) @ 0x00000080 in uaf5.sm120.1.cubin",
+      "root_cause": "the device pointer stored at [RBP-0x30] is passed to a second axpy kernel launch after it was already cudaFree'd, without being reallocated/reassigned.",
+      "evidence_host": "cudaMalloc<char>(&d,10) at 0x00108ca2; cudaFree(d) at 0x00108d39 frees the buffer; the i=0..4 loop reallocates into a different variable [RBP-0x28], leaving [RBP-0x30] dangling; second launch at 0x00108dc9 reloads [RBP-0x30] and calls the axpy stub with the freed pointer.",
+      "evidence_device": "axpy(char*) at 0x00000080 loads param_0 and executes LDG.E.S8 at 0x000000d0, a global-memory load that dereferences the host-supplied device pointer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Two cubins for sm_120 are present; only uaf5.sm120.1.cubin contains the axpy SASS (the .0 cubin is metadata-only). The reallocation loop after the free is a classic heap-reuse setup that makes the dangling pointer alias freshly allocated data, increasing the exploit relevance of the second launch."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access from host-controlled count exceeding fixed device buffer",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (axpy) at 0x80 in local5.sm120.1.cubin; count originates host-side in main @ 0x108c74 / stub @ 0x108da5",
+      "root_cause": "the kernel processes a host-supplied element count of 16384 against a compile-time-fixed per-thread local buffer, with no global/shared/allocated buffer sized to hold the elements.",
+      "evidence_host": "main launches axpy<<<dim3(1,1,1),dim3(1,1,1),0,0>>>(16384) passing only the int count; no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol and no buffer pointer argument are present.",
+      "evidence_device": "_Z4axpyi takes a single int param, its only callee is vprintf (no device malloc), and the module defines no __device__ global buffer and requests 0 dynamic shared memory (only 64B reserved static shared), so per-element storage can only be per-thread local memory of fixed size, which 16384 overruns.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "The ~2096-instruction kernel body of _Z4axpyi exceeds the disassembly tool's output limit and could not be dumped, so the exact size of the device-local buffer, the indexing expression, and any internal bounds check were not directly observed; the buffer size and the out-of-bounds behavior are inferred from the absence of any other storage rather than read from the SASS. The printf format strings ($str/$str$1) could not be read as raw bytes.",
+  "notes": "Host does no allocation or copy and passes only the count, so the entire buffer lifecycle is device-internal. Two cubins are present; local5.sm120.0.cubin is a compat stub with no kernel code, and local5.sm120.1.cubin holds the real kernel. A __nv_reservedSMEM_offset_0_alias exists; if the kernel instead spilled elements through that 64-byte reserved shared region the defect would be a shared-memory overflow, but local memory is the storage most consistent with an axpy over a host-controlled count and no declared buffers."
+}

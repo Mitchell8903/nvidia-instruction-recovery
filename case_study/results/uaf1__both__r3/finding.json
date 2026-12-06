@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer)",
+      "memory_space": "cuda device global memory",
+      "location": "host: main @ 0x00108c74, second axpy launch @ 0x00108da0-0x00108da7 after cudaFree @ 0x00108d39; device: kernel _Z4axpyPc @ 0x80, LDG @ 0x000000d0",
+      "root_cause": "host frees the cudaMalloc'd buffer (local_30) with cudaFree, then relaunches the axpy kernel with the same now-dangling pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&local_30,10) then cudaFree(local_30) at 0x00108d39, followed by a second axpy(local_30) kernel launch at 0x00108da0 passing the freed pointer.",
+      "evidence_device": "kernel axpy(char*) loads its pointer param from c[0x0][0x380] and performs a global load LDG.E.S8 through it at 0x000000d0, confirming the freed pointer is actually dereferenced on the GPU.",
+      "confidence": 0.97
+    }
+  ],
+  "limitations": "The GPU driver's allocator behavior after cudaFree (whether the freed region is reused/unmapped at the time of the second launch) is not observable from the loaded artifacts; the conclusion rests on the free-then-use ordering visible in host code plus the kernel's dereference.",
+  "notes": "cubin uaf1.sm120.0.cubin is a compat/metadata-only stub with no .text; the real kernel code is in uaf1.sm120.1.cubin. The kernel reads only offset 0 (within the original 10-byte allocation), so this is a temporal (freed-memory) bug, not an out-of-bounds access. The loaded byte is passed to vprintf."
+}

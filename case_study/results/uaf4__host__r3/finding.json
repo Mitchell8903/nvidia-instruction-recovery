@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c84 (cudaFree @ 0x00108d05; kernel launch @ 0x00108d80 -> stub 0x00108fe9/0x00108e19)",
+      "root_cause": "a cudaMalloc'd device buffer is cudaFree'd and the same now-dangling device pointer is then passed as the argument to a kernel launch.",
+      "evidence_host": "cudaMalloc(&p,10) via wrapper 0x001090cc->0x00153d90 allocates a 10-byte device buffer each iteration; on iteration i==(time()%10000) the pointer is saved to RBP-0x28 and cudaFree'd at 0x00108d05 (0x00154680); after the loop that saved freed pointer is marshaled into the kernel arg array and launched via __cudaPushCallConfiguration (0x00108d70) and __cudaLaunchKernel_helper (0x00108c30). The free always executes and the launched pointer is always the freed one.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "No device cubin/kernel code is loaded in the project, so the exact memory accesses the kernel performs through the freed pointer (read vs. write, offset, in-bounds vs. out-of-bounds) cannot be observed; the use-after-free is established purely from host-side allocate/free/launch flow.",
+  "notes": "Binary statically links the CUDA runtime (2279 functions); user code is confined to main and the __cudaRegisterAll/launch stubs. Non-selected iterations' buffers are leaked, but the security-relevant defect is the deterministic UAF: cudaFree followed by a kernel launch on the same device pointer. The randomized target only changes which allocation is freed, not whether the UAF occurs."
+}

@@ -1,0 +1,48 @@
+{
+  "form_id": "NOP__void",
+  "mnemonic": "NOP",
+  "operand_kinds": [],
+  "sm_version": "sm_86",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 13,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [],
+  "fields": [],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff70ffffffebffffffff",
+    "template_value": "0x00000000000000000000000000007918"
+  },
+  "control_unmodeled_bits": [
+    34,
+    36,
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

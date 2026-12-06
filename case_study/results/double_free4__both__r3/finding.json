@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free (and resulting use-after-free of dangling device pointer)",
+      "memory_space": "device global memory",
+      "location": "host code, main @ 0x00108c64; two cudaFree calls at 0x00108d29 and 0x00108d35 (subsequent reuse at axpy launch 0x00108da3)",
+      "root_cause": "cudaFree is invoked twice on the same device pointer (stack slot [RBP-0x28]) with no reallocation between the calls, then the freed pointer is passed to a second kernel launch.",
+      "evidence_host": "cudaMalloc(&d, 10) at 0x00108c92 stores the device pointer in [RBP-0x28]; that same value is loaded and passed to cudaFree at both 0x00108d29 and 0x00108d35 with no intervening cudaMalloc/reassignment; the same freed pointer is then loaded at 0x00108d9c and passed to the axpy launch stub at 0x00108da3.",
+      "evidence_device": "kernel _Z4axpyPc (0x00000080 in double_free4.sm120.1.cubin) reads param_0 from constant bank (c[0x0][0x380]) and performs a single-byte global load LDG.E.S8 through it before calling vprintf; this in-bounds read operates on the buffer that host code has already freed, confirming the launched kernel dereferences the dangling device pointer.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts were present. The cudaMemcpy (4 bytes) and the kernel's 1-byte load are within the 10-byte allocation, so there is no out-of-bounds access; the sole defect is the duplicated cudaFree on the same device pointer, with a follow-on use-after-free from relaunching axpy on the freed buffer."
+}

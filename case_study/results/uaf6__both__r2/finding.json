@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel)",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main @ 0x00108c74, second axpy(local_38) launch after cudaFree(local_38); device kernel _Z4axpyPc @ 0x80 in uaf6.sm120.1.cubin",
+      "root_cause": "main calls cudaFree(local_38) and then launches the axpy kernel with the same freed pointer local_38, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc<char>(&local_38,10) then cudaFree(local_38); local_38 is never reassigned, yet axpy(local_38) is launched a second time; an intervening loop performs 100 cudaMalloc calls into a different variable (local_30), reusing the freed allocation.",
+      "evidence_device": "kernel _Z4axpyPc loads its char* argument (c[0x0][0x380]) and executes LDG.E.S8 at offset 0, actually dereferencing the passed pointer, so the dangling pointer is read on the GPU.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The exact runtime address reuse behavior of the CUDA allocator is not observable from the static artifacts; the conclusion relies on the fact that local_38 is freed and reused as a kernel argument, independent of whether a specific reallocation lands on the same address.",
+  "notes": "The device access (byte 0 of a 10-byte buffer) is in-bounds relative to the original allocation, so this is a temporal safety bug (use-after-free), not a spatial/OOB bug. The first axpy(local_38) launch (before cudaFree) is safe; only the second launch is affected. A second identical device image (uaf6.sm120.0.cubin) is registered for the same kernel."
+}

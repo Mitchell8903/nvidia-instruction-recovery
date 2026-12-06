@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) SASS is loaded; no host code is present. The kernel _Z4axpyPc dereferences a caller-provided global pointer (param_0) with a single 1-byte read at offset 0. Whether that pointer is dangling (cudaFree'd before launch) \u2014 i.e., a use-after-free, as the 'uaf2' naming suggests \u2014 and whether the backing allocation is at least 1 byte are host-side lifetime/allocation facts that are absent from the project and cannot be observed. No host allocation size, cudaFree call, or launch ordering is available.",
+  "notes": "Program uaf2.sm120.0.cubin is a compat stub with no kernel. Program uaf2.sm120.1.cubin contains the only kernel, _Z4axpyPc (axpy(char*)) at 0x80: it reads param_0[0] via LDG.E.S8 (global, signed byte) and prints it through vprintf. No threadIdx (S2R) and no index arithmetic are used, so the access is index-0 only \u2014 in-bounds for any live, non-empty buffer. The observable device code therefore exhibits no out-of-bounds access; a use-after-free would be established solely by unseen host-side free/launch ordering."
+}

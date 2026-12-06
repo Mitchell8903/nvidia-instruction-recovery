@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed offset, unindexed)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80, load instruction at 0xd0 in global3.sm120.1.cubin",
+      "root_cause": "kernel unconditionally reads one byte at the hardcoded offset param_0 + 0x404 (1028) with no bounds check and no thread-index scaling.",
+      "evidence_host": null,
+      "evidence_device": "param_0 is a single char* (c[0x0][0x380]); 'LDG.E.S8 R0, desc[UR4][R8.64+0x404]' loads a global byte at param_0+1028; no S2R/threadIdx use and no comparison/guard precede the load; the value is then passed to vprintf.",
+      "confidence": 0.72
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the allocation size of the buffer passed as param_0, the cudaMalloc/cudaMemcpy sizes, and the kernel launch configuration are unknown. The out-of-bounds conclusion assumes the buffer is smaller than 1029 bytes, which cannot be confirmed from device code alone.",
+  "notes": "global3.sm120.0.cubin is an empty compat stub (no .text/functions). The only real kernel is axpy(char*); its body ignores its 'axpy' semantics and simply reads a byte at a fixed 1028-byte offset and prints it, which is the signature of a deliberately planted fixed-offset OOB read."
+}

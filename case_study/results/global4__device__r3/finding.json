@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (fixed offset)",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy), instruction at 0xd0 (LDG.E.S8 R0, [R8+0x400]) in global4.sm120.1.cubin",
+      "root_cause": "kernel unconditionally loads one byte at a hardcoded offset of 1024 from the char* parameter buffer with no bounds check and no dependence on thread/grid index.",
+      "evidence_host": null,
+      "evidence_device": "param_0 (char*) loaded from c[0x0][0x380]; single global load LDG.E.S8 from param_0+0x400 (byte 1024); straight-line kernel with no S2R thread-index reads, no loop, no size parameter consumed, and no comparison guarding the access.",
+      "confidence": 0.68
+    }
+  ],
+  "limitations": "Only device code is loaded. The host-side allocation size for the buffer passed as param_0 and the kernel-launch configuration are absent, so the buffer's actual length cannot be confirmed; the OOB conclusion rests on the device code reading a fixed offset of 1024 bytes with no bounds check, which is unsafe unless the host allocated at least 1025 bytes.",
+  "notes": "global4.sm120.0.cubin has no kernel .text section (metadata/stub only). The kernel does not perform an axpy computation despite its name; it reads buffer[1024] and passes it to vprintf. No write occurs, so the defect is a read-only out-of-bounds access."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference",
+      "memory_space": "unknown",
+      "location": "device kernel _Z4axpyv (axpy) calling device function _Z18create_invalid_ptrv (create_invalid_ptr); cubin embedded in .nv_fatbin, referenced from host stub _Z4axpyv @ 0x108f87 launched by main @ 0x108ca1",
+      "root_cause": "the axpy device kernel constructs and dereferences an invalid pointer via the device routine create_invalid_ptr(), an intrinsic device-code memory-safety defect.",
+      "evidence_host": "main launches axpy<<<(1,1,1),(1,1,1)>>>() with no kernel arguments; no application-level cudaMalloc/cudaMemcpy/__cudaRegisterVar, so the host passes no buffer, size, or count and the fault is deterministic and device-internal, not host-size-controlled.",
+      "evidence_device": "cubin symbol table defines device function _Z18create_invalid_ptrv (create_invalid_ptr), and the kernel-info string \"$_Z4axpyv$_Z18create_invalid_ptrv\" at 0x19ace6 places create_invalid_ptr in the axpy kernel's call graph.",
+      "confidence": 0.75
+    }
+  ],
+  "limitations": "Only the host x86-64 ELF (with the embedded fatbin as data) is loaded; the device SASS is not disassembled, so the exact faulting instruction, the invalid pointer's provenance, and its address space (global/shared/local/generic) are not directly observable. The conclusion relies on cubin symbol/callgraph metadata (the literal name create_invalid_ptr and its link to axpy) combined with the host launch facts.",
+  "notes": "Host performs no allocation, copy, or size configuration and launches a single-threaded, argument-free kernel, so nothing on the host side is unsafe; the defect is entirely device-side. The kernel also declares shared memory (.nv.shared._Z4axpyv), so the invalid pointer could target shared or global/generic space \u2014 hence memory_space is left unknown."
+}

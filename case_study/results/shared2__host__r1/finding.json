@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via oversized host-supplied count/index",
+      "memory_space": "unknown",
+      "location": "kernel _Z4axpyi (device); launched from host main @ 0x00108c74 via __device_stub__Z4axpyi @ 0x00108da5",
+      "root_cause": "host launches axpy(int) with a hardcoded count/index of 0x4000 (16384) with no bounds check, driving the kernel's access into a fixed-size device buffer of undetermined size.",
+      "evidence_host": "main @ 0x00108c74 launches _Z4axpyi(int) with the constant argument 0x4000=16384 and grid(1,1,1)/block(1,1,1) (single thread); the stub @ 0x00108da5 marshals exactly one int param; the kernel has no pointer parameters (mangled _Z4axpyi) and the host performs no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol and registers no __device__ variable, so the kernel indexes device-internal storage bounded solely by this host-supplied value.",
+      "evidence_device": null,
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only the x86-64 host program is loaded; the device kernel _Z4axpyi exists only as an embedded fatbinary blob and could not be disassembled. The actual memory accesses of the kernel and the size of the device-side buffer (a __device__/__constant__ global and/or the shared-memory array implied by the .nv.shared._Z4axpyi section) that the count 16384 indexes are not present in the project, so whether 16384 truly exceeds the buffer bound cannot be confirmed from the loaded code.",
+  "notes": "The kernel takes a single scalar int and no device pointer, and the host allocates/copies no device memory, so the only host-controllable quantity affecting device memory safety is the constant 16384. Grid/block are (1,1,1), i.e. one thread iterating/indexing with that count. The .nv.shared._Z4axpyi section indicates the kernel uses shared memory, a plausible target of the overflow."
+}

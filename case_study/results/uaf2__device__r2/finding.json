@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free / dangling device pointer dereference",
+      "memory_space": "global",
+      "location": "device kernel _Z4axpyPc (axpy(char*)) at 0x80; the load at 0x000000d0 (LDG.E.S8 through param_0)",
+      "root_cause": "the kernel dereferences a caller-supplied global-memory pointer (param_0) and leaks the loaded byte via device printf, with no allocation or lifetime guard of its own, so a freed/dangling pointer is read.",
+      "evidence_host": null,
+      "evidence_device": "at 0x000000a0 the kernel loads param_0 (an 8-byte char* from the parameter bank c[0x0][0x380]); at 0x000000d0 LDG.E.S8 dereferences it to read 1 byte of global memory at the pointer base (no thread-index offset), which is then stored into the vprintf vararg buffer and passed to device vprintf; the kernel contains no allocation, size, or bounds logic.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device (cubin) code is loaded; no host code is present. The host-side allocation size of the char* buffer, whether/when cudaFree (or equivalent) is called on it relative to the kernel launch, and the actual pointer argument passed at launch are all absent. The use-after-free (temporal invalidity of param_0) cannot be directly confirmed from device code, which only proves the kernel unconditionally dereferences and leaks a caller-controlled global pointer.",
+  "notes": "uaf2.sm120.0.cubin is a metadata/prototype stub with no kernel code. The kernel is named 'axpy' but performs no axpy arithmetic; it merely reads *param_0 and prints it, consistent with a proof-of-concept that exfiltrates the contents of a (potentially freed) global buffer. Device code shows no spatial out-of-bounds indexing (single byte at offset 0), so the finding is purely temporal, contingent on host free/launch ordering."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free (non-allocated pointer passed to cudaFree)",
+      "memory_space": "device (cudaFree target); value is a host .text address",
+      "location": "host, main @ 0x108bd0, call to cudaFree @ 0x154240",
+      "root_cause": "cudaFree is called with a hardcoded constant 0x123458 that was never returned by cudaMalloc and actually points into the host binary's .text code section.",
+      "evidence_host": "main loads the immediate 0x123458 into RDI and calls cudaFree (0x154240) with no preceding cudaMalloc; 0x123458 lies inside the host .text segment (0x1089a0-0x18ace1), i.e. it is a host code address, not a device allocation.",
+      "evidence_device": null,
+      "confidence": 0.92
+    }
+  ],
+  "limitations": "Device kernels (invalid_free1.sm120.0/1.cubin) are registered but never launched by main, so device-side memory accesses were not analyzed; they are not relevant to this host-side defect.",
+  "notes": "main only performs cudaFree(0x123458) followed by cudaDeviceSynchronize() and returns; there is no allocation, copy, or kernel launch. The program name 'invalid_free1' corroborates an invalid-free scenario. The freed value being a host code address means it can never be a valid device pointer."
+}

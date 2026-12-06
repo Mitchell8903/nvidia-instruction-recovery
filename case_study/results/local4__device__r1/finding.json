@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local4.sm120.1.cubin; index computed at 0x41d0 (IADD R0,R18,UR36), OOB load at 0x41f0 (LDL.S8 R0,[R0])",
+      "root_cause": "the signed int kernel argument param_0 is added to the base of a fixed 0x4000-byte local buffer and used as a byte offset in LDL.S8 with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "local frame zero-initializes a 0x4000-byte (16384) buffer at [R1..R1+0x4000); param_0 loaded from c[0x0][0x380] into UR36; at 0x41d0 R0=R18(buffer_base)+param_0 and at 0x41f0 LDL.S8 loads from it; the kernel is fully linear (no compare/predicate/clamp gating param_0), so param_0 outside [0,0x4000) reads out of bounds.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Host code is not present in the project. The actual value(s) of param_0 passed at kernel launch, and whether the host validates or clamps it to [0,16384), cannot be observed; the launch grid/block configuration and any host-side allocation are also unavailable. The defect (a bounds-check-free indexed local-memory read) is definite in the device code, but whether it is actually driven out of range at runtime depends on the missing host argument.",
+  "notes": "local4.sm120.0.cubin is a metadata/compat stub with no kernels. The kernel is named axpy(int) but implements a device-printf harness that reads one signed byte at buffer_base+param_0; buffer lives in per-thread local memory (LDL/STL), not global memory."
+}

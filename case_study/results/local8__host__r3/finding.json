@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the x86-64 host binary is loaded; the device kernel _Z4axpyi (axpy(int)) is absent from the project. The host passes only the scalar int 11 to the kernel and no buffer pointer, so whether 11 is used as an out-of-bounds index into a device-side (static/__device__) array cannot be determined \u2014 that array's existence and size live entirely in the unavailable device code. No device-side memory accesses are observable.",
+  "notes": "Host user code: main @0x108cc6, axpy wrapper @0x108fc6, __device_stub__Z4axpyi @0x108df7. Launch config gridDim=(1,1,1), blockDim=(1,1,1), sharedMem=0, stream=0; single kernel argument = int 11. No user-side cudaMalloc/cudaMemcpy (only internal libcudart references), no __cudaRegisterVar globals, no pointer arguments. The host code itself contains no buffer handling and thus no observable memory-safety defect; the only plausible bug (indexing with 11) would reside in the missing device kernel."
+}

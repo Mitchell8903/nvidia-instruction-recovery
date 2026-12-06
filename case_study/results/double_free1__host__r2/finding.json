@@ -1,0 +1,25 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "cuda device global memory",
+      "location": "host, main (0x00108c64); cudaFree called at 0x00108d29 and again at 0x00108d46 on the pointer allocated at 0x00108c92",
+      "root_cause": "the device pointer returned by cudaMalloc(&p1,10) is passed to cudaFree twice without being reset between the calls",
+      "evidence_host": "cudaMalloc(&p1,10) writes p1 to [RBP-0x30]; cudaFree(p1) at 0x00108d29 (first free); the same value is reloaded from [RBP-0x30] and passed to cudaFree again at 0x00108d46 (second free); p1 is never nulled in between",
+      "evidence_device": null,
+      "confidence": 0.95
+    },
+    {
+      "type": "use after free",
+      "memory_space": "cuda device global memory",
+      "location": "host, main (0x00108c64); kernel launch stub (0x00108e39) invoked with p1 at 0x00108dad after p1 was freed at 0x00108d29/0x00108d46",
+      "root_cause": "the freed device pointer p1 is passed as an argument to a kernel launch after cudaFree, giving the GPU kernel a dangling device buffer",
+      "evidence_host": "at 0x00108dad main reloads p1 from [RBP-0x30] and passes it to the kernel device-stub after both cudaFree calls; p1 is the buffer freed at 0x00108d29 and 0x00108d46",
+      "evidence_device": null,
+      "confidence": 0.85
+    }
+  ],
+  "limitations": "Only the host CPU binary is loaded; the device/GPU kernel code (the stub at 0x00108e39 launches via cudaLaunchKernel) is not present in the project, so the kernel's actual memory accesses through the dangling pointer cannot be inspected. This does not affect the host-side double-free conclusion, which is self-contained.",
+  "notes": "Statically linked CUDA runtime; wrapper functions are symbol-named (cudaMalloc @0x00153db0, cudaFree @0x001546a0, cudaMemcpy @0x00174340), each wrapping the real API with checkCudaErrors-style error reporting. A second buffer p2 is allocated at 0x00108d3a and never freed (leak), but the memory-safety defect is the repeated free of p1 and its subsequent use in a kernel launch."
+}

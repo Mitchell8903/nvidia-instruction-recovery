@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host: main at 0x00108c74; freed by cudaFree at 0x00108d39, reused by axpy launch at 0x00108dd0 (device stub __device_stub__Z4axpyPc @0x00108e69)",
+      "root_cause": "the device buffer pointer at [RBP-0x30] is freed via cudaFree then passed to a second axpy kernel launch without being reallocated.",
+      "evidence_host": "cudaMalloc<char>(&p,10) at 0x108ca2 stores the device pointer in [RBP-0x30]; cudaFree([RBP-0x30]) at 0x108d39 frees it; a loop at 0x108d4c performs 100 cudaMalloc(10) calls (storing into a different slot [RBP-0x28]) that reclaim the freed block; axpy is then launched again with RDI=[RBP-0x30] at 0x108dd0, and that slot is never reassigned after the free.",
+      "evidence_device": null,
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only host code is disassembled; the axpy(char*) kernel body lives in the embedded .nv_fatbin section (0x19a1c0) and was not disassembled, so the kernel's exact read/write pattern through the freed pointer could not be inspected \u2014 however, the char* parameter is by definition dereferenced by the kernel, and the use-after-free is fully determined by the host-side free/relaunch sequence. The 4-byte host->device seed (source at 0x18c010) and the 10-byte allocation size are observed host-side.",
+  "notes": "The 100-iteration cudaMalloc loop between the free and the second launch is characteristic of a deliberate allocator-reuse trigger, making it likely the freed 10-byte block is handed out to one of those allocations before the stale kernel launch reads/writes it."
+}

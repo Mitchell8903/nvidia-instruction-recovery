@@ -1,0 +1,278 @@
+{
+  "form_id": "DFMA__reg_reg_reg_reg",
+  "mnemonic": "DFMA",
+  "operand_kinds": [
+    "reg",
+    "reg",
+    "reg",
+    "reg"
+  ],
+  "sm_version": "sm_100",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 53760,
+  "guard": {
+    "const_fields": {},
+    "var_fields": [
+      "negate",
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 3,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg",
+        "reuse"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": -1,
+      "name": "negate",
+      "offset": 15,
+      "width": 1,
+      "signed": false,
+      "width_status": "hypothesis",
+      "feasible_widths": [
+        1,
+        2
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "neg",
+      "offset": 72,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "abs",
+      "offset": 73,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reuse",
+      "offset": 122,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reg",
+      "offset": 32,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "abs",
+      "offset": 62,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "neg",
+      "offset": 63,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reuse",
+      "offset": 123,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "reg",
+      "offset": 64,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "abs",
+      "offset": 74,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "neg",
+      "offset": 75,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "reuse",
+      "offset": 124,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe00001fffffff0003fffff0000000fff",
+    "template_value": "0x0000000000000000000000000000022b"
+  },
+  "control_unmodeled_bits": [
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

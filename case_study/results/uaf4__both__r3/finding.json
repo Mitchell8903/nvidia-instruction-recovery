@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer read)",
+      "memory_space": "device global memory",
+      "location": "host: main @0x00108c84 (cudaFree @0x00154680 then kernel launch with saved pointer); device: _Z4axpyPc / axpy(char*) @0x80 (LDG.E.S8)",
+      "root_cause": "host frees a cudaMalloc'd device buffer and then launches axpy(char*) with that same freed pointer, which the kernel dereferences via a global load.",
+      "evidence_host": "In main, cudaMalloc(&ptr,10) result is saved to [RBP-0x28] and immediately cudaFree'd at a time-seeded random iteration; after the loop the launch stub (0x108fe9->0x108e19, single-pointer arg) is called with that freed [RBP-0x28] pointer as the only kernel argument.",
+      "evidence_device": "axpy(char*) loads param_0 from c[0x0][0x380] and executes LDG.E.S8 R2, desc[UR4][R2.64], a global-memory read dereferencing the passed device pointer (value then forwarded to vprintf).",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Both host and device code are present. cudaMalloc/cudaFree/launch identity is inferred from the statically-linked CUDA runtime call pattern (ptr-out+size, single-ptr free, cudaLaunchKernel arg marshalling) rather than exported symbol names; the exact runtime allocator behavior on reuse of the freed block is not observable, but is immaterial to the dangling-pointer conclusion.",
+  "notes": "Allocation size is 10 bytes; kernel reads only 1 byte, so this is a temporal (use-after-free) bug, not a spatial overflow. The other 9999 buffers are leaked (never freed). The second cubin (uaf4.sm120.0.cubin) contains no kernel text."
+}

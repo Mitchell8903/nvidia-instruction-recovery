@@ -1,0 +1,222 @@
+{
+  "form_id": "IMAD-X__reg_reg_reg_ureg_pred",
+  "mnemonic": "IMAD.X",
+  "operand_kinds": [
+    "reg",
+    "reg",
+    "reg",
+    "ureg",
+    "pred"
+  ],
+  "sm_version": "sm_75",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 173,
+  "guard": {
+    "const_fields": {},
+    "var_fields": [
+      "negate",
+      "pred"
+    ]
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 2,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 3,
+      "kind": "ureg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "bnot",
+        "ureg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 4,
+      "kind": "pred",
+      "fixed_raw": null,
+      "const_fields": {
+        "not": 0
+      },
+      "var_fields": [
+        "pred"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": -1,
+      "name": "pred",
+      "offset": 12,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    },
+    {
+      "slot": -1,
+      "name": "negate",
+      "offset": 15,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 0,
+      "name": "reg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 24,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "reg",
+      "offset": 64,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "ureg",
+      "offset": 32,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "bnot",
+      "offset": 63,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "pred",
+      "offset": 87,
+      "width": 3,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        3
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xe80001fffc7dff007fffff0000000fff",
+    "template_value": "0x00000000080c06000000000000000e24"
+  },
+  "control_unmodeled_bits": [
+    81,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124
+  ]
+}

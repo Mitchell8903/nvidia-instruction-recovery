@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (SASS) cubins are loaded; no host code is present. The kernel _Z4axpyPc dereferences a caller-supplied char* whose backing allocation, its size, its lifetime (whether it is cudaFree'd before launch), and the launch arguments are all host-side facts absent from the project. A use-after-free or dangling-pointer condition managed on the host cannot be confirmed or ruled out from the loaded artifacts; the device code by itself makes only a single in-bounds access.",
+  "notes": "uaf3.sm120.0.cubin has no kernel/.text section (empty stub). uaf3.sm120.1.cubin defines kernel _Z4axpyPc (axpy(char*)) at 0x80, which reads exactly one byte (LDG.E.S8) from the base of its char* parameter (c[0x0][0x380]) and prints it via vprintf with format \"%c\\n\" ($str at 0x280 = 25 63 0A 00). The access is a single offset-0 dereference with no indexing, loop, or writes, so it is in-bounds for any non-empty allocation; the device code exhibits no observable memory-safety defect on its own."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)); param loaded at 0x000004f0, OOB access at 0x00000560 (LDS.S8 R0,[R0+UR36])",
+      "root_cause": "the signed 32-bit kernel argument param_0 is used directly as a byte offset into the per-CTA shared-memory buffer with no bounds or sign check, then the loaded byte is leaked through vprintf.",
+      "evidence_host": null,
+      "evidence_device": "LDC R0,c[0x0][0x380] loads the int parameter; LDS.S8 R0,[R0+UR36] indexes the ~0x8400-byte shared buffer (base UR36=(CgaCtaId<<24)+0x400) by that value with no intervening bounds check or mask; signed load permits negative indices; result stored to local (0x570) and passed to vprintf (0x590).",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device (SASS) code is loaded; host allocation and launch arguments are absent, so the actual value/range passed for param_0 and any host-side validation cannot be observed. The shared-buffer size (~0x8400 bytes) is known from the device section, but whether the index stays in range is host-controlled and unverifiable here.",
+  "notes": "shared2.sm120.0.cubin has no kernel (compat/stub). The kernel is named axpy(int) but implements a printf-style routine that reads one shared-memory byte at a caller-supplied index and prints it, i.e. an OOB-read/info-leak primitive rather than a genuine AXPY."
+}

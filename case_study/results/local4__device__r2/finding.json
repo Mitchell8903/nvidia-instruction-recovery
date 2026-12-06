@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked index",
+      "memory_space": "local memory (per-thread stack)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local4.sm120.1.cubin; IADD at 0x41d0 and LDL.S8 at 0x41f0",
+      "root_cause": "the kernel's signed int parameter is used directly as a byte offset into a fixed 0x4000-byte local buffer with no bounds check before the LDL.S8 load.",
+      "evidence_host": null,
+      "evidence_device": "param_0 loaded from c[0x0][0x380] into UR36; at 0x41d0 IADD R0,R18(frame_base),UR36 forms frame_base+param_0; at 0x41f0 LDL.S8 R0,[R0] reads a byte from that address; the referenced buffer is only 0x4000 bytes (zero-filled at 0x100-0x41a0); no ISETP/IMNMX/AND/predicate guards the computation or load, and the result is passed to vprintf.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device code is loaded; the host-side kernel-launch argument value for param_0 (the index) and grid/block configuration are absent, so the runtime magnitude of the offset cannot be confirmed \u2014 but the kernel performs no bounds check regardless.",
+  "notes": "The 'axpy' name is misleading: the kernel does not perform a vector a*x+y operation on global arrays; it zero-fills a local buffer, prints it, then reads a single byte at an attacker/host-controlled offset and prints it. The first cubin (local4.sm120.0.cubin) is an empty stub with no kernel body."
+}

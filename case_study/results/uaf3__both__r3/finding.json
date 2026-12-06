@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc heap)",
+      "location": "host: main @ 0x00108c74 (cudaFree @ 0x00108d39, second axpy(buf) launch @ 0x00108dd3); device: kernel _Z4axpyPc @ 0x80 (LDG.E.S8 @ 0xd0)",
+      "root_cause": "the device buffer is cudaFree'd and then the same freed pointer is passed to a second axpy kernel launch, which dereferences it.",
+      "evidence_host": "main allocates buf via cudaMalloc<char>(&buf,10), launches axpy(buf), calls cudaFree(buf) at 0x00108d39, and then launches axpy(buf) again at 0x00108dd3 with the same never-reassigned pointer [RBP-0x30]; a ~10000-iteration cudaMalloc loop in between grooms the freed slot. The device stub 0x00108e6c passes buf as kernelParams[0] to cudaLaunchKernel.",
+      "evidence_device": "kernel _Z4axpyPc loads its char* argument from constant bank c[0x0][0x380] and performs LDG.E.S8 (global load) through it at 0xd0, dereferencing the freed buffer before calling vprintf.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "sm120.0.cubin is an empty compat stub (no .text); the real kernel is in sm120.1.cubin. The first axpy(buf) launch and cudaMemcpy are valid; only the second launch (after cudaFree) is unsafe. The kernel access is a 1-byte global read of the freed allocation."
+}

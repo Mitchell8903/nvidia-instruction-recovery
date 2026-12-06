@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference in kernel",
+      "memory_space": "unknown",
+      "location": "device: kernel axpy (_Z4axpyv) via helper create_invalid_ptr(int) (_Z18create_invalid_ptri); relocation \"$_Z4axpyv$_Z18create_invalid_ptri\" @ 0x19ace6",
+      "root_cause": "the launched kernel obtains a deliberately-constructed invalid device pointer from create_invalid_ptr(int) and dereferences it, producing an out-of-range/illegal memory access.",
+      "evidence_host": "main @ 0x108ca4 launches axpy<<<(1,1,1),(1,1,1)>>> with zero kernel arguments (stub __device_stub__Z4axpyv @ 0x108dd0 sets arg-count=0) and performs no cudaMalloc/cudaMemcpy/__cudaRegisterVar; it then cudaDeviceSynchronize + cudaGetLastError + prints the error string, i.e. it is built to surface a kernel memory fault.",
+      "evidence_device": "embedded fatbin metadata: .rela.text._Z4axpyv relocates kernel axpy against device function create_invalid_ptr(int) (\"$_Z4axpyv$_Z18create_invalid_ptri\"); cubin also declares .nv.shared._Z4axpyv and a .nv.global.init device global that such a pointer could reference.",
+      "confidence": 0.68
+    }
+  ],
+  "limitations": "Only the x86 host executable is loaded; the GPU device code exists solely as raw bytes in the .nv_fatbin section and is not disassembled (no NVIDIA SASS/cubin program in the project). Therefore the exact faulting instruction, how create_invalid_ptr forms the pointer, the pointer's target memory space, and any array base/size cannot be verified at the instruction level \u2014 the finding rests on the host launch/error-check pattern plus fatbin symbol/relocation metadata. Because the kernel takes no arguments and the host allocates nothing, no host-side allocation size or launch argument constrains the access.",
+  "notes": "Program appears purpose-built to demonstrate the bug: its entire host logic is 'launch axpy(), synchronize, print kernel error'. The function name create_invalid_ptr(int) and the .nv.global.init/.nv.shared sections indicate a device-side pointer deliberately made invalid (out-of-bounds or wild) and dereferenced; the exact memory space is not determinable from host-visible data alone."
+}

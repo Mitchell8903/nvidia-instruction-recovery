@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc heap)",
+      "location": "host: main @ 0x00108c74 (free @ 0x00108d41, reuse in launch @ 0x00108ddb); device: axpy(char*) @ 0x00000080 in uaf8.sm120.1.cubin",
+      "root_cause": "host frees the device buffer with cudaFree, then relaunches the axpy kernel with the same (freed) device pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&buf,10) at 0x00108ca2; buf launched into axpy at 0x00108d2d; pointer saved to RBP-0x28 at 0x00108d36; cudaFree(buf) at 0x00108d41; 10000x cudaMalloc(10) spray loop 0x00108d54-0x00108d70 to reoccupy the freed region; axpy relaunched with the freed RBP-0x28 pointer at 0x00108ddb.",
+      "evidence_device": "axpy(char*) at 0x00000080 loads param_0 from c[0x0][0x380] and dereferences it via LDG.E.S8 (global-memory read through the passed pointer) before calling vprintf.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "The two cubins are compiled for sm_120; the actual GPU architecture selected at runtime and whether a matching cubin/PTX is JIT-loaded is not observable, but the loaded axpy kernel does dereference the pointer. The spray loop's success in reallocating the exact freed chunk depends on the CUDA runtime allocator, which is not part of the loaded artifacts.",
+  "notes": "Only uaf8.sm120.1.cubin contains the axpy kernel and vprintf; uaf8.sm120.0.cubin contains no functions. The 10000-allocation spray loop between free and reuse is a deliberate heap-grooming pattern indicating an exploitable UAF rather than an incidental dangling pointer. The buffer is 10 bytes with 4 bytes initialized; the kernel reads 1 byte."
+}

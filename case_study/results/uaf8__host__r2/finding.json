@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host code, main @ 0x00108c74; freed at 0x00108d41 (cudaFree), stale pointer reused at 0x00108dd4-0x00108ddb into axpy stub axpy @ 0x00109044",
+      "root_cause": "a device buffer freed by cudaFree is saved and later passed as the char* argument to a second axpy kernel launch, so the kernel dereferences a dangling device pointer.",
+      "evidence_host": "cudaMalloc(&d,10) at 0x108ca2 stores device ptr in [RBP-0x38]; [RBP-0x28]=[RBP-0x38] at 0x108d36; cudaFree([RBP-0x38]) at 0x108d41; 10000x cudaMalloc(10) loop churns the allocator; second __cudaPushCallConfiguration + axpy([RBP-0x28]) launch at 0x108dc8-0x108dd8 passes the freed pointer, followed by cudaDeviceSynchronize.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device kernel axpy is present only as .nv_fatbin data and was not disassembled, so the kernel's actual read/write accesses through the freed char* buffer cannot be directly observed; the conclusion rests entirely on the host-side sequence of free-then-relaunch on the same device pointer.",
+  "notes": "Buffer is 10 bytes but only 4 are initialized via cudaMemcpy (kind=1, HostToDevice); this is incidental. First launch (0x108d1d) uses the buffer while valid; only the second launch is unsafe. The large cudaMalloc loop between free and reuse strongly favors reallocation of the freed region, making the UAF observable/exploitable rather than benign."
+}

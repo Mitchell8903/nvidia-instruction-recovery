@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host code, main at 0x00108c74; freed by cudaFree at 0x00108d41, freed pointer reused in kernel launch (axpy host stub 0x00109044) at 0x00108dd4",
+      "root_cause": "the device buffer allocated by cudaMalloc is released with cudaFree, then the same saved pointer ([RBP-0x28]) is passed to a second axpy kernel launch without reallocation.",
+      "evidence_host": "cudaMalloc<char> allocates a 10-byte device buffer (0x00108ca2) stored at [RBP-0x38]; pointer copied to [RBP-0x28] at 0x00108d36; cudaFree([RBP-0x38]) at 0x00108d41; a 10000-iteration cudaMalloc churn loop follows without updating the saved pointer; the freed [RBP-0x28] is then used as the argument to the axpy kernel launch stub (0x00109044) at 0x00108dd4-0x00108ddb.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only host code is loaded; the device kernel axpy(char*) (_Z4axpyPc) body is not present, so its actual dereference of the freed pointer cannot be directly observed \u2014 the conclusion rests on the host passing a cudaFree'd device pointer into the kernel launch.",
+  "notes": "Kernel identified as axpy(char*) via cudaRegisterFunction at 0x001090bd (name _Z4axpyPc). The intervening 10000x cudaMalloc loop appears deliberately placed to force reuse of the freed device allocation, making the UAF observable. The original pointer at [RBP-0x38] is likewise never reassigned after the free."
+}

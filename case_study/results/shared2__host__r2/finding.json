@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds write (index exceeds fixed buffer)",
+      "memory_space": "shared memory",
+      "location": "device kernel axpy(int) (_Z4axpyi); driven by host device-stub __device_stub__Z4axpyi at 0x00108da5 and main at 0x00108c74 (host)",
+      "root_cause": "host launches axpy with n=16384, a count far larger than any static __shared__ array the kernel can declare (>48KB shared limit), so the kernel's n-bounded indexing of static shared memory overruns the array.",
+      "evidence_host": "main (0x00108c74) passes EDI=0x4000 (16384) as the sole int argument to the axpy device stub; launch config is grid(1,1,1)/block(1,1,1) with dynamic sharedMem=0, stream=0 (__cudaPushCallConfiguration args R8D=0,R9D=0); no cudaMalloc/cudaMemcpy is reachable and the kernel has no pointer parameter, so the operand buffer is static shared memory.",
+      "evidence_device": "embedded cubin contains a static shared section '.nv.shared._Z4axpyi', confirming axpy uses static (not dynamic) shared memory; the exact array size and access loop are not available because the device SASS is not disassembled.",
+      "confidence": 0.58
+    }
+  ],
+  "limitations": "Only the host x86-64 binary is loaded as an analyzable program. The device kernel is present only as an opaque embedded SASS cubin that cannot be disassembled, so the kernel's declared shared-array size and its exact indexing/loop bounds are not directly observable; the conclusion relies on the host-supplied n=16384 exceeding the architectural static-shared-memory limit combined with the cubin's static-shared section, rather than on device instructions.",
+  "notes": "Single kernel, single launch, single thread. No host-side global device buffers are allocated (no cudaMalloc), and no dynamic shared memory is requested at launch, which is why the vulnerable buffer is static shared memory rather than global. Program name 'shared2' is consistent with a shared-memory bounds defect."
+}

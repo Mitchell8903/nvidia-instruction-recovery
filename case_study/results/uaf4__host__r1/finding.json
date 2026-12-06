@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host: main @ 0x00108c84; cudaFree via wrapper 0x00154680 at 0x00108d05; freed pointer (local_28) passed to cudaLaunchKernel stub 0x00108fe9 at call 0x00108d80",
+      "root_cause": "the host cudaFree's a device buffer and then launches a kernel with that same, un-reassigned freed pointer as its argument",
+      "evidence_host": "cudaMalloc(&local_30,10) allocates a 10-byte device buffer each loop iteration; when i == rand()%10000 the pointer is copied to local_28 and immediately cudaFree'd; local_28 is never reassigned and is passed to the kernel-launch stub (cudaLaunchKernel) after the loop, so a freed device pointer is used; rand()%10000 always lies in the loop range [0,9999], so the free always occurs",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device kernel code is not present in the project (host binary only), so the actual dereference of the freed device pointer inside the GPU kernel cannot be observed; the conclusion rests on the host-side cudaFree-then-cudaLaunchKernel sequence with the same pointer.",
+  "notes": "CUDA runtime is statically linked; wrappers identified: 0x00153d90=cudaMalloc, 0x00154680=cudaFree, 0x0011dab0=__cudaPushCallConfiguration, 0x00108c30=cudaLaunchKernel, 0x001090f2=dim3 ctor. Source object name 'tmpxft_..._uaf.cudafe1.cpp' corroborates a use-after-free test case."
+}

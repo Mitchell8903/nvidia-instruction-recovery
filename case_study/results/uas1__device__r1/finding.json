@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/dangling pointer dereference (out-of-bounds local read)",
+      "memory_space": "local memory (thread stack)",
+      "location": "device kernel _Z4axpyv (axpy); dereference at 0x001d0 (LDL.S8 R18,[R18]); pointer source _Z18create_invalid_ptrv at 0x280",
+      "root_cause": "the kernel dereferences a pointer produced by create_invalid_ptr (P = stackptr + c[0x0][0x2f8]) that does not point within the 0x18-byte local frame, yielding an out-of-bounds/dangling local-memory read.",
+      "evidence_host": null,
+      "evidence_device": "axpy allocates only 0x18 bytes of local stack (IADD R1,R1,-0x18); it loads a 64-bit value from c[0x0][0x2f8]/0x2fc (the return of the symbol create_invalid_ptr, whose body is LDC R4,c[0x0][0x2f8]), forms P=stackptr+value, passes P to vprintf ($str), then executes LDL.S8 [P] (0x1d0) to read a byte through that manufactured pointer and prints it ($str$1); the LDL opcode marks the target as thread-local memory and the address is not an in-frame offset.",
+      "confidence": 0.82
+    }
+  ],
+  "limitations": "Only device cubins are loaded (the sibling uas1.sm120.0.cubin is a compat stub with no .text). No host code is present, so the kernel-launch context is unavailable; however this kernel takes no parameters and the invalid pointer is generated entirely device-side, so host facts are not required. The concrete runtime value of c[0x0][0x2f8] (driver/ABI-populated) and the printf format-string contents ($str/$str$1) are not materialized in the cubin.",
+  "notes": "Symbol names are decisive: _Z18create_invalid_ptrv ('create_invalid_ptr') feeds the exact value that is later dereferenced via LDL.S8 in _Z4axpyv ('axpy'). Pattern is a minimal PoC: p = create_invalid_ptr(); printf(\"%p\", p); printf(\"%d\", *p);. The kernel also declares shared/reserved-SMEM sections, but the faulting access is a local-space load, so the affected buffer is thread-local stack memory."
+}

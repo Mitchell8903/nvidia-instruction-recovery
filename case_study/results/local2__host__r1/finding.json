@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is analyzable. The device kernel _Z4axpyi (axpy(int)) exists only as an undisassembled .nv_fatbin blob (0x0019a1a0-0x0019c7e7), so its memory accesses and the sizes of any __device__ global arrays it uses are not observable. The host passes a hardcoded count n=11 to axpy<<<1,1>>>(11) with no host-side buffer allocated and no device variables registered; if the kernel writes into a fixed-size device array using this count, that out-of-bounds access would be entirely within the unavailable device code and cannot be confirmed or ruled out from the host artifact.",
+  "notes": "Host code (main @0x00108c74, stub @0x00108da5) is memory-clean: no cudaMalloc/cudaMemcpy/cudaFree, no pointer arithmetic; kernel takes only a scalar int. Verdict reflects the absence of any observable defect in the loaded host code, not positive proof the whole program is safe; the determinative device kernel is not present for inspection."
+}

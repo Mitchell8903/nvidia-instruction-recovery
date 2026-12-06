@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64) code is loaded; the device kernel image (_Z4axpyv / axpy) is not present. The kernel takes zero parameters and the host passes no arguments and registers no device global/constant variables, so whatever memory the kernel accesses is defined entirely within the absent device code. The kernel's actual memory accesses, the sizes/bounds of any device-side global arrays, and any in-kernel indexing cannot be observed, so a device-side out-of-bounds access (if any) is undeterminable from this artifact.",
+  "notes": "main launches axpy<<<1,1,1 / 1,1,1>>>() with an empty kernel-parameter array. No user-side cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol; cudaMalloc is referenced only by internal libcudart, not application code. Only one kernel is registered (__nv_cudaEntityRegisterCallback), with no __cudaRegisterVar entries. The host code is a clean, minimal launcher with no device-memory management, so no host-side memory-safety defect exists; the 'safe' verdict is scoped to the loaded host artifact."
+}

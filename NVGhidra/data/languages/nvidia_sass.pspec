@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Processor spec, SHARED BY EVERY sm_XX variant: the register model the
+     generated .slaspec files define is the same across the recovered
+     generations, so there is nothing per-SM to say here. -->
+<processor_spec>
+  <programcounter register="PC"/>
+</processor_spec>

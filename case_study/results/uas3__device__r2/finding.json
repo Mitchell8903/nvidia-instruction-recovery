@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/wild pointer dereference",
+      "memory_space": "generic/global (device)",
+      "location": "kernel axpy() (_Z4axpyv), section .text._Z4axpyv @0x80; invalid pointer produced by inlined create_invalid_ptr(int); device code",
+      "root_cause": "the kernel fabricates a deliberately invalid pointer via create_invalid_ptr(int) and dereferences it (read printed via vprintf \"%c\\n\") without it referring to any valid allocation.",
+      "evidence_host": null,
+      "evidence_device": "kernel _Z4axpyv references/inlines _Z18create_invalid_ptri (create_invalid_ptr(int)); it is not an import and has no own text section; the only external call target is vprintf; string table/.nv.global.init contain format strings \"%p\\n\", \"%c\\n\", \"%d\\n\", and the decoded prologue builds printf argument buffers and issues CALL.ABS.NOINC to vprintf \u2014 the \"%c\" path requires dereferencing the fabricated pointer.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present, so the buffer/allocation size that create_invalid_ptr derives from, the kernel launch configuration, and any host-side bounds are unknown. Additionally, Ghidra's NVIDIA_SASS decoder failed to decode roughly 0x2e0-0x5ff of the kernel body, so the exact dereferencing load instruction could not be read directly; the finding rests on the create_invalid_ptr symbol plus the vprintf %p/%c usage.",
+  "notes": "uas3.sm120.0.cubin is an empty compat ELF with no kernels. The affected kernel axpy() takes no parameters, so all pointers originate from constant-bank/global data and the inlined create_invalid_ptr rather than host-passed arguments. Merely printing a pointer value (%p) would be benign, but the accompanying %c formatting indicates an actual dereference of the fabricated pointer."
+}

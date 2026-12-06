@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling / out-of-bounds pointer to local frame returned from device function",
+      "memory_space": "local (per-thread) memory",
+      "location": "device: create_invalid_ptr(int) ($_Z4axpyv$_Z18create_invalid_ptri) at 0x200 in uas2.sm120.1.cubin, produced value consumed by kernel axpy (_Z4axpyv) at 0x80",
+      "root_cause": "create_invalid_ptr converts its own local stack allocation to a generic address and returns it (with an argument-derived, unchecked offset) after the frame is deallocated, yielding an invalid pointer that the caller dereferences.",
+      "evidence_host": null,
+      "evidence_device": "At 0x200 R1 is decremented by 0x28 to allocate a local frame; c[0x0][0x2f8/0x2fc] (local-window base) is added to the frame address (IADD.64 R16,R4,UR4) to form a generic pointer into local memory; the return value R4:R5 is set to R16 or to an offset from R18+1 (arg-controlled, ISETP.GT.U32 R18,0x3 with no clamp); R1 is restored (+0x28, frame freed) at 0x470 before RET at 0x480, so the returned pointer targets a dead local frame. Kernel axpy at 0x80 stores a loaded value (R0) and prints it with \"%d\\n\", consuming this pointer's target.",
+      "confidence": 0.78
+    }
+  ],
+  "limitations": "Only device (SASS) cubins are loaded; no host code is present, so the kernel-launch configuration, any host-side allocations, and how/whether the printed value is used further are not observable. Several sm_120 instructions in axpy (0x0b0, 0x130, 0x140) and create_invalid_ptr (0x3b0, 0x3e0) are not fully decoded by Ghidra, so the exact caller-side dereference of the returned pointer is inferred from surrounding code and the function's own name/semantics rather than a fully decoded load. uas2.sm120.0.cubin contains no code.",
+  "notes": "The helper's mangled name is literally create_invalid_ptr(int); its observable behavior (returning a generic pointer into a just-freed local frame, offset by an unchecked argument) matches that name. This is device-side only; conclusion does not rely on any host facts."
+}

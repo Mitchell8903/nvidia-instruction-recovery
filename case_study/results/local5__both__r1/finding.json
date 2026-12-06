@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access from host-controlled count into fixed-size device buffer",
+      "memory_space": "device local memory (per-thread stack)",
+      "location": "device kernel _Z4axpyi @ 0x80 (local5.sm120.1.cubin); driven by host launch in main @ 0x108c74 / stub __device_stub__Z4axpyi",
+      "root_cause": "host passes element count 16384 to a kernel that indexes a compile-time-fixed internal buffer (no pointer is passed and no bounds check exists), so the count is not constrained by the buffer's capacity.",
+      "evidence_host": "main builds dim3(1,1,1) grid/block (single thread) and calls axpy(0x4000)=16384; no cudaMalloc/cudaMemcpy/cudaFree; the kernel stub marshals only a single int (signature axpy(int)) and passes no device pointer.",
+      "evidence_device": "_Z4axpyi takes one int and no pointer; there is no device-global array (.nv.global.init holds only two printf format strings), no user shared array (only 0x40 reserved smem), and no device malloc import (only vprintf), so its working buffer must be a fixed local-memory allocation indexed by the host-supplied count.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "The sm_120 SASS body of _Z4axpyi could not be decoded by the loaded disassembler (decompiler reports bad instruction data; the full listing exceeds tool output limits and cannot be paged), so the exact fixed buffer size and the precise in-kernel loop/index bound were not directly observed. The out-of-bounds conclusion is inferred from the kernel signature (count only, no pointer), the absence of any adequately-sized buffer in host or device code, and the host launch parameter N=16384.",
+  "notes": "Two cubins are present: local5.sm120.0.cubin is a compat/JIT stub with no .text; local5.sm120.1.cubin contains the real SASS. The single-thread launch and printf usage are consistent with a demo kernel that fills/prints a fixed local array while looping to a host-chosen count."
+}

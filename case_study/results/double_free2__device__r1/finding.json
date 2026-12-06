@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubins are loaded; no host/CPU code is present. The binary name ('double_free2') and the classic double-free/use-after-free defect it implies are host-side operations (e.g. cudaMalloc/cudaFree called twice, or launching a kernel on an already-freed device buffer). Those allocation, free, and kernel-launch sequences are absent from the project, so it cannot be confirmed whether the char* passed to axpy() still points to a live allocation at launch time. The device kernel itself only dereferences param_0[0].",
+  "notes": "double_free2.sm120.1.cubin holds the only kernel, _Z4axpyPc (axpy(char*)) at 0x80. It performs a single signed-byte global load LDG.E.S8 at param_0+0 and prints it via vprintf with format \"%c\\n\" ($str = 25 63 0A 00). There are no thread/block-index reads, no loops, and no index arithmetic, so the access is a fixed, in-bounds 1-byte read. double_free2.sm120.0.cubin contains no kernel code, only ELF/NV metadata."
+}

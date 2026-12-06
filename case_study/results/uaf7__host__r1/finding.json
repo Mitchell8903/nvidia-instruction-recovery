@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host function main @ 0x00108c74; free at cudaFree call 0x00108d41, reuse at kernel launch stub call 0x00108db4 (arg from [RBP-0x28])",
+      "root_cause": "the device buffer from cudaMalloc(&ptr,10) is released by cudaFree(ptr) and then a copy of that same pointer is passed as the argument to a second kernel launch.",
+      "evidence_host": "cudaMalloc(&ptr,10) @0x108ca2 stores ptr at [RBP-0x30]; ptr copied to [RBP-0x28] @0x108d36; cudaFree(ptr) @0x108d41 frees it; second __cudaPushCallConfiguration+launch stub 0x10901d @0x108db4 is called with RDI=[RBP-0x28], the freed pointer; the stub 0x108e4d forwards that pointer into the __cudaLaunchKernel args array.",
+      "evidence_device": null,
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only the host (x86-64) binary is loaded; no device/GPU kernel code is present. The kernel's actual dereference of the freed pointer and the exact bytes it accesses cannot be observed, but the host unambiguously frees the device buffer and then launches a kernel using that freed pointer.",
+  "notes": "Statically-linked CUDA runtime host binary. Allocation size is 10 bytes; only 4 bytes are initialized via cudaMemcpy before the first (valid) launch. The single-argument kernel is invoked twice with grid/block (1,1,1); the second invocation occurs after cudaFree, constituting the use-after-free."
+}

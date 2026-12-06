@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "shared3.sm120.0.cubin contains no kernel body (compatibility/metadata stub only); the analyzed kernel code comes from shared3.sm120.1.cubin. Both host and device code for the relevant kernel are present, so no cross-side facts were missing.",
+  "notes": "Host main (0x108c74) launches kernel _Z4axpyi with a single int arg = 23 (0x17), grid(1,1,1)/block(1,1,1), and no device pointer. The kernel (_Z4axpyi @ 0x80 in shared3.sm120.1.cubin) uses a 32-byte static __shared__ char buffer at shared offset 0x400 (the .nv.shared allocation is exactly 0x420 bytes). It initializes offsets 0..31, prints substrings via vprintf, then performs its only indexed access: LDC param (=23) -> IADD base+23 -> LDS.S8 shared[0x417]. Index 23 is within [0,31], so the shared-buffer access is in bounds; no out-of-bounds read/write is present."
+}

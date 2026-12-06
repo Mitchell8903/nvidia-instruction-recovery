@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host CPU binary is loaded; the device kernel _Z4axpyi (axpy(int)) is not present ('device image: not loaded in this project'). The kernel's buffer definitions, their sizes, and all load/store accesses are therefore unobservable, so a device-side out-of-bounds access driven by the launch argument n=11 cannot be confirmed or ruled out. No host-side allocation size or device-global registration exists to cross-check against, because the host performs none.",
+  "notes": "Host registers exactly one kernel, axpy/_Z4axpyi, taking a single int. main launches axpy<<<dim3(1,1,1),dim3(1,1,1)>>>(11) at ~0x108cfd. There are no user-code calls to cudaMalloc/cudaMallocManaged/cudaMemcpy/cudaFree/__cudaRegisterVar (verified via xrefs), so the host neither allocates, copies, frees, nor exposes any device buffer; it passes only the scalar count n=11 to a single-thread launch. The only conceivable defect (indexing a device array with n=11) would reside in the absent device code."
+}

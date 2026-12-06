@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device (GPU) cubin code is loaded; no host code is present. The kernel _Z4axpyPc (axpy(char*)) receives a raw char* with no size parameter, so the buffer's allocation size, its lifetime, and whether the host frees it before the launch are all unobservable. A use-after-free or free-before-launch is a host-side temporal property that cannot be confirmed or ruled out from device code, and a zero-length allocation cannot be excluded.",
+  "notes": "Kernel axpy(char*) at 0x80 in uaf8.sm120.1.cubin performs a single LDG.E.S8 (one signed byte) at offset 0 of param_0, then passes the value to vprintf. No thread-index scaling, no loop, no pointer arithmetic, so the read is in-bounds for any non-empty live allocation; no out-of-bounds access exists in the device code itself. The companion uaf8.sm120.0.cubin has no .text kernel section (metadata/compat stub only). The filename hint 'uaf' (use-after-free) points to a host-side defect that is not part of the loaded artifacts."
+}

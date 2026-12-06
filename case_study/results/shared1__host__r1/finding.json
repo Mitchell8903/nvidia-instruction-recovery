@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via host-supplied index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)); triggered from host main at 0x108cf8 (arg=0xb) via device stub 0x108f74/0x108da5",
+      "root_cause": "host launches axpy with a hardcoded index argument 11 and a single thread, and the kernel uses that constant to index a fixed-size __shared__ buffer without a bounds check.",
+      "evidence_host": "main (0x108c74) launches _Z4axpyi with a hardcoded int argument 11 (MOV EDI,0xb at 0x108cf8), grid/block dims all (1,1,1) so only one thread runs (making 11 the operative index, not threadIdx), and performs no cudaMalloc/cudaMemcpy or bounds handling at all.",
+      "evidence_device": "the only observable device metadata is the embedded cubin's .nv.shared._Z4axpyi section, indicating the kernel allocates shared memory; the kernel's actual indexing and the shared array's size are in un-disassemblable SASS.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only the x86-64 host binary is analyzable; the device kernel body is embedded as SASS in .nv_fatbin and cannot be disassembled in Ghidra. The size of the __shared__ buffer indexed by 11 is therefore unknown, so the out-of-bounds conclusion is inferred from the host-supplied constant index, the single-thread launch, and the presence of a .nv.shared section rather than from direct observation of the kernel's bounds logic.",
+  "notes": "No device memory is allocated or copied on the host side; the kernel takes only a scalar int (11). Program name 'shared1' and the .nv.shared._Z4axpyi section reinforce a shared-memory indexing bug. If the shared array actually has >= 12 elements, index 11 would be in-bounds and the artifact would be safe \u2014 hence the moderate confidence."
+}

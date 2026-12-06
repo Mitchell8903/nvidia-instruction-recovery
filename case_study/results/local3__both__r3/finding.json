@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read",
+      "memory_space": "local (per-thread stack) memory",
+      "location": "device kernel _Z4axpyi (local3.sm120.1.cubin), ~0x280-0x3e0 (pointer advance IADD.64 R26,R26,R16; LDL.S8 [R28+R16]; passed to vprintf as %s)",
+      "root_cause": "an 11-byte null-terminated local string buffer is indexed/advanced by an offset that exceeds its size, then dereferenced via LDL.S8 and printed with %s, reading past the buffer.",
+      "evidence_host": "kernel launched <<<dim3(1,1,1),dim3(1,1,1)>>> with a single int arg (11); no cudaMalloc/cudaMemcpy/cudaFree in the launch path, and the arg is not read by the device, so no host buffer bounds constrain the access.",
+      "evidence_device": "kernel builds a null-terminated 11-byte local buffer 'A' at frame[0..0xa]; it advances the pointer to A by a computed, buffer-size-unbounded offset (IADD.64 R26,R26,R16) and both loads a byte (LDL.S8 [R28+R16]) and passes the advanced pointer to vprintf as a %s string, reading beyond the buffer.",
+      "confidence": 0.58
+    }
+  ],
+  "limitations": "The exact format-string bytes (.nv.global.init at 0x600) and the exact numeric value of the computed offset could not be read directly with the available tools, and the sm_120 SASS disassembler is a v1.0 module whose operand semantics for the generic-address IADD/IADD.64 sequence may be imperfect; the OOB conclusion rests on the pointer-advance-then-dereference dataflow rather than a decoded offset constant.",
+  "notes": "Both cubins target sm_120 and describe the same kernel; only .1.cubin contains code. The kernel is named 'axpy' but performs only vprintf output of two constructed local strings. Single-thread launch rules out data races; there is no host-managed device allocation, so use-after-free/oob-write from host mismatch is not possible."
+}

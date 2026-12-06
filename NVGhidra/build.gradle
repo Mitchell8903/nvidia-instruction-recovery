@@ -1,0 +1,31 @@
+// Builds the NVGhidra extension against a Ghidra installation.
+//
+// Requires GHIDRA_INSTALL_DIR (env var or -PGHIDRA_INSTALL_DIR) and Gradle >= 8.5
+// (see <GHIDRA_INSTALL_DIR>/Ghidra/application.properties). Build with:
+//
+//     export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.1.2_PUBLIC
+//     gradle                       # produces dist/*_NVGhidra.zip
+//
+// Before building, (re)generate the SLEIGH from the recovered tables (repo root).
+// One .slaspec per architecture, plus the .ldefs declaring them as variants:
+//
+//     python -m scripts.cli sleigh --sm all
+//
+// Every .slaspec in data/languages is compiled to .sla automatically by Ghidra's
+// language build, so whichever variants were generated are what ships.
+
+//----------------------START "DO NOT MODIFY" SECTION------------------------------
+def ghidraInstallDir
+
+if (System.env.GHIDRA_INSTALL_DIR) {
+	ghidraInstallDir = System.env.GHIDRA_INSTALL_DIR
+}
+else if (project.hasProperty("GHIDRA_INSTALL_DIR")) {
+	ghidraInstallDir = project.getProperty("GHIDRA_INSTALL_DIR")
+}
+else {
+	throw new GradleException("GHIDRA_INSTALL_DIR is not defined!")
+}
+
+apply from: new File(ghidraInstallDir).getCanonicalPath() + "/support/buildExtension.gradle"
+//----------------------END "DO NOT MODIFY" SECTION-------------------------------

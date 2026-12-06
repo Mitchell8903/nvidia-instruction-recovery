@@ -1,0 +1,47 @@
+{
+  "form_id": "UCGABAR_WAIT__void",
+  "mnemonic": "UCGABAR_WAIT",
+  "operand_kinds": [],
+  "sm_version": "sm_120",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 6,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [],
+  "fields": [],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff22ffffffffffffffff",
+    "template_value": "0x00000000080000000000000000007dc7"
+  },
+  "control_unmodeled_bits": [
+    64,
+    66,
+    67,
+    68,
+    70,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "form_id": "F2I-U64-F64-TRUNC__reg_reg",
+  "mnemonic": "F2I.U64.F64.TRUNC",
+  "operand_kinds": [
+    "reg",
+    "reg"
+  ],
+  "sm_version": "sm_86",
+  "toolkit_version": "13.1.115",
+  "word_bits": 128,
+  "n_samples": 254,
+  "guard": {
+    "const_fields": {
+      "negate": 0,
+      "pred": 7
+    },
+    "var_fields": []
+  },
+  "slots": [
+    {
+      "index": 0,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "abs": 0,
+        "bnot": 0,
+        "neg": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    },
+    {
+      "index": 1,
+      "kind": "reg",
+      "fixed_raw": null,
+      "const_fields": {
+        "bnot": 0,
+        "reuse": 0
+      },
+      "var_fields": [
+        "abs",
+        "neg",
+        "reg"
+      ],
+      "imm_base": null,
+      "meta": {}
+    }
+  ],
+  "fields": [
+    {
+      "slot": 0,
+      "name": "reg",
+      "offset": 16,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "reg",
+      "offset": 32,
+      "width": 8,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        7,
+        8
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "abs",
+      "offset": 62,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "neg",
+      "offset": 63,
+      "width": 1,
+      "signed": false,
+      "width_status": "confirmed",
+      "feasible_widths": [
+        1
+      ]
+    }
+  ],
+  "opcode": {
+    "template_mask": "0xfc0001ffffffff703fffff00ff00ffff",
+    "template_value": "0x000000000030d8000000000000007311"
+  },
+  "control_unmodeled_bits": [
+    64,
+    65,
+    66,
+    67,
+    71,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+  ]
+}

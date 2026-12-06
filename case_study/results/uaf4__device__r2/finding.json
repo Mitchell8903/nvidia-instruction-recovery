@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer dereference)",
+      "memory_space": "global memory",
+      "location": "device kernel _Z4axpyPc (uaf4.sm120.1.cubin); dereference at 0x000000d0 (LDG.E.S8), pointer param_0 loaded at 0x000000a0",
+      "root_cause": "the kernel unconditionally dereferences a caller-supplied global pointer (param_0[0]) with no validation, reading whatever memory the host pointer refers to at launch time.",
+      "evidence_host": null,
+      "evidence_device": "single 1-byte global load (LDG.E.S8) through the caller-provided char* param_0 at offset 0, with no bounds/validity check; result forwarded to vprintf. This is the only access to the buffer and is the 'use' site of the defect.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present. The allocation, any free(), the pointer passed to the launch, and the buffer's validity/lifetime at kernel-launch time are not observable, so the free that makes param_0 dangling cannot be directly confirmed. The device access (param_0[0], one byte) is in-bounds for any allocation of >=1 byte, so the safety outcome is entirely determined by host-side lifetime management that is absent from the project.",
+  "notes": "uaf4.sm120.0.cubin is an empty stub (no .text/kernels). The real kernel merely reads param_0[0] and printf's it via vprintf; there is no device-side OOB indexing or write. The finding rests on the kernel dereferencing a raw, unvalidated global pointer whose lifetime is host-controlled and unobservable here."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via oversized kernel launch count",
+      "memory_space": "device global/shared memory",
+      "location": "device kernel axpy (_Z4axpyi); launched from host main at 0x108cfd via stub __device_stub__Z4axpyi at 0x108da5",
+      "root_cause": "host launches axpy with a hardcoded element count n=0x4000 (16384) that is not bounded by any host allocation, driving indexing into fixed-size device/shared arrays.",
+      "evidence_host": "main (0x108c74) launches _Z4axpyi (axpy(int)) with gridDim=dim3(1,1,1), blockDim=dim3(1,1,1) and the sole argument n=0x4000=16384; the application makes no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol calls and never calls __cudaRegisterVar, so the kernel is passed only the scalar count and its buffers are fixed-size device/shared arrays whose bound the host never sets.",
+      "evidence_device": "embedded cubin for _Z4axpyi has .nv.shared and .nv.global.init sections indicating fixed-size shared and global arrays, but the SASS could not be disassembled to confirm the index/loop bound against n.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "The device kernel exists only as compiled SASS inside the embedded fatbin (__fatDeviceText); it is not present as a separate analyzable program and could not be disassembled with the available x86 tooling. Therefore the device array sizes and the kernel's actual indexing/loop bounds \u2014 the direct proof that n=16384 exceeds the buffer \u2014 are not observable. The verdict rests on host-side facts (oversized hardcoded count, no host-side bounding allocation, kernel takes only a scalar count) plus cubin section names indicating fixed-size shared/global arrays.",
+  "notes": "Only host code is meaningfully analyzable. Launch is single-threaded (grid=1, block=1) yet passes n=16384, so any OOB depends on the device using n as a loop/index bound into fixed arrays; shared-memory capacity alone would be exceeded by 16384 ints. No host-internal memory-safety defect (allocation/copy) exists; the risk is entirely in the device kernel driven by the host-supplied count."
+}

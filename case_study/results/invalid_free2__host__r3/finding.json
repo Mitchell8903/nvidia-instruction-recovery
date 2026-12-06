@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of device pointer read back from device memory",
+      "memory_space": "device global memory",
+      "location": "host, main @ 0x00108c84 (cudaFree call site 0x00108e32; preceding DeviceToHost copy 0x00108e26)",
+      "root_cause": "host overwrites buf2's cudaMalloc handle with the struct pointer field copied back from device memory (buf1+8) and passes that device-sourced value to cudaFree instead of the original allocation handle.",
+      "evidence_host": "cudaMalloc(&buf1,0x10) and cudaMalloc(&buf2,0xfa0); cudaMemcpy(buf1+8,&buf2,8,HostToDevice) stores buf2's device pointer into the struct at offset +8; after the kernel launch (kernel@0x00109097 receiving buf1), cudaMemcpy(&hostvar,buf1+8,8,DeviceToHost) overwrites the variable that held buf2's handle; cudaFree is then called on that read-back value, followed by cudaFree(buf1).",
+      "evidence_device": null,
+      "confidence": 0.7
+    }
+  ],
+  "limitations": "The device kernel code is not loaded (only host x86-64 code is present), so the kernel's write to the struct's pointer field at offset +8 that concretely corrupts the freed pointer cannot be directly observed; only the host-side read-back-then-free pattern and the buffer sizes/offsets are verifiable.",
+  "notes": "Host allocations: buf1=16 bytes (test_struct), buf2=4000 bytes. The pointer field lives at struct offset +8. The DeviceToHost copy at 0x00108e26 destroys the original buf2 handle before it is freed, so the freed pointer is entirely determined by device memory contents at kernel completion; the DeviceToHost copy is synchronizing, so the kernel has finished before the frees."
+}

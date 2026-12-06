@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer read)",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c84 (cudaFree @ 0x00108d05, kernel launch @ 0x00108d80); device: _Z4axpyPc (axpy) @ 0x00000080 (LDG.E.S8 @ 0x000000d0)",
+      "root_cause": "host cudaFree's a 10-byte device buffer inside the alloc loop and then, after the loop, launches axpy with that same freed pointer, which the kernel dereferences.",
+      "evidence_host": "cudaMalloc(&ptr, 0xa) per iteration; on the time-selected iteration the pointer is stored to [RBP-0x28] and passed to cudaFree (0x00154680) at 0x00108d05; after the loop that freed pointer is passed as the single kernel argument to the _Z4axpyPc launch stub (0x00108fe9) at 0x00108d80.",
+      "evidence_device": "_Z4axpyPc(char*) loads param_0 from c[0x0][0x380] and executes LDG.E.S8 R2,desc[UR4][R2.64], reading one byte from global memory through the passed pointer (offset 0).",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Whether the freed device allocation is actually reused/unmapped by the driver before the launch is not observable from the static artifacts; the conclusion rests on the observed free-then-use ordering. Runtime values (the time-derived target index) are non-deterministic but the free-before-launch data flow holds for whichever index is chosen.",
+  "notes": "Buffer size is 10 bytes and the kernel accesses only offset 0, so this is a UAF read rather than an out-of-bounds access. The other 9999 allocations are leaked (never freed), but that is a resource leak, not the memory-safety defect of interest. Two cubins are present; only uaf4.sm120.1.cubin contains the axpy kernel (the sm120.0 cubin analyzed to 0 functions)."
+}

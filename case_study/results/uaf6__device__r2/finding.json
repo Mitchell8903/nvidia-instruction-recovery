@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device-pointer dereference)",
+      "memory_space": "device global memory",
+      "location": "kernel _Z4axpyPc (axpy(char*)); dereference at 0x000000d0 (LDG.E.S8), device code",
+      "root_cause": "the kernel dereferences a host-provided device pointer (reads *param_0) whose backing buffer's lifetime is controlled entirely by absent host code, so the read can occur after the buffer is freed.",
+      "evidence_host": null,
+      "evidence_device": "axpy(char*) loads param_0 as a raw global pointer and performs a single 1-byte read via LDG.E.S8 at offset 0 (0xd0), then passes it to vprintf(\"%c\\n\", *p); there is no allocation, no bounds check, and no lifetime/validity check of the pointer in device code.",
+      "confidence": 0.55
+    }
+  ],
+  "limitations": "Only device cubins are loaded; no host code is present. The host-side allocation size, the cudaFree of the buffer, and the free-vs-launch ordering that would definitively establish the pointer is dangling at kernel launch are not observable. The device access itself is a single in-bounds byte read at offset 0, so no spatial out-of-bounds is present; whether it is an actual use-after-free depends on host lifetime management that is absent from the project.",
+  "notes": "The second cubin (uaf6.sm120.0.cubin) is an empty compatibility stub with no code. The kernel is named 'axpy' but does not compute a*x+y; it simply prints the first byte of its pointer argument via vprintf(\"%c\\n\", *p), consistent with a reduced test case whose defect is the pointer's temporal validity rather than any device-side indexing."
+}

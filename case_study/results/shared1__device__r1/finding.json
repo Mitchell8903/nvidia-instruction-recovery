@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked parameter used as index",
+      "memory_space": "shared memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80; indexed load at 0x3c0 (LDS.S8 R0,[R0+UR36]), param read at 0x350",
+      "root_cause": "the int kernel argument param_0 is used directly as a byte offset into an 11-byte shared-memory buffer with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "kernel builds an 11-byte string in shared memory (STS.U8 stores at offsets 0x0-0xa), loads param_0 from c[0x0][0x380], and immediately does LDS.S8 [R0+UR36] with R0=param_0 as the index; no compare/clamp instruction guards the load.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only the device cubins (shared1.sm120.0/1) are loaded; the host-side kernel launch argument value passed for param_0 is not available, so it cannot be confirmed whether callers ever pass an in-range index. The other cubin (\u20260.cubin) is a compat stub with no kernel code.",
+  "notes": "Despite the symbol name axpy(int), the kernel is a printf demo: it prints a fixed shared-memory string, then prints shared_buf[param_0]. The buffer is only 11 bytes and the index is an unbounded signed 32-bit value, allowing negative or large indices to read outside the buffer."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "dangling pointer / returning address of local (use-after-scope)",
+      "memory_space": "local (per-thread stack frame), generic-addressed",
+      "location": "device function create_invalid_ptr ($_Z18create_invalid_ptri), entry 0x000000e0; invoked by kernel axpy (_Z4axpyv) at 0x00000080 \u2014 device code",
+      "root_cause": "the function forms a generic pointer into its own local/stack frame (R22 = local-base c[0x0][0x2f8] + stack ptr R1) and returns it in R4:R5 after the frame is deallocated (IADD R1,R1,+0x38), so the returned pointer refers to memory whose lifetime has ended.",
+      "evidence_host": null,
+      "evidence_device": "R22 set to generic(local frame) via IADD.64 R22,R4(=R1),UR4 with UR4=c[0x0][0x2f8/0x2fc] local base; base case reaches epilogue with R22 unchanged; stack freed by IADD R1,R1,+0x38 then MOV R4,R22/MOV R5,R23 loaded into return registers before RET; recursion (IADD R4,R2,1; self-CALL; MOV R22,R4) propagates the deepest frame's local address outward; symbol name create_invalid_ptr.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device code (two cubins) is loaded; no host code is present, so the allocation/launch context and whether the caller or host actually dereferences the returned pointer cannot be observed. Ghidra's sm_120 SASS decoding is partial (several CALL/RET and S2R-class opcodes appear as UNK), so the exact dereference site is inferred from the ABI return-register pattern rather than seen directly. uas4.sm120.0.cubin is metadata-only (no .text).",
+  "notes": "axpy() takes no parameters and only calls create_invalid_ptr then EXITs; create_invalid_ptr is a recursive printf routine (format strings \"%d\\n\" at $str and \"%c\\n\" at $str$1) whose incidental effect is to leak the address of a local variable. The bug is the escaping local-memory pointer, not the printf itself."
+}

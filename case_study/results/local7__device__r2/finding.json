@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read via unchecked argument-controlled index",
+      "memory_space": "local (thread-local) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80 in local7.sm120.1.cubin; faulting load LDL.S8 at 0x340 (index computed at 0x320 from param_0 loaded at 0x1b0)",
+      "root_cause": "the int kernel argument (param_0 at c[0x0][0x380]) is added to the 0x40-byte local frame base (R18) and used as a byte offset for LDL.S8 with no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "kernel allocates a fixed 0x40-byte local frame (R1=c[0x0][0x37c]-0x40, R18=R1); loads param_0 into UR36; computes R0=R18+param_0 (0x320) and executes LDL.S8 [R0] (0x340) with no comparison/clamp on param_0, so param_0 outside [0,0x3f] or negative reads outside the frame.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Only device code (cubins) is loaded; host code is absent, so the actual value/range of the int argument passed at kernel launch is unknown and cannot be confirmed to stay within [0,0x3f]. The indexed buffer is a fixed-size local frame, so no host allocation size is involved, but the argument value that determines whether the OOB is actually triggered is host-controlled and not observable here.",
+  "notes": "local7.sm120.0.cubin is a stub with no .text/kernel code and contributes nothing. The kernel primarily builds strings and calls vprintf; the OOB is a single signed-byte local load whose result is fed into a second printf, i.e. an information-disclosure / potential-fault OOB read rather than a write."
+}

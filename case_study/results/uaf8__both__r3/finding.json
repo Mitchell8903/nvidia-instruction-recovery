@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory (cudaMalloc heap)",
+      "location": "host: main @ 0x108c74 (cudaFree at 0x108d41, freed pointer relaunched at 0x108ddb via stub 0x108e74); device: kernel _Z4axpyPc (axpy(char*)) global load at 0xd0",
+      "root_cause": "host frees the device buffer with cudaFree and then launches the axpy kernel a second time using the saved, already-freed pointer, which the kernel dereferences.",
+      "evidence_host": "main cudaMalloc's a 10-byte buffer into [-0x38] and copies 4 bytes in; after launch #1 it saves the pointer to [-0x28], calls cudaFree on it (0x1546e0->0x1102d0 at 0x108d41), runs a 10000x re-allocation loop, then launches the same kernel stub again with the freed pointer [-0x28] (0x108dd4-0x108ddb) without reallocating it.",
+      "evidence_device": "kernel _Z4axpyPc takes a char* parameter and dereferences it with a global load LDG.E.S8 (0xd0), reading a byte from the passed pointer's memory.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "The dangling pointer's memory is freed on the host between the two launches; the intervening 10000-iteration cudaMalloc loop grooms the allocator so the freed region is likely reused, making the second kernel's read observe reallocated/invalid contents. Both host and device artifacts are present, so the finding does not depend on unobserved code. The .sm120.0 cubin is a compatibility stub containing no kernel text."
+}

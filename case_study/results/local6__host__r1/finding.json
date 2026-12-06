@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host code is loaded; the device image for kernel _Z4axpyi (axpy(int)) is not present. The host allocates/registers no device buffer and passes only the scalar n=11 with a 1x1x1 / 1x1x1 launch. The sizes of the __device__ global arrays the kernel indexes with n, and the kernel's actual memory accesses, are absent, so whether n=11 exceeds any device array bound cannot be determined from the loaded artifact.",
+  "notes": "Application code is minimal CUDA launch boilerplate: main() -> axpy(11) -> __device_stub__Z4axpyi -> __cudaLaunchKernel_helper for _Z4axpyi, grid(1,1,1) block(1,1,1). Only __cudaRegisterFunction is used (no __cudaRegisterVar); no user xrefs to cudaMalloc/cudaMemcpyToSymbol. No host-side allocation, copy, or size-mismatch is observable, so no memory-safety defect can be localized in the loaded host code; a definitive statement about n=11 would require the device kernel."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid pointer dereference",
+      "memory_space": "device generic/global (invalid address)",
+      "location": "device kernel _Z4axpyv (0x80) via helper create_invalid_ptr(int) $_Z4axpyv$_Z18create_invalid_ptri (0xe0), in uas4.sm120.1.cubin",
+      "root_cause": "the kernel fabricates an invalid device pointer (hardcoded near-null address 0x50) with no backing allocation and dereferences it to obtain the value it prints.",
+      "evidence_host": "main launches axpy with no parameters and no cudaMalloc; only __cudaRegisterFunction (no __cudaRegisterVar) so no valid buffer is supplied to the kernel.",
+      "evidence_device": "presence of helper create_invalid_ptr(int); axpy constructs 64-bit constant pointer 0x50 (MOV R20,0x50; MOV R21,0x0); kernel uses vprintf with \"%d\\n\"/\"%c\\n\" to print a value read through a pointer.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "Ghidra's NVIDIA_SASS sm_120 disassembler could not fully decode create_invalid_ptr/axpy (most opcodes shown as UNK; only ~6 instructions of the kernel and 1 of the helper were decoded), so the exact load/store instruction that dereferences the invalid pointer could not be directly observed; the conclusion relies on the helper's name, the fabricated 0x50 address, the absence of any allocation, and the vprintf usage.",
+  "notes": "Two cubins exist for sm_120; uas4.sm120.0.cubin contains no kernel text (compat/notes only), so all device logic is in uas4.sm120.1.cubin. Kernel takes no arguments, confirming the dereferenced pointer is created internally rather than passed from the host."
+}

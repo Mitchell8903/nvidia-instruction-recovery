@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-scope (dangling pointer to local variable); also invalid integer-to-pointer",
+      "memory_space": "device local (per-thread stack) memory",
+      "location": "device code, uas2.sm120.1.cubin: create_invalid_ptr(int) at 0x200 produces the pointer; kernel _Z4axpyv (axpy) at 0x80 dereferences it (call at 0x130, load at 0x140)",
+      "root_cause": "create_invalid_ptr returns the generic address of its own local stack variable (or arg+1 for arg>3), and axpy dereferences that dangling/invalid pointer after the callee's frame has been torn down",
+      "evidence_host": "main (0x108ca4) launches kernel _Z4axpyv with gridDim/blockDim (1,1,1); the kernel is registered (0x108ff4) with a void, no-parameter signature and the host performs no cudaMalloc and passes no argument buffer, so no host buffer is involved and the invalid pointer is device-originated",
+      "evidence_device": "create_invalid_ptr (0x200) computes R16 = framePtr + local-window base c[0x0][0x2f8] (0x310) and returns it in R4:R5 for arg<=3 (branch at 0x370/0x390), else returns arg+1 (0x3c0); axpy (0x80) passes R4=0, calls create_invalid_ptr (0x130), and loads through the returned pointer (0x140) before printing the value",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "A few SASS opcodes in axpy (0x130 call, 0x140 dereference) and create_invalid_ptr decode as UNK in Ghidra's NVIDIA_SASS module, so the exact call/load encodings were inferred from the surrounding register/data-flow pattern rather than byte-verified; the vprintf implementation is external (EXTERNAL at 0x1000) and not present.",
+  "notes": "Two constant format strings are present: $str=\"%d\\n\" (0x580) and $str$1=\"%c\\n\" (0x584). c[0x4] holds three relocated pointers: [0x0]=vprintf, [0x8]=\"%d\\n\", [0x10]=\"%c\\n\". The two-part symbol $_Z4axpyv$_Z18create_invalid_ptri and the program name 'uas' (use-after-scope) are consistent with the observed defect."
+}

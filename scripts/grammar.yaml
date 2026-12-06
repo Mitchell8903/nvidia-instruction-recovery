@@ -1,0 +1,164 @@
+# Declarative operand grammar for the SASS text model (scripts/text.py).
+#
+# `classify(text)` strips the declared decorations, then matches the first operand
+# rule whose regex fits the remaining core, extracting integer sub-fields, enum
+# symbols, and render metadata. `render(kind, values, meta)` inverts it with each
+# rule's template. Coverage grows by adding a rule here — no Python change needed.
+#
+# Field/format types (used for both parsing a regex group and rendering a value):
+#   reg     index register: "Z" <-> 255            (e.g. RZ)
+#   pred    index predicate: "T" <-> 7             (e.g. PT)
+#   hex     unsigned hex: "0x1a" <-> 26
+#   int     decimal: "5" <-> 5
+#   offset  optional signed byte offset: "" (0), "+0x8", "+-0x8"
+#
+# Render template tokens:
+#   {name}            field value formatted per its `fmt`
+#   {name?TEXT}       TEXT when the field is truthy, else ""
+#   {name=N?TEXT:ELSE} TEXT when field == N, else ELSE (either side may be empty)
+#   {name:sym}        enum-symbol field value
+
+# Optional wrappers stripped (in this order) before the core match; each is recorded
+# as a 0/1 field and re-applied by the render template.
+decorations:
+  - {field: neg,  prefix: "-"}
+  - {field: bnot, prefix: "~"}
+  - {field: abs,  around: "|"}
+
+operands:
+  # --- branch target: `+/-0xNN`, a signed next-PC-relative byte offset ----------
+  - kind: branch_target
+    match: '^`(?P<off>-?0x[0-9a-fA-F]+)`$'
+    special: branch_target          # reloff_lo/hi computed in code (split field)
+    render: special
+
+  # --- global memory descriptor: desc[URu][Rr(.size)?(+off)?] --------------------
+  - kind: mem_desc
+    match: '^desc\[UR(?P<u>Z|\d+)\]\[R(?P<r>Z|\d+)(?:\.(?P<size>[0-9A-Za-z]+))?(?:\+(?P<off>-?0x[0-9a-f]+))?\]$'
+    fields:
+      mem_ureg: {group: u, fmt: reg}
+      mem_reg:  {group: r, fmt: reg}
+      mem_off:  {group: "off", fmt: offset}
+    meta:
+      mem_size: {group: size, default: ""}
+    render: 'desc[UR{mem_ureg}][R{mem_reg}{mem_size?.}{mem_size}{mem_off}]'
+
+  # --- shared/local memory with a uniform base: [R(.sz)?+UR+off?] ----------------
+  # The register's width/swizzle suffix (".64", ".U32") varies within a form, so it
+  # is a symbol (solved as an enum field), not meta (taken from the first sample).
+  - kind: mem_ur
+    match: '^\[(?:R(?P<r>Z|\d+)(?P<rsz>\.[0-9A-Za-z]+)?\+)?UR(?P<u>Z|\d+)(?:\+(?P<off>-?0x[0-9a-f]+))?\]$'
+    fields:
+      mem_reg:  {group: r, fmt: reg, default: 255}   # RZ when omitted
+      mem_ureg: {group: u, fmt: reg}
+      mem_off:  {group: "off", fmt: offset}
+    symbols:
+      mem_swz: {group: rsz}
+    render: '[{mem_reg=255?:R{mem_reg}{mem_swz:sym}+}UR{mem_ureg}{mem_off}]'
+
+  # --- register-indirect, optionally swizzled: [Rr(.X4|.64|...)?(+off)?] ---------
+  # The suffix ("[R23.X4+0x780]") is a symbol for the same reason as above.
+  - kind: mem_r
+    match: '^\[R(?P<r>Z|\d+)(?P<rsz>\.[0-9A-Za-z]+)?(?:\+(?P<off>-?0x[0-9a-f]+))?\]$'
+    fields:
+      mem_reg: {group: r, fmt: reg}
+      mem_off: {group: "off", fmt: offset}
+    symbols:
+      mem_swz: {group: rsz}
+    render: '[R{mem_reg}{mem_swz:sym}{mem_off}]'
+
+  # --- absolute address: [0x490] (shared-memory constant offset, no base reg) ----
+  # Not named mem_off: `fmt` is keyed by field name across all rules, and mem_off
+  # already means the optional "+0x8" suffix.
+  - kind: mem_imm
+    match: '^\[(?P<addr>-?0x[0-9a-f]+)\]$'
+    fields:
+      mem_addr: {group: addr, fmt: hex}
+    render: '[{mem_addr}]'
+
+  # --- special register (enum): SR_... / SRZ ------------------------------------
+  - kind: sreg
+    match: '^(?P<s>SR_\S+|SRZ)$'
+    symbols:
+      sreg: {group: s}
+    render: '{sreg:sym}'
+
+  # --- convergence barrier: B<n> ------------------------------------------------
+  - kind: barrier
+    match: '^B(?P<idx>\d+)$'
+    fields:
+      barrier: {group: idx, fmt: int}
+    render: 'B{barrier}'
+
+  # --- constant bank, immediate offset: c[0xbank][0xoff] ------------------------
+  - kind: cbank
+    decorations: [neg, abs]
+    match: '^c\[0x(?P<bank>[0-9a-f]+)\]\[0x(?P<off>[0-9a-f]+)\]$'
+    fields:
+      bank:   {group: bank, fmt: hex}
+      offset: {group: "off", fmt: hex}
+    render: '{neg?-}{abs?|}c[{bank}][{offset}]{abs?|}'
+
+  # --- constant bank, register offset: c[0xbank][Rr(+0xoff)?] --------------------
+  - kind: cbank_r
+    decorations: [neg, abs]
+    match: '^c\[0x(?P<bank>[0-9a-f]+)\]\[R(?P<r>Z|\d+)(?:\+(?P<off>-?0x[0-9a-f]+))?\]$'
+    fields:
+      bank:    {group: bank, fmt: hex}
+      mem_reg: {group: r, fmt: reg}
+      mem_off: {group: "off", fmt: offset}
+    render: '{neg?-}{abs?|}c[{bank}][R{mem_reg}{mem_off}]{abs?|}'
+
+  # --- constant bank, uniform-register offset: c[0xbank][URu(+0xoff)?] -----------
+  - kind: cbank_ur
+    decorations: [neg, abs]
+    match: '^c\[0x(?P<bank>[0-9a-f]+)\]\[UR(?P<u>Z|\d+)(?:\+(?P<off>-?0x[0-9a-f]+))?\]$'
+    fields:
+      bank:     {group: bank, fmt: hex}
+      mem_ureg: {group: u, fmt: reg}
+      mem_off:  {group: "off", fmt: offset}
+    render: '{neg?-}{abs?|}c[{bank}][UR{mem_ureg}{mem_off}]{abs?|}'
+
+  # --- uniform register (with decorations / .reuse / swizzle) -------------------
+  - kind: ureg
+    decorations: [neg, bnot, abs]
+    match: '^UR(?P<idx>Z|\d+)(?P<suffix>(?:\.[A-Za-z0-9_]+)*)$'
+    fields:
+      ureg:  {group: idx, fmt: reg}
+      reuse: {group: suffix, contains: ".reuse"}
+    symbols:
+      swz: {group: suffix, strip: ".reuse"}
+    render: '{neg?-}{bnot?~}{abs?|}UR{ureg}{abs?|}{reuse?.reuse}{swz:sym}'
+
+  # --- register (with decorations / .reuse / swizzle) ---------------------------
+  - kind: reg
+    decorations: [neg, bnot, abs]
+    match: '^R(?P<idx>Z|\d+)(?P<suffix>(?:\.[A-Za-z0-9_]+)*)$'
+    fields:
+      reg:   {group: idx, fmt: reg}
+      reuse: {group: suffix, contains: ".reuse"}
+    symbols:
+      swz: {group: suffix, strip: ".reuse"}
+    render: '{neg?-}{bnot?~}{abs?|}R{reg}{abs?|}{reuse?.reuse}{swz:sym}'
+
+  # --- uniform predicate: !?UP<n> -----------------------------------------------
+  - kind: upred
+    match: '^(?P<n>!)?UP(?P<idx>T|\d+)$'
+    fields:
+      upred: {group: idx, fmt: pred}
+      not:   {group: n, flag: true}
+    render: '{not?!}UP{upred}'
+
+  # --- predicate: !?P<n> --------------------------------------------------------
+  - kind: pred
+    match: '^(?P<n>!)?P(?P<idx>T|\d+)$'
+    fields:
+      pred: {group: idx, fmt: pred}
+      not:  {group: n, flag: true}
+    render: '{not?!}P{pred}'
+
+  # --- immediate (int / float / special-float): codec chosen at recovery --------
+  - kind: imm
+    match: '^(?:[-+](?:INF|QNAN)|-?0x[0-9a-f]+|-?\d+|-?(?:\d+\.\d*|\.\d+|\d+e[-+]?\d+|\d+\.\d*e[-+]?\d+))$'
+    match_flags: [I]
+    render: codec              # rendered by the numeric codec (imm_text), not here

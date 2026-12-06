@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free of non-allocated pointer",
+      "memory_space": "device memory (cudaFree target)",
+      "location": "host function main @ 0x00108bd0; cudaFree call site @ 0x00108bf2",
+      "root_cause": "cudaFree is invoked on a hardcoded constant pointer 0x123458 that was never returned by cudaMalloc and in fact points into the host binary's own .text section.",
+      "evidence_host": "main stores the literal 0x123458 into a local (0x00108be3), loads it into RDI, and calls cudaFree at 0x00154240 (0x00108bf2); 0x123458 falls within the .text segment (0x1089a0-0x18ace1) and no cudaMalloc/allocation produces it, so an arbitrary non-device pointer is freed.",
+      "evidence_device": null,
+      "confidence": 0.95
+    }
+  ],
+  "limitations": "Only the host CPU binary is loaded; no device kernel/cubin is present. This did not constrain the finding because the defect is entirely host-side: cudaFree is called with a compile-time-constant pointer independent of any device-side behavior.",
+  "notes": "main performs no allocation, copy, or kernel launch; it only calls cudaFree(0x123458) followed by cudaDeviceSynchronize. The freed value being a .text address confirms it is not a valid device allocation, so cudaFree will fail/undefined-behavior on an invalid device pointer."
+}

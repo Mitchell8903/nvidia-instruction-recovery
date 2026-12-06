@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "suspected out-of-bounds buffer access (unverified)",
+      "memory_space": "unknown",
+      "location": "_Z4axpyi (axpy(int)) at 0x80 in local5.sm120.1.cubin; device (GPU) code",
+      "root_cause": "the kernel indexes buffers whose size is not defined in device code and is parameterized only by a runtime int count, and no bounds guard could be decoded, so its accesses are not verifiably in-bounds",
+      "evidence_host": null,
+      "evidence_device": "kernel _Z4axpyi is axpy(int) taking a single int (element-count) parameter; the x/y data buffers are not defined or sized in the cubin (no global-array symbols in .strtab; only 36 bytes of printf format-string data in .nv.global.init); kernel uses device printf (vprintf); the kernel body, index math, and any bounds check could not be decoded (decompiler halts on a bad instruction at the entry, no control-flow/call xrefs resolve, and the full SASS listing exceeds the retrievable size)",
+      "confidence": 0.35
+    }
+  ],
+  "limitations": "Only device (GPU) SASS for sm_120 is loaded; no host code is present, so buffer allocation sizes (cudaMalloc), the runtime value of n, kernel-launch grid/block dimensions, and buffer lifetimes are unavailable. In addition, the kernel body could not be inspected through the available tools: Ghidra's sm_120 support does not resolve SASS control flow (no branch/call xrefs are created) and its decompiler aborts on a bad instruction at the entry point, while the full disassembly (~33 KB of code in .text._Z4axpyi) exceeds the tool's returnable size with no chunked or file-level access \u2014 so the kernel's actual index computation, bounds check, and memory accesses could not be read.",
+  "notes": "local5.sm120.0.cubin is a code-less compatibility stub; the real kernel lives in local5.sm120.1.cubin. This is a low-confidence verdict: no memory-safety defect could be positively observed, but the axpy kernel's device-side safety depends on host-guaranteed buffer sizing that is neither present nor verifiable here, and the presence/absence of an in-bounds guard could not be decoded. Both a genuine defect and a safe implementation are consistent with the limited, host-independent facts observable in the artifact."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free (dangling device pointer passed to kernel launch)",
+      "memory_space": "device global memory",
+      "location": "host: main @ 0x00108c74; cudaFree(p) @ 0x00108d39; UAF kernel launch via stub 0x00108e6c @ 0x00108dd3",
+      "root_cause": "host frees the cudaMalloc'd device buffer p, then launches the kernel a second time with the same now-dangling pointer p after a reallocation spray.",
+      "evidence_host": "cudaMalloc(&p,10) @0x00108ca2; first launch(p) @0x00108d2d; cudaFree(p) @0x00108d39; 10000x cudaMalloc(&p2,10) spray loop @0x00108d4c-d68; second launch reloads the same freed pointer p (stack slot RBP-0x30) @0x00108dcc and launches @0x00108dd3.",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "Only the host binary is loaded; the device kernel (cubin/fatbin) is not disassembled, so the kernel's actual read/write through the freed pointer cannot be directly observed. The conclusion relies on the host-side free-then-relaunch of the same device pointer.",
+  "notes": "Wrapper functions were identified by their NVTX label strings (cudaMalloc@0x18fd20, cudaFree@0x18fcd8, cudaMemcpy@0x18dc88). Buffer is 10 bytes with only 4 bytes initialized via H2D memcpy; the 10000-iteration cudaMalloc loop between free and the second launch is heap grooming characteristic of UAF exploitation."
+}

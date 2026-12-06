@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (unchecked fixed-offset global load)",
+      "memory_space": "global memory",
+      "location": "device kernel _Z4axpyPc (axpy(char*)); LDG.E.S8 at 0x000000d0 in global1.sm120.1.cubin",
+      "root_cause": "kernel dereferences param_0 at a hardcoded offset of +0x0b (11 bytes) with no length parameter and no bounds check.",
+      "evidence_host": null,
+      "evidence_device": "Kernel takes a single char* param (loaded from c[0x0][0x380]); executes LDG.E.S8 R0, desc[UR4][R8+0xb] at 0xd0 \u2014 a global load at constant offset 11 with no thread indexing (no S2R) and no bounds check; result is passed to vprintf.",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only device code is loaded. The host-side allocation size for the char* buffer, the cudaMemcpy sizes, and the kernel-launch configuration are absent, so the exact amount of the overrun (whether the buffer is < 12 bytes) cannot be confirmed; the finding rests on the kernel reading a fixed offset 11 with no size argument to validate against.",
+  "notes": "global1.sm120.0.cubin has no kernel text section (metadata-only). The kernel is named 'axpy' but its only memory operation is a single scalar byte read at offset 11 forwarded to printf; no store and no per-thread indexing are present."
+}

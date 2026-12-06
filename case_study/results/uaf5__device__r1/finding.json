@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only device code is loaded; no host code is present. The buffer pointed to by param_0 is allocated, freed, and passed to the kernel entirely by host code, so the allocation size, the buffer's lifetime, and any cudaFree/launch ordering (the exact conditions that would produce a use-after-free) are not observable. The device kernel _Z4axpyPc faithfully dereferences param_0 with a single in-bounds 1-byte read (LDG.E.S8 at 0xd0, offset 0, no thread-indexed addressing), which is safe for any allocation of at least one byte; whether that pointer is still valid at launch time cannot be determined from the loaded code, so a host-side use-after-free cannot be positively excluded.",
+  "notes": "cubin uaf5.sm120.0.cubin holds only ELF/NV metadata (no kernel code). cubin uaf5.sm120.1.cubin holds kernel axpy(char*) at 0x80, which reads param_0[0] via LDG and prints it via vprintf. No threadIdx read, loop, or index math is present, so the access is a single base-pointer byte read rather than an out-of-bounds pattern."
+}

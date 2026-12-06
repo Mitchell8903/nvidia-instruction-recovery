@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/dangling pointer dereference (out-of-bounds/out-of-scope local pointer)",
+      "memory_space": "local (thread stack) memory",
+      "location": "device: create_invalid_ptr (_Z18create_invalid_ptri @ 0x000002d0) producing the pointer; dereferenced/printed in kernel axpy (_Z4axpyv @ 0x00000080)",
+      "root_cause": "create_invalid_ptr(int) returns a pointer into its own local stack array (out-of-scope/out-of-bounds), which axpy then dereferences to print a value via vprintf.",
+      "evidence_host": "main (0x00108ca4) launches _Z4axpyv with grid(1,1,1)/block(1,1,1) and zero kernel arguments; no cudaMalloc and no buffer/pointer is passed, so the defect is entirely self-contained in device code and not caused by a host allocation size.",
+      "evidence_device": "device symbol create_invalid_ptr (_Z18create_invalid_ptri) allocates a ~40-byte local frame (R1-=0x28) and returns a pointer; kernel axpy uses vprintf with format strings \"%p\\n\", \"%d\\n\", \"%c\\n\" from .nv.global.init, printing a pointer and a value read through it; call-graph node $_Z4axpyv$_Z18create_invalid_ptri links the two.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "The Ghidra SASS loader only disassembled the first instruction of create_invalid_ptr and emitted several UNK opcodes inside axpy, so the exact index value and pointer arithmetic (e.g. how far out of bounds, or whether dangling-after-return vs. OOB-index) could not be traced instruction-by-instruction; the conclusion rests on the deliberate symbol name, the local-frame allocation, and the printf dereference pattern.",
+  "notes": "Two cubins are present: uas3.sm120.0.cubin is a compat/mercury stub (.nv.compat/.nv.merc.symtab, no code); uas3.sm120.1.cubin holds the real kernel. Host performs no device allocation and passes no arguments, confirming the memory-safety issue lives wholly in the device kernel."
+}

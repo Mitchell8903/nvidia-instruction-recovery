@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free (free of non-base / offset pointer)",
+      "memory_space": "device global memory",
+      "location": "cudaFree at host main 0x00108e2b (freeing pointer produced by device kernel _Z6kernelP11test_struct at 0x80); host code",
+      "root_cause": "the device kernel advances the stored device buffer pointer by 0x400c bytes and writes it back to the struct, and the host later reads that mangled pointer and passes it to cudaFree, freeing a pointer that is not an allocation base.",
+      "evidence_host": "main (0x108c84): cudaMalloc(0x10)->ptr0 and cudaMalloc(0xfa0=4000)->ptr1; cudaMemcpy stores ptr1 into ptr0+8 (HtoD); kernel(ptr0) launched; cudaMemcpy reads ptr0+8 back DtoH into a local; cudaFree(local) at 0x108e2b then cudaFree(ptr0). The freed value is whatever the kernel wrote to struct offset 8.",
+      "evidence_device": "_Z6kernelP11test_struct (0x80): LDG.E.64 loads pointer at param_struct+0x8, IADD.64 adds 0x400c (16396) to it, STG.E.64 writes the result back to param_struct+0x8, corrupting the buffer base pointer that the host subsequently frees.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host (invalid_free2) and device (invalid_free2.sm120.1.cubin) code are present, so the full corrupt-then-free chain is observable. ptr1 buffer is 4000 bytes but the pointer is advanced 0x400c=16396 bytes, so the freed address also lies outside the allocation; the defect is the free of a non-base pointer regardless. A second cubin (sm120.0) is another SASS build of the same kernel and was not separately disassembled."
+}

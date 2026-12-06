@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only host (x86-64 CPU) code is loaded; the device image for kernel _Z4axpyi (axpy(int)) is explicitly not present in the project. The host performs no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol and registers no __device__ variables, and it passes only the scalar n=11 (no pointers) to the kernel. Therefore all actual memory accesses \u2014 the sizes of any __device__ global buffers and how they are indexed against n=11 \u2014 occur in device code that cannot be inspected. A bounds violation on the GPU side (e.g. a fixed-size global array smaller than 11) cannot be confirmed or ruled out from the loaded host code.",
+  "notes": "Host facts: main @ 0x108ca5 launches axpy with grid(1,1,1)/block(1,1,1) and argument 0xb (11) via the stub axpy(int)@0x108fa5 -> __device_stub__Z4axpyi@0x108dd6; no device memory is allocated, copied, or registered; kernel takes a single int and no buffer pointers, implying it operates on device-global memory whose definition is not loaded. On the evidence present the host code exhibits no memory-safety defect; the scalar 11 is a plausible but unverifiable overflow trigger for an unseen fixed-size device buffer."
+}

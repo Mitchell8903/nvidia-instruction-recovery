@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "double free",
+      "memory_space": "device global memory (cudaMalloc)",
+      "location": "host function main @ 0x00108c64; second cudaFree at 0x00108d46 (wrapper 0x001546a0)",
+      "root_cause": "the device pointer in stack slot [RBP-0x30] (v30) is passed to cudaFree twice (0x00108d29 and 0x00108d46) without being reassigned, the intervening cudaMalloc writing a different slot [RBP-0x28].",
+      "evidence_host": "main calls cudaMalloc (wrapper 0x001090ec, string 'cudaMalloc' @0x18fd20) storing a 10-byte device pointer into [RBP-0x30]; the cudaFree wrapper (0x001546a0, string 'cudaFree' @0x18fcd8) is invoked on that same variable at 0x108d29 and again at 0x108d46, with [RBP-0x30] unchanged in between (the cudaMalloc at 0x108d3a targets [RBP-0x28]).",
+      "evidence_device": null,
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Allocation/free wrappers were identified via CUDA runtime trace strings ('cudaMalloc' @0x18fd20, 'cudaFree' @0x18fcd8) and the indirect calls through the cudart function-pointer table (cudaMalloc via 0x1b6d10, cudaFree via 0x1b6d00). A use-after-free of the dangling v30 also occurs at 0x108dad, but the defining defect is the double free. Device cubins (double_free1.sm120.0/1) are present but not needed for this host-side conclusion."
+}

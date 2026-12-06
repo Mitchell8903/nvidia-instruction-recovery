@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "device local memory",
+      "location": "device kernel _Z4axpyi (host stub 'axpy'); OOB access at 0x41d0-0x41f0 (IADD R0,R18,param_0 ; LDL.S8) in local4.sm120.1.cubin",
+      "root_cause": "kernel indexes a fixed 0x4000-byte thread-local array with param_0, whose value equals the array size (0x4000), reading one element past the end.",
+      "evidence_host": "main @ 00108cfd launches axpy(0x4000) as the sole int kernel argument with grid/block 1x1x1 and performs no device allocation, so 16384 is the index supplied to the kernel.",
+      "evidence_device": "kernel zero-initializes a 16384-byte (0x4000) local array (STL.128 loop over [R1+0x0..R1+0x3ff0]), then computes R18+param_0 with param_0=0x4000 and does LDL.S8 at that address (index 16384 == array length), with no bounds check.",
+      "confidence": 0.9
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host (local4) and device (local4.sm120.1.cubin; sm120.0 is a codeless compat stub) are present. The overflow is deterministic: the array length (device) and the index (host launch arg) are both the constant 0x4000, so the read is exactly one byte past the buffer. The buffer is a per-thread stack/local array, not a cudaMalloc allocation."
+}

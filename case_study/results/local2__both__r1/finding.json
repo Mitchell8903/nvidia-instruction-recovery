@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one)",
+      "memory_space": "device local (stack) memory",
+      "location": "device kernel _Z4axpyi (axpy(int)) at 0x80; index computed at 0x210, load LDL.S8 at 0x230",
+      "root_cause": "kernel indexes an 11-byte local char buffer at position equal to its int parameter, reading local_buf[n] with n one past the last valid index.",
+      "evidence_host": "main (0x108c74) launches axpy with grid/block (1,1,1) and a single int argument = 0xb (11); no device buffer is allocated or passed, so 11 is the only input reaching the kernel.",
+      "evidence_device": "kernel builds an 11-byte local buffer (stores at offsets 0..0xa, NUL at 0xa) and reads local[param] via IADD R0,R18,UR36 then LDL.S8 [R0]; UR36 is param_0 (c[0x0][0x380]); index 11 is one byte past the 11-byte buffer.",
+      "confidence": 0.8
+    }
+  ],
+  "limitations": "The source-level declared size and semantics of the local array are inferred from the SASS store offsets (0..0xa) rather than symbols; the format-string contents ($str, $str$1 in global memory) were not fully decoded, though they do not affect the OOB determination. The .0 cubin is a compatibility stub with no kernel code.",
+  "notes": "Both host and device code are present and consistent: axpy(int) takes exactly one int parameter matching the host's argument 11. The OOB byte is read (LDL.S8) and forwarded to vprintf; it is a read, not a write. n==buffer_length (11) makes this a precise off-by-one."
+}

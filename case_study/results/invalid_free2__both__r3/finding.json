@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid free (cudaFree on non-base/corrupted pointer)",
+      "memory_space": "device global memory",
+      "location": "root cause in device kernel _Z6kernelP11test_struct @ .text 0x80 (cubin invalid_free2.sm120.1.cubin); freed by host main @ 0x00108e2b (program invalid_free2)",
+      "root_cause": "the device kernel adds 0x400c to the buffer base pointer stored in test_struct+8 and writes it back, and the host then cudaFree()s that offset pointer instead of the original cudaMalloc base.",
+      "evidence_host": "main @ 0x108c84: cudaMalloc(&buf,4000) and cudaMalloc(&struct,16); cudaMemcpy(struct+8,&buf,8,H2D) @0x108d81 stores buf base into struct+8; after kernel, cudaMemcpy(&buf_local,struct+8,8,D2H) @0x108e0d reads the (kernel-modified) pointer back; cudaFree(buf_local) @0x108e2b frees that value.",
+      "evidence_device": "kernel @0x80: LDG.E.64 from param0+0x8 (0xe0), IADD.64 R2,R2,0x400c (0x140), STG.E.64 to param0+0x8 (0x150) \u2014 writes base+0x400c back into the struct pointer field the host frees.",
+      "confidence": 0.95
+    }
+  ],
+  "limitations": null,
+  "notes": "Both host and device artifacts are present, so the full data flow is observable. The 0x400c offset (16396) is also far beyond the 4000-byte allocation, but the defect is independent of the exact offset: any non-base pointer passed to cudaFree is invalid. The kernel's trailing CALL appears to be a printf/vprintf and is not relevant to the free. invalid_free2.sm120.0.cubin contains no .text/code (compat stub)."
+}

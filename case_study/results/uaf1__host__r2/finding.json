@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "use-after-free",
+      "memory_space": "device global memory",
+      "location": "host code, main @ 0x00108c74 (free at 0x00108d39, reuse at second axpy launch 0x00108da0-0x00108da7)",
+      "root_cause": "the device pointer from cudaMalloc is freed by cudaFree, then passed again to a subsequent axpy kernel launch",
+      "evidence_host": "cudaMalloc<char>(&ptr,10) at 0x108ca2 stores ptr at [RBP-0x28]; ptr passed to axpy launch at 0x108d26; cudaFree(ptr) at 0x108d39; the same [RBP-0x28] pointer reloaded and passed to a second axpy launch at 0x108da0 before cudaDeviceSynchronize; the axpy stub (0x108e4f) forwards this pointer to __cudaLaunchKernel as a kernel argument",
+      "evidence_device": null,
+      "confidence": 0.9
+    }
+  ],
+  "limitations": "The device kernel (axpy) image is not present in the project; only the host binary is loaded. The kernel's actual memory accesses through the passed pointer cannot be inspected, but the use-after-free (passing a freed device pointer to a kernel launch) is established entirely from host code.",
+  "notes": "Standard nvcc launch pattern: __cudaPushCallConfiguration + stub (axpy@0x10901f -> 0x108e4f) -> __cudaLaunchKernel. Buffer is 10 bytes; only 4 bytes are initialized via cudaMemcpy. The vulnerability is the ordering: cudaFree occurs between the two identical kernel launches."
+}

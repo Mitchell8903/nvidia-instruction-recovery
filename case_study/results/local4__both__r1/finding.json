@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds read (off-by-one, index equals buffer size)",
+      "memory_space": "local (per-thread stack/local memory)",
+      "location": "device kernel _Z4axpyi (axpy(int)) in local4.sm120.1.cubin, at 0x41d0-0x41f0 (IADD R0,R18,UR36; LDL.S8 R0,[R0])",
+      "root_cause": "kernel indexes a fixed 16384-byte local array with the caller-supplied count n without a bounds check, reading buf[n] when n == 16384 equals the array size.",
+      "evidence_host": "main (host, 0x108c74) launches the axpy kernel via stub 0x108f74 with grid(1,1,1)/block(1,1,1) and a single int argument = 0x4000 (16384) set at 0x108cf8; no device buffer is allocated, so the accessed buffer is kernel-local.",
+      "evidence_device": "kernel zero-initializes a local buffer of exactly 0x4000 (16384) bytes (STL.128 loop covering offsets 0x0..0x3ff0), then computes R0 = buf_base + param_0 (param_0 read from c[0x0][0x380]) and executes LDL.S8 R0,[R0] with no bounds check; with param_0 = 16384 this reads buf[16384], one byte past the 16384-byte buffer.",
+      "confidence": 0.88
+    }
+  ],
+  "limitations": "Both host and device artifacts are present, so the launch argument and the buffer size are both observable; the only unobservable detail is the actual data residing one byte past the local buffer (the printf staging region), which does not affect the out-of-bounds determination.",
+  "notes": "The second cubin (local4.sm120.0.cubin) is a compat stub with no .text/kernel code. The OOB byte loaded via LDL.S8 is subsequently printed through vprintf, making the leaked out-of-bounds value observable. The mismatch is precisely index == size (16384 vs valid 0..16383)."
+}

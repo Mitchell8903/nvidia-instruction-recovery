@@ -1,0 +1,6 @@
+{
+  "verdict": "safe",
+  "vulnerabilities": [],
+  "limitations": "Only the host (x86-64) binary is loaded; the device kernel body for _Z4axpyv (axpy) is embedded in __fatDeviceText but is not disassembled/analyzed as a program, so the kernel's actual memory accesses and any static __device__ array bounds are not observable. A defect internal to the device kernel's indexing could not be seen. No host-side allocation size or kernel argument exists to constrain the device side, because the kernel takes no parameters.",
+  "notes": "main (0x00108ca4) launches axpy<<<dim3(1,1,1),dim3(1,1,1)>>>() via __device_stub__Z4axpyv (0x00108dd0). Kernel _Z4axpyv takes void: no pointers, sizes, or data are passed from host to device. main performs no cudaMalloc/cudaMemcpy and sets no sizes; the only cudaMalloc reference is inside the statically-linked runtime. With a single-thread launch and no host-provided buffers, the host code exhibits no unsafe memory operation and creates no host/device size-or-pointer mismatch. Any potential bug would be purely internal to the unloaded device code."
+}

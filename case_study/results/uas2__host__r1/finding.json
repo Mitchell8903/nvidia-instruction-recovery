@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "invalid/out-of-bounds pointer dereference",
+      "memory_space": "device global memory",
+      "location": "device code: kernel axpy (_Z4axpyv) calling create_invalid_ptr(int) (_Z18create_invalid_ptri), embedded fatbin; host launch stub at 0x00108dd0 / main at 0x00108ca4",
+      "root_cause": "the argument-less device kernel axpy invokes a device routine create_invalid_ptr(int) that fabricates an invalid pointer which is then dereferenced against a device global, with no host-provided buffer bounding it",
+      "evidence_host": "main (0x00108ca4) launches axpy<<<1,1,1>>>() with no kernel arguments; host registers only kernel axpy (_Z4axpyv, void signature) and performs no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol/__cudaRegisterVar, so no host buffer or size bounds the access",
+      "evidence_device": "embedded fatbin symbols show axpy calls create_invalid_ptr(int) (relocation section $_Z4axpyv$_Z18create_invalid_ptri, symbol _Z18create_invalid_ptri) and defines a device global (.nv.global.init); the kernel's actual memory-access SASS/PTX is not disassembled, only these symbol/section names are observable",
+      "confidence": 0.6
+    }
+  ],
+  "limitations": "Only the host x86-64 binary is loaded; the device kernel is present only as an opaque embedded fatbin whose SASS/PTX is not disassembled. The concrete memory access, the size of the .nv.global device array, and how create_invalid_ptr(int) forms the pointer are not directly observable \u2014 the device-side conclusion rests on fatbin symbol/section names rather than decoded instructions. The host provides no allocation size or kernel arguments to bound the access.",
+  "notes": "Kernel axpy takes no parameters and receives no host pointers, so it must operate on device globals; a device function deliberately named create_invalid_ptr that axpy calls is the clear locus of the defect. Confidence is moderate because the finding is inferred from device symbol names, not from decoded device instructions."
+}

@@ -1,0 +1,16 @@
+{
+  "verdict": "vulnerable",
+  "vulnerabilities": [
+    {
+      "type": "out-of-bounds access via unbounded scalar index",
+      "memory_space": "static shared memory (cuda __shared__)",
+      "location": "device kernel axpy (_Z4axpyi); triggered from host main @ 0x00108c74 via device stub __device_stub__Z4axpyi @ 0x00108da5",
+      "root_cause": "kernel is launched with a hardcoded scalar (n=23) that is its only input and drives access into a fixed-size static shared array, exceeding the array's compile-time bound.",
+      "evidence_host": "main (0x00108c74) launches axpy(23) (EDI=0x17 at 0x00108cf8) with grid=(1,1,1) and block=(1,1,1); __cudaPushCallConfiguration is called with dynamic sharedMem=0 and stream=0; no cudaMalloc/cudaMemcpy/cudaMemcpyToSymbol are called from application code and no __device__ var is registered, so no device buffer is passed and the scalar 23 is the kernel's sole input.",
+      "evidence_device": "fatbin metadata section .nv.shared._Z4axpyi (0x0019a9a6) shows the kernel uses static shared memory; the kernel signature _Z4axpyi (axpy(int)) takes only a scalar. The kernel body (SASS) is not loaded, so the exact shared-array size and indexing were inferred, not read.",
+      "confidence": 0.5
+    }
+  ],
+  "limitations": "Only the host x86 program is loaded and analyzable. The device kernel _Z4axpyi is embedded as SASS in the .nv_fatbin section but is not present as a disassemblable program; its actual shared-array size and the indexing/loop arithmetic that would definitively prove the out-of-bounds access are not observable. Thus the exact bound violated by n=23 cannot be read directly and is inferred from the host launch parameters plus fatbin metadata.",
+  "notes": "The host code in isolation performs no unsafe memory operation (no allocation/copy/free, self-consistent launch). The only channel to the device is the compile-time-constant scalar 23; with zero dynamic shared memory and no device buffer supplied, the kernel must act on a fixed-size static shared array, making an out-of-bounds shared access the most probable defect. Verdict leans vulnerable but confidence is limited by the unavailable device kernel body."
+}
