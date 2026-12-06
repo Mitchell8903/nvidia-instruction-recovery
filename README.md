@@ -172,9 +172,6 @@ corpus/              gitignored except the build sources below
   download.sh, pack.sh, SHA256SUMS  fetch / pack the release archives of <sm>/
   src_targeted/      hand-written kernels, one per instruction-family gap
   src_synth/         ~19.8k generated kernels + build.sh
-  bin_recover/       recovery binaries (torch_cuda.so + the two built .so files)
-  bin_holdout_*/     held-out binaries (hashcat, llama, blender)
-  bin_ablate_*/      symlink dirs made by `ablate prepare`
   <sm>/              cached corpora, one JSON per source directory
 tables/<sm>/         recovered encodings (generated, checked in) + _coverage.json
 results/             sweep, matrix, ablation and miss-breakdown JSON
